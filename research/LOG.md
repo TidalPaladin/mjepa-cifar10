@@ -1362,3 +1362,48 @@ at most two jobs and 24 hours per job, with the managed storage margin. Previous
 about three hours per trial, so use lifecycle notifications. Retain all checkpoints. Track metrics,
 configs and provenance in tidalpaladin/mjepa-cifar10 on W&B with the study ID as group. Keep local
 artifacts under logs/research/rotary-context-v1 and logs/research/rotary-context-v1-smoke.
+<!-- autoresearch-operation:{"content_sha256":"6ad30327871737da43c32f33a0d5e665ad8ee27e9b170c67683d0b3bcb11f471","operation_id":"1d2f467edd2dbe7c53370b270cd9592c"} -->
+
+<!-- study:rotary-context-v1:phase:screened -->
+## rotary-context-v1
+
+- Question: How do Compass, Dual PatchNorm and adaptive context change ViT-S/4 online accuracy, convergence and compute when added in order?
+- Hypothesis: All stages produce valid probe measurements. Adaptive merging reduces student visual tokens and preserves peak accuracy within 0.005 of the preceding stage.
+- Mechanisms and exact changes:
+  - `axial`: Mechanism: Use corrected axial coordinates and the original patch stem. Changes: not recorded.
+  - `compass`: Mechanism: Learn Compass rotations in both encoder and predictor. Changes: Learn Compass rotations in both encoder and predictor.
+  - `dual`: Mechanism: Keep Compass and add LayerNorm before and after disjoint patch projection. Changes: Keep Compass and add LayerNorm before and after disjoint patch projection.
+  - `adaptive`: Mechanism: Keep Compass and Dual PatchNorm and enable the unchanged 0.25 adaptive context budget. Changes: Keep Compass and Dual PatchNorm and enable the unchanged 0.25 adaptive context budget.
+- Launch code provenance:
+  - `pretrain-adaptive-seed0`: parent=`e1885e8de7a1d822f7cc99173eead406bcd41dac` (`codex/research/rotary-context-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`3d8ddde8f8d700e3191c4853fa384ad599fccad8` (`codex/research/rotary-context-v1`)
+  - `pretrain-axial-seed0`: parent=`e1885e8de7a1d822f7cc99173eead406bcd41dac` (`codex/research/rotary-context-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`3d8ddde8f8d700e3191c4853fa384ad599fccad8` (`codex/research/rotary-context-v1`)
+  - `pretrain-compass-seed0`: parent=`e1885e8de7a1d822f7cc99173eead406bcd41dac` (`codex/research/rotary-context-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`3d8ddde8f8d700e3191c4853fa384ad599fccad8` (`codex/research/rotary-context-v1`)
+  - `pretrain-dual-seed0`: parent=`e1885e8de7a1d822f7cc99173eead406bcd41dac` (`codex/research/rotary-context-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`3d8ddde8f8d700e3191c4853fa384ad599fccad8` (`codex/research/rotary-context-v1`)
+- Phase: screened
+- Winner: compass
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/rotary-context-v1/summary.json`; external_detail=True
+- Conclusion: compass qualified at seed 0. No replication or supervised evaluation was scheduled.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-adaptive-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-22T11:45:59.034140+00:00; finished=2026-12-22T15:13:13.279241+00:00; terminal_event=18bc8ad4-d1d3-444f-a4a4-1ad53d873cb6; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/rotary-context-v1/runs/pretrain-adaptive-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/5793a714); checkpoint=retained; metrics=peak_accuracy=0.886800, final_accuracy=0.886800, step_to_90=11310, step_to_95=14355, active_seconds_to_90=8081.887, active_seconds_to_95=10245.262, step_auc=0.747862, active_time_auc=0.733544, active_seconds_at_step_horizon=12413.155, cls_path_latency_median_ms=33.995264, cls_path_latency_p90_ms=34.695168; error=none
+- `pretrain-axial-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-22T00:05:30.599608+00:00; finished=2026-12-22T03:14:03.618402+00:00; terminal_event=e1365043-530d-4d15-8da7-29b298159c5f; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/rotary-context-v1/runs/pretrain-axial-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/62e4e6ae); checkpoint=retained; metrics=peak_accuracy=0.903000, final_accuracy=0.903000, step_to_90=7830, step_to_95=10440, active_seconds_to_90=5111.195, active_seconds_to_95=6786.477, step_auc=0.779245, active_time_auc=0.776851, active_seconds_at_step_horizon=11289.231, cls_path_latency_median_ms=31.234048, cls_path_latency_p90_ms=32.221119; error=none
+- `pretrain-compass-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-22T00:05:30.610320+00:00; finished=2026-12-22T03:35:03.833871+00:00; terminal_event=70477bb0-56f0-46a5-85d3-fec0084785bd; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/rotary-context-v1/runs/pretrain-compass-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/1669d7c2); checkpoint=retained; metrics=peak_accuracy=0.921600, final_accuracy=0.919400, step_to_90=6525, step_to_95=8700, active_seconds_to_90=4737.344, active_seconds_to_95=6300.364, step_auc=0.802238, active_time_auc=0.787821, active_seconds_at_step_horizon=12552.522, cls_path_latency_median_ms=34.021887, cls_path_latency_p90_ms=34.957314; error=none
+- `pretrain-dual-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-22T11:45:59.024603+00:00; finished=2026-12-22T15:16:42.989913+00:00; terminal_event=b3778fe1-3637-4e9f-b153-fb6f8fb7d3a0; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/rotary-context-v1/runs/pretrain-dual-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/00c03955); checkpoint=retained; metrics=peak_accuracy=0.856000, final_accuracy=0.853800, step_to_90=11310, step_to_95=censored, active_seconds_to_90=8219.093, active_seconds_to_95=censored, step_auc=0.737475, active_time_auc=0.722999, active_seconds_at_step_horizon=12623.451, cls_path_latency_median_ms=34.523136, cls_path_latency_p90_ms=35.491810; error=none
+<!-- autoresearch-operation:{"content_sha256":"9894fd23a0bee50b0f1fd649a723d880bf9b4287675f0b1eadc321ed6bcf44a9","operation_id":"rotary-context-v1-results-interpretation-seed0"} -->
+
+### Rotary context results for seed 0
+
+Each row adds one change to the previous row. Accuracy is the online probe result on the same 5,000 validation images. The 85% column gives the first observed epoch at or above 85% accuracy. Validation ran every 10 epochs.
+
+| Model | Peak | Final | 85% | Images per active second | Peak allocated GiB | Student visual tokens saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Axial baseline | 90.30% | 90.30% | 230 | 1,578 | 9.45 | 0% |
+| + Compass | 92.16% | 91.94% | 180 | 1,419 | 11.30 | 0% |
+| + Dual PatchNorm | 85.60% | 85.38% | 370 | 1,411 | 11.38 | 0% |
+| + Adaptive context | 88.68% | 88.68% | 310 | 1,435 | 11.40 | 4.71% |
+
+Compass gave the highest accuracy. Dual PatchNorm reduced final accuracy by 6.56 percentage points. Adaptive context recovered 3.30 points and encoded 543,280,128 of 570,163,200 visible student tokens. Counts exclude prefix tokens and validation. The throughput difference between the last two runs was 1.7% on different GPUs. This single seed cannot establish a repeatable speedup.
+
+The first pair completed before the second pair started. A failed wake left both GPUs idle for about eight hours between pairs. All four runs completed on the first attempt. All checkpoints remain local. A future comparison could test whether adaptive context preserves Compass accuracy within 0.5 percentage points when Dual PatchNorm is disabled.
