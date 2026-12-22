@@ -1424,3 +1424,67 @@ confirmation or official test. Run one mechanical adaptive epoch first. Limit jo
 and online W&B manifests for tidalpaladin/mjepa-cifar10. Preserve artifacts under logs/research/compass-kernels-v1
 and its -smoke sibling. Use the study event controller for lifecycle notifications. CircleCI is skipped
 on provisional research commits on codex/research/compass-kernels-v1 after local validation.
+<!-- autoresearch-operation:{"content_sha256":"5c085253503637d7c36589f9acff5c922e522b666ac25bfb7c5e9643541b37df","operation_id":"b213114c4f275dff1386fa2f508de3ff"} -->
+
+<!-- study:compass-kernels-v1:phase:no-promotion -->
+## compass-kernels-v1
+
+- Question: Does optimized Compass preserve accuracy and train faster than the prior Compass run? What does adaptive context add?
+- Hypothesis: Optimized Compass reduces active time with at most 0.005 peak accuracy loss. Adaptive context saves tokens within the same accuracy margin versus optimized Compass.
+- Mechanisms and exact changes:
+  - `compass`: Mechanism: Use the optimized Compass, MLP and stochastic depth kernels with the original Compass config. Changes: not recorded.
+  - `adaptive`: Mechanism: Merge fully visible context groups with the unchanged 0.25 budget. Changes: Enable adaptive context only.
+- Launch code provenance:
+  - `pretrain-adaptive-seed0`: parent=`f016eb622b1a44fb1217e37482e8da43e2374284` (`codex/research/compass-kernels-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`c7be12d3d0415a4cd43d4b7c9a81114fe52740eb` (`codex/research/compass-kernels-v1`)
+  - `pretrain-compass-seed0`: parent=`f016eb622b1a44fb1217e37482e8da43e2374284` (`codex/research/compass-kernels-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`c7be12d3d0415a4cd43d4b7c9a81114fe52740eb` (`codex/research/compass-kernels-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-kernels-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-adaptive-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-22T17:12:28.475859+00:00; finished=2026-12-22T20:13:02.178178+00:00; terminal_event=0deed871-2467-4889-9860-566f4a206eb1; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-kernels-v1/runs/pretrain-adaptive-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/f5473cd8); checkpoint=retained; metrics=peak_accuracy=0.907800, final_accuracy=0.907800, step_to_90=8265, step_to_95=12615, active_seconds_to_90=5169.844, active_seconds_to_95=7856.283, step_auc=0.775920, active_time_auc=0.766298, active_seconds_at_step_horizon=10812.184, cls_path_latency_median_ms=34.687489, cls_path_latency_p90_ms=35.486721; error=none
+- `pretrain-compass-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-22T17:12:26.761668+00:00; finished=2026-12-22T20:02:21.116271+00:00; terminal_event=38de6a2a-2df5-4fcf-b224-a5aaaafa7170; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-kernels-v1/runs/pretrain-compass-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/6233ed1e); checkpoint=retained; metrics=peak_accuracy=0.912600, final_accuracy=0.912600, step_to_90=7395, step_to_95=10875, active_seconds_to_90=4355.420, active_seconds_to_95=6378.960, step_auc=0.786320, active_time_auc=0.784770, active_seconds_at_step_horizon=10171.603, cls_path_latency_median_ms=34.076159, cls_path_latency_p90_ms=35.040257; error=none
+<!-- autoresearch-operation:{"content_sha256":"9d4e869b7400f537014071005df20e785ac4656814b0739113f701b3591a4a87","operation_id":"compass-kernels-v1-results-interpretation-seed0"} -->
+
+### Compass kernel and adaptive context results for seed 0
+
+The one-epoch adaptive smoke run (6106126b) completed 44 optimizer steps, validation and checkpointing.
+The two scientific runs then completed 400 epochs and 17,400 steps on their first attempt. All three
+checkpoints remain local. Both new runs used the historical Compass split and config, with only
+adaptive_context enabled in the second. Neither used Dual PatchNorm or the official test set.
+
+| Model | GPU | Peak | Final | Active seconds | Images/s | Peak GiB | Visual tokens saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Historical Compass (1669d7c2) | 2 | 92.16% | 91.94% | 12,552.5 | 1,419 | 11.30 | 0% |
+| Optimized Compass (6233ed1e) | 2 | 91.26% | 91.26% | 10,171.6 | 1,752 | 8.91 | 0% |
+| Optimized + adaptive (f5473cd8) | 1 | 90.78% | 90.78% | 10,812.2 | 1,648 | 9.98 | 4.71% |
+
+Throughput divides 17,817,600 training examples by active seconds through the last validation.
+Optimized Compass improved throughput by 23.4% and saved 39.7 minutes. Peak accuracy fell 0.90
+percentage points, outside the 0.50-point tolerance. Final accuracy fell 0.68 points.
+Adaptive context encoded 543,280,128 of 570,163,200 visible student tokens. It merged context for
+8,961,024 examples. Peak loss of 0.48 points met the tolerance versus optimized Compass. Throughput
+fell 5.9% and allocation increased by 1.08 GiB on a different 250 W RTX 3090. No promotion.
+
+For comparison across studies, the following thresholds use the historical peak. The automatic
+two-run summary above uses the new Compass peak. Each target column gives first observed optimizer
+step and active seconds. AUC uses common horizons of 17,400 steps and 10,171.6 seconds.
+
+| Model | 82.944% | 87.552% | Step AUC | Time AUC |
+| --- | ---: | ---: | ---: | ---: |
+| Historical Compass | 7,395 / 5,362 | 9,570 / 6,926 | 0.80224 | 0.77404 |
+| Optimized Compass | 7,830 / 4,608 | 11,745 / 6,886 | 0.78632 | 0.78477 |
+| Optimized + adaptive | 9,570 / 5,975 | 13,050 / 8,125 | 0.77592 | 0.76630 |
+
+A diagnostic on GPU 0 at 250 W replayed one intermediate optimized backbone on 64 training images
+with 32 visible patches, fixed output gradients and no updates. Relative L2 differences across the
+two compiled BF16 encoders were 37.17% for outputs and 75.56% for parameter gradients with the same
+seed. Disabling only MLP dropout reduced these to 0.45% and 1.50%. With matched MLP masks and
+compilation disabled, the BF16 kernels gave 0.60% and 2.05%. Changing only the seed in the original
+compiled encoder gave 61.21% and 116.66%. The local replay directory holds the weights and results.
+This implicates sampling in the single-batch difference. One seed cannot establish the cause of
+the accuracy loss. A follow-up could test whether matching masks across implementations reduces
+the peak accuracy gap over paired seeds. No additional training trials were run.
