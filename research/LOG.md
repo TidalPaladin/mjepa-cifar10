@@ -1506,3 +1506,56 @@ paired to solo host load. This single seed cannot confirm an effect. Study YAML 
 online W&B destination and manifests. Store artifacts under logs/research/compass-patch-v1 and its -smoke
 sibling. Use lifecycle events and interruptible waits. Skip CircleCI on provisional commits to
 codex/research/compass-patch-v1 after local checks.
+<!-- autoresearch-operation:{"content_sha256":"5de4e9d246ff58cacb834ffa199b2335a3e8ae91ecf80a2c66ba626d551b21b0","operation_id":"18d6060486b7b72d49023a5e5553bb21"} -->
+
+<!-- study:compass-patch-v1:phase:no-promotion -->
+## compass-patch-v1
+
+- Question: Does compiled patch projection improve CIFAR-10 throughput while preserving the optimized Compass validation accuracy?
+- Hypothesis: The run takes less active time at 17,400 steps with at most 0.005 loss in peak probe accuracy.
+- Mechanisms and exact changes:
+  - `compass`: Mechanism: Project all patches with Conv2d before applying the context mask. Changes: not recorded.
+  - `patch`: Mechanism: Compile linear patch projection and gather visible student patches before projection. Reuse indices for Compass. Changes: Use the automatic CUDA BF16 patch projection path for the student and teacher.
+- Launch code provenance:
+  - `pretrain-patch-seed0`: parent=`651da208bf093f79478bc72310b808d598477447` (`codex/research/compass-patch-v1`), mjepa=`da3a90b54503ae00ea20e2d3146ba20c6a8de046` (`codex/research/rotary-context-v1`), vit=`c141edd4ad169922fe98d7b6d981b0314d8e37f3` (`codex/research/compass-patch-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-patch-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-patch-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-22T21:11:29.283950+00:00; finished=2026-12-22T23:58:47.565068+00:00; terminal_event=98628370-8e4c-4884-bbcc-ccc432fe120e; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-patch-v1/runs/pretrain-patch-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/f2ff64c7); checkpoint=retained; metrics=peak_accuracy=0.911800, final_accuracy=0.911400, step_to_90=7395, step_to_95=9570, active_seconds_to_90=4274.337, active_seconds_to_95=5524.275, step_auc=0.786765, active_time_auc=0.785295, active_seconds_at_step_horizon=10016.350, cls_path_latency_median_ms=34.030592, cls_path_latency_p90_ms=35.013634; error=none
+<!-- autoresearch-operation:{"content_sha256":"d2e14ed5e1536eee14b28f6a14ca51e872fec26ff6b7bfdd219aa1bd7f645460","operation_id":"compass-patch-v1-results-interpretation-seed0"} -->
+
+### Compiled patch embedding results for seed 0
+
+The mechanical smoke run (8dcfb493) completed 44 steps and saved both checkpoints. The scientific
+run (f2ff64c7) completed 400 epochs and 17,400 optimizer steps on its first attempt. Its config
+matched the saved reference byte for byte. Both used physical GPU 2 at 250 W and the same stratified
+split. The student encoded all 570,163,200 visible tokens. No official test or additional training
+trial ran. Both new checkpoints and backbones remain local. All 279 final backbone tensors were
+finite and matched the training checkpoint.
+
+| Model | Peak probe | Final probe | Active seconds | Images/s | Peak GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Optimized Compass (6233ed1e) | 91.26% | 91.26% | 10,171.60 | 1,751.70 | 8.905 |
+| Plus compiled patch embedding | 91.18% | 91.14% | 10,016.35 | 1,778.85 | 8.880 |
+
+Throughput increased 1.55% over 17,817,600 training examples. Active time fell by 155 seconds.
+Excluding the first ten epochs, throughput increased from 1,759 to 1,785 images/s. Peak loss
+of 0.08 percentage points met the 0.50-point tolerance. Time to 95% of reference peak fell
+13.4%, short of the 15% promotion threshold. The measured speed and accuracy met the engineering
+hypothesis. One seed and different host loads limit attribution. The reference shared the host
+with another training run. The new run shared it briefly with the diagnostic below.
+
+A separate GPU 0 benchmark at 250 W used 128 synthetic 224×224 images, 16×16 patches, a 14×14
+grid and 100 visible student patches after block masking. It included mask generation, teacher
+and student encoders, predictor, probe, losses and backward. It excluded data loading, optimizer
+and EMA updates. Six paired trials alternated order, each with 20 microbatches per method after
+warmup. Median microbatch latency fell from 192.52 to 186.90 ms. All six pairs improved by
+2.5–3.2%. Throughput calculated from the medians increased from 665 to 685 images/s. Peak
+allocation fell from 6.107 to 6.071 GiB. The script and raw timings are in the local study's
+benchmark-14 directory. A future paired test could measure whether passing precomputed patch
+indices reduces host synchronization enough to improve full-step throughput further.
