@@ -1,0 +1,76 @@
+id: rotary-context-v1-smoke
+question: Can the full cumulative model train, validate and checkpoint for one epoch?
+hypothesis: All stages produce valid probe measurements. Adaptive merging reduces student visual tokens and preserves
+  peak accuracy within 0.005 of the preceding stage.
+rejection_condition: Reject if training fails, adaptive merging saves no tokens, or peak accuracy falls by more
+  than 0.005 at the final step of the ablation.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: adaptive
+  config: config/pretrain/vit-small-rotary-context-v1-smoke-adaptive.yaml
+  hypothesis: Adaptive compression reduces actual student tokens without losing more than 0.005 peak accuracy versus
+    Dual.
+  mechanism: Keep Compass and Dual PatchNorm and enable the unchanged 0.25 adaptive context budget.
+  changes:
+  - Keep Compass and Dual PatchNorm and enable the unchanged 0.25 adaptive context budget.
+variants: []
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: rotary-context-v1-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 3d8ddde8f8d700e3191c4853fa384ad599fccad8
+  mjepa: da3a90b54503ae00ea20e2d3146ba20c6a8de046
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 1
+  timeout_seconds: 86400
+  max_pretraining_trials: 1
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Compare consecutive runs and each variant to baseline at common step and time horizons. Single seed,
+    no confirmation or official test.
+  tokens: Sum encoded and visible visual tokens across training batches and compute one minus their ratio. Count
+    examples with a merge. Exclude prefixes and validation.
+  cost: Record peak allocated bytes, active seconds, examples per active second and wall time. Two physical RTX
+    3090s capped at 250 W.
+  initialization: Fresh seed 0 for each run. Identical dataset split, augmentation and optimizer settings.

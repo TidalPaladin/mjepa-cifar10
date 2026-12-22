@@ -189,6 +189,8 @@ def calculate_pretraining_aggregates(
     spec: StudySpec,
     summaries: Mapping[str, ConvergenceSummary],
 ) -> dict[str, Any]:
+    if len(spec.seeds) == 1:
+        return {}  # A single screen has no cross-seed variance.
     aggregates: dict[str, Any] = {}
     variants = (spec.baseline.id, state.winner)
     summaries_by_variant: dict[str, list[ConvergenceSummary]] = {}
@@ -366,6 +368,8 @@ def advance_study(state: StudyState, spec: StudySpec, summaries: Mapping[str, Co
             state.winner = winner
             if spec.baseline_reference is not None:
                 state.phase = "reference-promotion"
+            elif len(spec.seeds) == 1:
+                state.phase = "screened"
             else:
                 _add_replication_runs(state, spec, winner)
                 state.phase = "confirmation"
@@ -654,6 +658,7 @@ def append_research_log(spec: StudySpec, summary: Mapping[str, Any], repo_root: 
     phase = str(summary["phase"])
     conclusion_by_phase = {
         "screening": "Seed-0 screening is still running.",
+        "screened": f"{winner} qualified at seed 0. No replication or supervised evaluation was scheduled.",
         "exploration": (
             "No initial seed-0 candidate met a promotion threshold; bounded seed-0 exploration is still running."
         ),

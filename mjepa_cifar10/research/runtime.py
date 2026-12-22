@@ -185,6 +185,19 @@ def append_locked_text(path: Path, entry: str, operation_id: str, *, initial_tex
                 metadata = json.loads(serialized_metadata)
             except json.JSONDecodeError as error:
                 raise ValueError("research log contains invalid operation metadata") from error
+            # Historical closeout records stored only an operation ID.
+            if isinstance(metadata, dict) and set(metadata) == {"operation_id"}:
+                old_id = metadata["operation_id"]
+                if (
+                    not isinstance(old_id, str)
+                    or not old_id
+                    or old_id.strip() != old_id
+                    or any(c in old_id for c in "\r\n<>")
+                ):
+                    raise ValueError("research log contains invalid operation metadata")
+                if old_id == operation_id:
+                    return False
+                continue
             if not isinstance(metadata, dict) or set(metadata) != {"content_sha256", "operation_id"}:
                 raise ValueError("research log contains invalid operation metadata")
             stored_digest = metadata["content_sha256"]

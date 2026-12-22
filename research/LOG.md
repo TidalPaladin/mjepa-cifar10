@@ -1343,3 +1343,22 @@ Append one entry per completed or terminated study. Record the hypothesis, mecha
 - Configuration migration: `config/pretrain/vit-small.yaml`, `config/finetune/vit-small.yaml`, and `config/pretrain/smoke.yaml` enable token specialization. Explicit `vit-small-shared-path-legacy.yaml` configs preserve shared-path checkpoint compatibility.
 - Evidence: `research/diagnostics/ijepa-token-specialization-v1-result-v1.json` records the fixed 45,000/5,000 split, exact provenance, W&B runs, convergence curves, layerwise diagnostics, compute, and retained artifacts.
 - Limitations: the comparison is paired seed 0 only. It did not include multi-seed confirmation, supervised fine-tuning, the official CIFAR-10 test set, detection, segmentation, or correspondence evaluation.
+<!-- autoresearch-operation:{"content_sha256":"394da10b2c05169a16fc396b5041911a10e8b97199c33cfcef769d768753e3e9","operation_id":"rotary-context-v1-header"} -->
+
+## rotary-context-v1 — CIFAR-10 cumulative ablation
+
+Run corrected axial ViT-S/4, then add Compass, Dual PatchNorm and adaptive context in sequence.
+Each variant uses seed 0 for 400 epochs with identical augmentation and optimizer settings on the
+stratified 45,000/5,000 split. The detached teacher probe uses validation data for scoring. Keep
+the official test set sealed. A one-epoch mechanical smoke test exercises the cumulative configuration.
+Compare adjacent stages and the baseline on peak and final accuracy, time and steps to 90% and 95%
+of baseline peak, common-horizon AUC, throughput and peak allocation. Test whether compression saves
+visual tokens with at most 0.005 peak accuracy loss against Dual. Sum observed counts over all training
+intervals before computing the reduction. Record merged examples. This screen cannot estimate seed variance.
+
+The study YAML records the tandem SHAs, configs and thresholds. The lockfile pins dependencies.
+Each job records the parent SHA and data provenance. Use physical GPUs 1 and 2 at 250 W each,
+at most two jobs and 24 hours per job, with the managed storage margin. Previous ViT-S/4 studies took
+about three hours per trial, so use lifecycle notifications. Retain all checkpoints. Track metrics,
+configs and provenance in tidalpaladin/mjepa-cifar10 on W&B with the study ID as group. Keep local
+artifacts under logs/research/rotary-context-v1 and logs/research/rotary-context-v1-smoke.

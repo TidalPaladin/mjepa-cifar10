@@ -49,6 +49,7 @@ from tqdm import tqdm
 from vit import ViT, ViTFeatures
 
 from .classification import forward_classifier
+from .context_counts import ContextCounts
 from .experiment import append_metric_record, save_safetensors_atomic
 from .train_utils import (
     OptimizerStepResult,
@@ -689,6 +690,8 @@ def train(
         f"Batch size: {trainer_config.batch_size}, Microbatch accumulation: {trainer_config.accumulate_grad_batches}"
     )
     first_cycle_reported = False
+    counts = ContextCounts()
+    interval_start = perf_counter()
 
     def active_seconds() -> float:
         return elapsed_seconds_offset + perf_counter() - training_started_at
@@ -745,8 +748,10 @@ def train(
             label = label.cuda()
             should_step = should_step_optimizer(microbatch + 1, accumulate_grad_batches)
             with get_gradient_sync_context(jepa.no_sync if isinstance(jepa, DDP) else None, should_step):
-                output = jepa(img, jepa_scale, epoch)
+                with counts.observe(unwrapped_jepa.student):
+                    output = jepa(img, jepa_scale, epoch)
                 assert isinstance(output, MJEPAPredictions)
+                counts.record(output.student_output.visual_tokens)
                 ssl_losses = unwrapped_jepa.compute_losses(output, step, epoch)
                 train_loss_jepa.update(ssl_losses.jepa_loss)
 
@@ -912,6 +917,9 @@ def train(
             log_dict = {
                 "probe/validation_accuracy": val_acc_value.item(),
                 "probe/validation_epoch": epoch,
+                **counts.metrics(),
+                "context/peak_allocated_bytes": torch.cuda.max_memory_allocated(),
+                "context/examples_per_active_second": counts.examples / (perf_counter() - interval_start),
                 "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
             }
             if val_cpa is not None:
@@ -924,6 +932,8 @@ def train(
                 wandb.log(log_dict, step=step)
                 append_metric_record(log_dir, step, log_dict)
                 validation_completed = True
+            counts = ContextCounts()
+            interval_start = perf_counter()
 
         # Save checkpoint
         if is_rank_zero() and log_dir:

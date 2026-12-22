@@ -1613,3 +1613,35 @@ def test_research_log_records_each_retry_attempt_in_the_same_phase(tmp_path: Pat
     assert research_log.count(f"`{run_spec.id}`: attempt=") == 2
     assert "attempt=1" in research_log
     assert "attempt=2" in research_log
+
+
+def test_single_seed_screen_does_not_confirm_or_schedule_more_trials(tmp_path: Path) -> None:
+    from mjepa_cifar10.research.summary import calculate_pretraining_aggregates
+
+    spec = replace(make_spec(tmp_path), seeds=(0,))
+    now = "2026-01-01T00:00:00+00:00"
+    state = StudyState(
+        study_id=spec.id,
+        spec_path="study.yaml",
+        created_at=now,
+        updated_at=now,
+        runs={r.id: RunState(r, status="completed") for r in spec.initial_runs()},
+    )
+    summaries = {
+        key: make_summary(peak=0.85 if run.spec.variant == "variant-0" else 0.80, time_to_95=100, time_auc=0.5)
+        for key, run in state.runs.items()
+    }
+    advance_study(state, spec, summaries)
+    assert state.phase == "screened"
+    assert state.winner == "variant-0"
+    assert len(state.runs) == 4
+    assert calculate_pretraining_aggregates(state, spec, summaries) == {}
+
+
+def test_historical_operation_without_digest(tmp_path: Path) -> None:
+    log = tmp_path / "LOG.md"
+    marker = '<!-- autoresearch-operation:{"operation_id":"prior-study"} -->\n'
+    log.write_text(marker)
+    assert not append_locked_text(log, "duplicate", "prior-study")
+    assert append_locked_text(log, "new entry", "next-study")
+    assert log.read_text().startswith(marker)
