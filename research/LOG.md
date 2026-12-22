@@ -1488,3 +1488,21 @@ compiled encoder gave 61.21% and 116.66%. The local replay directory holds the w
 This implicates sampling in the single-batch difference. One seed cannot establish the cause of
 the accuracy loss. A follow-up could test whether matching masks across implementations reduces
 the peak accuracy gap over paired seeds. No additional training trials were run.
+<!-- autoresearch-operation:{"content_sha256":"8f71c052659117106159108d93c4525a5cb83a7765b937857345c3546a901a06","operation_id":"compass-patch-v1-header"} -->
+
+## compass-patch-v1 — compiled patch embedding
+
+Compare one new 400-epoch seed-0 run against compass-kernels-v1/pretrain-compass-seed0 (6233ed1e).
+The study pins ViT c141edd4ad169922fe98d7b6d981b0314d8e37f3 and the unchanged JEPA commit.
+The saved metric curve has SHA-256 d5f74e0fd74ddb236c318feb2441804d5578290b8f54deb0a2e5339333d8f049.
+Use the same optimizer, Compass config, 45,000/5,000 stratified split, detached online probe
+and GPU 2 at 250 W. Dual PatchNorm and adaptive context remain disabled. Keep the official
+test set sealed. Run one mechanical epoch first. Limit each job to 24 hours. Keep all weights.
+
+Measure active seconds and images/s through step 17,400, peak allocation, peak and final accuracy,
+target times and steps, common-horizon AUC and visible versus encoded student tokens. Require lower
+active time and at most 0.50 percentage points of peak accuracy loss. Account for the change from
+paired to solo host load. This single seed cannot confirm an effect. Study YAML files declare the
+online W&B destination and manifests. Store artifacts under logs/research/compass-patch-v1 and its -smoke
+sibling. Use lifecycle events and interruptible waits. Skip CircleCI on provisional commits to
+codex/research/compass-patch-v1 after local checks.

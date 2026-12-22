@@ -1,0 +1,85 @@
+id: compass-patch-v1
+question: Does compiled patch projection improve CIFAR-10 throughput while preserving the optimized Compass validation
+  accuracy?
+hypothesis: The run takes less active time at 17,400 steps with at most 0.005 loss in peak probe accuracy.
+rejection_condition: Reject the joint hypothesis if time does not decrease or peak accuracy falls more than 0.005
+  below the saved Compass peak.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: compass
+  config: config/pretrain/vit-small-rotary-context-v1-compass.yaml
+  hypothesis: The saved optimized Compass run sets the speed and accuracy reference.
+  mechanism: Project all patches with Conv2d before applying the context mask.
+  changes: []
+variants:
+- id: patch
+  config: config/pretrain/vit-small-rotary-context-v1-compass.yaml
+  hypothesis: The run takes less active time at 17,400 steps with at most 0.005 loss in peak probe accuracy.
+  mechanism: Compile linear patch projection and gather visible student patches before projection. Reuse indices
+    for Compass.
+  changes:
+  - Use the automatic CUDA BF16 patch projection path for the student and teacher.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-patch-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: c141edd4ad169922fe98d7b6d981b0314d8e37f3
+  mjepa: da3a90b54503ae00ea20e2d3146ba20c6a8de046
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 1
+  timeout_seconds: 86400
+  max_pretraining_trials: 1
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: One 400-epoch seed-0 candidate versus saved optimized Compass. Compare active time, images/s, peak
+    memory, probe accuracy and convergence. No confirmation or official test.
+  tokens: No adaptive merging. Verify that encoded and visible student token counts match.
+  cost: Same physical RTX 3090 (GPU 2) capped at 250 W. The earlier run shared the host with another job. The new
+    run uses the host alone.
+  initialization: Fresh seed 0 for each run. Identical dataset split, augmentation and optimizer settings.
+baseline_reference:
+  study_id: compass-kernels-v1
+  run_id: pretrain-compass-seed0
+  metrics: research/baselines/compass-kernels-v1-compass-seed0.metrics.jsonl
+  metrics_sha256: d5f74e0fd74ddb236c318feb2441804d5578290b8f54deb0a2e5339333d8f049
