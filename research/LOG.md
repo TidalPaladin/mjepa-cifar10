@@ -1407,3 +1407,20 @@ Each row adds one change to the previous row. Accuracy is the online probe resul
 Compass gave the highest accuracy. Dual PatchNorm reduced final accuracy by 6.56 percentage points. Adaptive context recovered 3.30 points and encoded 543,280,128 of 570,163,200 visible student tokens. Counts exclude prefix tokens and validation. The throughput difference between the last two runs was 1.7% on different GPUs. This single seed cannot establish a repeatable speedup.
 
 The first pair completed before the second pair started. A failed wake left both GPUs idle for about eight hours between pairs. All four runs completed on the first attempt. All checkpoints remain local. A future comparison could test whether adaptive context preserves Compass accuracy within 0.5 percentage points when Dual PatchNorm is disabled.
+<!-- autoresearch-operation:{"content_sha256":"ced3b3e07eff2c4b0a86ecf17443af66c0fdf43ae01f795536c972af4c9ca724","operation_id":"compass-kernels-v1-header"} -->
+
+## compass-kernels-v1 — optimized Compass and adaptive context
+
+Compare the original seed-0 Compass run (rotary-context-v1, W&B 1669d7c2, GPU 2,
+metrics SHA-256 4a7a14a1fc440f77cebf0e9bd6b715cbddcaabdba148af76670dd4a6565fa489) with the same config on optimized ViT c7be12d3d0415a4cd43d4b7c9a81114fe52740eb.
+Require lower active time at equal steps and at most 0.5 percentage points of peak probe loss.
+Compare a second fresh run enabling only adaptive context against optimized Compass. Require fewer
+actual student visual tokens with the same loss limit. Sum visible, encoded and merged counts.
+Report peak and final accuracy, common-horizon AUC, target times and steps, throughput and memory.
+
+Use the same 400 epochs, seed 0, 45,000/5,000 stratified split and online probe. No Dual PatchNorm,
+confirmation or official test. Run one mechanical adaptive epoch first. Limit jobs to GPUs 1 and 2 at
+250 W and 24 hours each. Retain all checkpoints. The study YAML defines configs, locks, thresholds
+and online W&B manifests for tidalpaladin/mjepa-cifar10. Preserve artifacts under logs/research/compass-kernels-v1
+and its -smoke sibling. Use the study event controller for lifecycle notifications. CircleCI is skipped
+on provisional research commits on codex/research/compass-kernels-v1 after local validation.

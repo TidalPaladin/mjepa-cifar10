@@ -1,0 +1,82 @@
+id: compass-kernels-v1
+question: Does optimized Compass preserve accuracy and train faster than the prior Compass run? What does adaptive
+  context add?
+hypothesis: Optimized Compass reduces active time with at most 0.005 peak accuracy loss. Adaptive context saves
+  tokens within the same accuracy margin versus optimized Compass.
+rejection_condition: Reject the speed hypothesis if active time does not fall or peak drops over 0.005. Reject adaptive
+  context if no tokens are saved or peak drops over 0.005.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: compass
+  config: config/pretrain/vit-small-rotary-context-v1-compass.yaml
+  hypothesis: Reduce active seconds at equal steps while preserving peak probe accuracy.
+  mechanism: Use the optimized Compass, MLP and stochastic depth kernels with the original Compass config.
+  changes: []
+variants:
+- id: adaptive
+  config: config/pretrain/vit-small-compass-kernels-v1-adaptive.yaml
+  hypothesis: Reduce actual student tokens within 0.005 of optimized Compass peak accuracy.
+  mechanism: Merge fully visible context groups with the unchanged 0.25 budget.
+  changes:
+  - Enable adaptive context only.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-kernels-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: c7be12d3d0415a4cd43d4b7c9a81114fe52740eb
+  mjepa: da3a90b54503ae00ea20e2d3146ba20c6a8de046
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Compare optimized Compass with rotary-context-v1/pretrain-compass-seed0 (metrics.jsonl SHA-256 4a7a14a1fc440f77cebf0e9bd6b715cbddcaabdba148af76670dd4a6565fa489)
+    at equal steps. Compare adaptive with fresh Compass. Report peak, final, convergence, throughput and allocation.
+    Single seed, no confirmation or test.
+  tokens: Sum encoded and visible visual tokens across training batches and compute one minus their ratio. Count
+    examples with a merge. Exclude prefixes and validation.
+  cost: Record peak allocated bytes, active seconds, examples per active second and wall time. Two physical RTX
+    3090s capped at 250 W.
+  initialization: Fresh seed 0 for each run. Identical dataset split, augmentation and optimizer settings.
