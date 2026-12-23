@@ -1620,3 +1620,71 @@ compass-optimizers-v2 and its -smoke sibling for online groups and local run dir
 Verify one epoch each for NorMuon and Lion. Expect 43 complete pairs from 87 microbatches in
 the smoke run and 17,400 pairs over 400 epochs. Sample step 10 to check telemetry, then use only
 multiples of 50 for the final comparison. This correction also limits comparability with old studies.
+<!-- autoresearch-operation:{"content_sha256":"05bdf97082326435f47f5381d6c58988c4091d69e8a539b0780dc0b498ca15fc","operation_id":"0e1c4bf4faed501f75ed7e941323fa91"} -->
+
+<!-- study:compass-optimizers-v2:phase:screened -->
+## compass-optimizers-v2
+
+- Question: Can an alternative matrix optimizer reach the AdamW probe targets sooner with less state and stable training?
+- Hypothesis: At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite training.
+- Mechanisms and exact changes:
+  - `adamw`: Mechanism: Fused AdamW for all trainable parameters. Changes: not recorded.
+  - `muon`: Mechanism: Nesterov Muon with five Newton-Schulz iterations and matched RMS scaling. Changes: Use muon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+  - `normuon`: Mechanism: NorMuon with first and row second moment decay 0.95, no Nesterov, update RMS 0.2. Changes: Use normuon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+  - `lion`: Mechanism: Lion sign updates with beta values 0.9 and 0.99. Changes: Use lion on hidden matrices at LR 0.0004 and decay 1.0. Keep the auxiliary AdamW branch.
+- Launch code provenance:
+  - `pretrain-adamw-seed0`: parent=`5fbe7efc3df538322d09f7f00363c15b31d57c8c` (`codex/research/compass-optimizers-v1`), mjepa=`ccecadaf61712d3548eb9166d51bc2c6d36e2992` (`codex/research/compass-optimizers-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+  - `pretrain-lion-seed0`: parent=`5fbe7efc3df538322d09f7f00363c15b31d57c8c` (`codex/research/compass-optimizers-v1`), mjepa=`ccecadaf61712d3548eb9166d51bc2c6d36e2992` (`codex/research/compass-optimizers-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+  - `pretrain-muon-seed0`: parent=`5fbe7efc3df538322d09f7f00363c15b31d57c8c` (`codex/research/compass-optimizers-v1`), mjepa=`ccecadaf61712d3548eb9166d51bc2c6d36e2992` (`codex/research/compass-optimizers-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+  - `pretrain-normuon-seed0`: parent=`5fbe7efc3df538322d09f7f00363c15b31d57c8c` (`codex/research/compass-optimizers-v1`), mjepa=`ccecadaf61712d3548eb9166d51bc2c6d36e2992` (`codex/research/compass-optimizers-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+- Phase: screened
+- Winner: normuon
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v2/summary.json`; external_detail=True
+- Conclusion: normuon qualified at seed 0. No replication or supervised evaluation was scheduled.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-adamw-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-23T16:59:20.522954+00:00; finished=2026-12-23T19:49:31.972005+00:00; terminal_event=6940674b-99ea-4666-be3a-5dfb88f3f42c; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v2/runs/pretrain-adamw-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/1ed56874); checkpoint=retained; metrics=peak_accuracy=0.906200, final_accuracy=0.906200, step_to_90=7830, step_to_95=10440, active_seconds_to_90=4609.527, active_seconds_to_95=6129.225, step_auc=0.780763, active_time_auc=0.777259, active_seconds_at_step_horizon=10189.723, cls_path_latency_median_ms=34.706432, cls_path_latency_p90_ms=35.724289; error=none
+- `pretrain-lion-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-23T19:52:44.129484+00:00; finished=2026-12-23T22:40:39.183431+00:00; terminal_event=81613137-ff6b-427d-aab4-cfacb830235b; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v2/runs/pretrain-lion-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/1fa2551b); checkpoint=retained; metrics=peak_accuracy=0.902400, final_accuracy=0.902400, step_to_90=7830, step_to_95=10875, active_seconds_to_90=4547.361, active_seconds_to_95=6296.628, step_auc=0.767402, active_time_auc=0.765594, active_seconds_at_step_horizon=10053.984, cls_path_latency_median_ms=34.353664, cls_path_latency_p90_ms=35.339264; error=none
+- `pretrain-muon-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-23T16:59:20.546360+00:00; finished=2026-12-23T19:52:33.337451+00:00; terminal_event=06303233-72a2-46ac-9554-fe61a6a26f47; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v2/runs/pretrain-muon-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/766dfd87); checkpoint=retained; metrics=peak_accuracy=0.913800, final_accuracy=0.913600, step_to_90=5220, step_to_95=7830, active_seconds_to_90=3141.801, active_seconds_to_95=4690.284, step_auc=0.818515, active_time_auc=0.813869, active_seconds_at_step_horizon=10371.835, cls_path_latency_median_ms=34.201599, cls_path_latency_p90_ms=34.886658; error=none
+- `pretrain-normuon-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-23T19:49:42.679207+00:00; finished=2026-12-23T22:48:39.730743+00:00; terminal_event=4e0b97cf-7cae-4026-8316-41dcfa6f559c; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v2/runs/pretrain-normuon-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/997ae600); checkpoint=retained; metrics=peak_accuracy=0.915400, final_accuracy=0.915400, step_to_90=5220, step_to_95=7830, active_seconds_to_90=3245.162, active_seconds_to_95=4844.598, step_auc=0.824225, active_time_auc=0.816851, active_seconds_at_step_horizon=10716.260, cls_path_latency_median_ms=35.008512, cls_path_latency_p90_ms=35.696640; error=none
+<!-- autoresearch-operation:{"content_sha256":"bfafe0bd55f12020e660ecc6b3fc1e6135edc312e5329880e040dd3a08a2c0b9","operation_id":"compass-optimizers-v2-results-seed0"} -->
+
+### Compass optimizer results for seed 0
+
+All four corrected runs completed 400 epochs and 17,400 updates on the same stratified split.
+Each encoded 570,163,200 visible tokens. All 279 saved backbone tensors per run matched the
+checkpoint. No official test or extra scientific trial ran. Keep all checkpoints. The two stopped
+v1 trajectories are excluded. The v2 mechanical checks passed 43 updates each and restored
+the optimizer and scheduler. Their W&B IDs were 87a3efdb (Lion) and c38c9e3b (NorMuon).
+
+Targets are 81.558% and 86.089% validation probe accuracy. Each cell shows the first observed
+step and active seconds. Validation runs every ten epochs. AUC is normalized over the first
+17,400 steps or 10,053.98 active seconds. The 90% absolute threshold is descriptive.
+
+| Recipe | Peak | Final | 81.558% | 86.089% | 90% absolute | Step AUC | Time AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AdamW | 90.62% | 90.62% | 7830 / 4610 | 10440 / 6129 | 16530 / 9683 | .78076 | .77726 |
+| Muon | 91.38% | 91.36% | 5220 / 3142 | 7830 / 4690 | 12615 / 7534 | .81851 | .81387 |
+| NorMuon | 91.54% | 91.54% | 5220 / 3245 | 7830 / 4845 | 13485 / 8311 | .82422 | .81685 |
+| Lion | 90.24% | 90.24% | 7830 / 4547 | 10875 / 6297 | 16965 / 9804 | .76740 | .76559 |
+
+| Recipe | GPU | Active s | Images/s | Peak GiB | State MiB | Update median / p90 ms | Gradient p99 / max | Drawdown (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AdamW | 1 | 10189.7 | 1749 | 8.886 | 305.13 | 3.47 / 3.72 | 2.14 / 3.26 | 0.10 |
+| Muon | 2 | 10371.8 | 1718 | 8.725 | 153.82 | 37.27 / 38.76 | 1.46 / 2.14 | 0.56 |
+| NorMuon | 1 | 10716.3 | 1663 | 8.729 | 154.14 | 50.43 / 54.86 | 1.51 / 3.54 | 0.24 |
+| Lion | 2 | 10054.0 | 1772 | 8.727 | 153.82 | 5.55 / 5.90 | 1.92 / 2.25 | 0.12 |
+
+For each run, 348 samples at multiples of 50 measured optimizer.step alone by CUDA events and
+the largest parameter gradient L2 norm. No recorded metric or checkpoint tensor was nonfinite.
+No sampled running JEPA loss exceeded twice its preceding 20-sample median. Sampling can miss
+short transients. Drawdown measures the largest validation decline from any prior peak.
+
+Muon and NorMuon reached the 95% target 23.48% and 20.96% sooner than AdamW and both met
+the convergence gate. NorMuon wins the screen by common-time AUC. Muon reached 90% absolute
+accuracy first and finished the fixed budget sooner than NorMuon. Lion had the highest throughput
+but reached the target later than AdamW. Each hybrid used about half the state and 1.8% less peak
+GPU allocation. Hardware assignment, one seed and one recipe per optimizer limit attribution.
+Confirm NorMuon against AdamW on paired seeds 1 and 2 before changing defaults.
