@@ -1173,3 +1173,23 @@ def test_probe_loss_updates_only_classifier_head() -> None:
             assert parameter.grad is None
     assert all(parameter.grad is None for parameter in model.teacher.parameters())
     assert all(parameter.grad is None for parameter in model.predictor.parameters())
+
+
+def test_sample_optimizer_latency_excludes_teacher_and_scheduler(mocker):
+    events = []
+    start, end = mocker.Mock(), mocker.Mock()
+    start.record.side_effect = lambda: events.append("start")
+    end.record.side_effect = lambda: events.append("end")
+    start.elapsed_time.return_value = 2.5
+    mocker.patch.object(torch.cuda, "Event", side_effect=[start, end])
+    result = run_optimizer_step(
+        RecordingOptimizer(events),
+        RecordingScheduler(events),
+        0,
+        10,
+        update_teacher=lambda: events.append("teacher"),
+        measure_latency=True,
+    )
+    assert result.latency_ms == 2.5
+    assert events == ["scheduler.step", "start", "optimizer.step", "end", "optimizer.zero_grad", "teacher"]
+    end.synchronize.assert_called_once()

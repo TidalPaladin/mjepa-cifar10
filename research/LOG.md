@@ -1559,3 +1559,21 @@ warmup. Median microbatch latency fell from 192.52 to 186.90 ms. All six pairs i
 allocation fell from 6.107 to 6.071 GiB. The script and raw timings are in the local study's
 benchmark-14 directory. A future paired test could measure whether passing precomputed patch
 indices reduces host synchronization enough to improve full-step throughput further.
+<!-- autoresearch-operation:{"content_sha256":"fe7daa27ad1c10c75ecbfdfbf5859ecc57909b23453cc95ab629ee2ea8207c97","operation_id":"compass-optimizers-v1-header"} -->
+
+## compass-optimizers-v1 — optimizer screen
+
+Can an alternative matrix optimizer reach the AdamW probe targets sooner with less state and stable training? At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite training. Reject the time hypothesis if no hybrid meets both thresholds with finite training.
+Use merged Compass ViT-S/4 1c3fc34397fc75edc1904917e7c77f38eae9d53f and local MJEPA ccecadaf61712d3548eb9166d51bc2c6d36e2992.
+Keep the compiled disjoint stem, detached teacher probe and unchanged 45,000/5,000 split.
+Use seed 0 and 400 epochs for each optimizer. Reserve the official test and any confirmation.
+AdamW uses 0.002 LR and 0.2 decay. Keep it for auxiliary parameters in all variants.
+Muon and NorMuon use 0.004 and 0.1. Lion uses 0.0004 and 1.0. Compare recipes at one setting each.
+Two 250 W RTX 3090 GPUs. Measure active time and steps to 90% and 95% of AdamW peak, common AUC, peak/final accuracy, examples/s, CUDA step median and p90, peak allocation and state bytes. Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates, validate every 10 epochs.
+Rank by common-time AUC, peak accuracy and time to 95%. Flag a 1-point peak gain or
+10% time-AUC gain as secondary promotion routes, with the same peak-loss limit for AUC.
+No statistical inference from one seed. Record missing targets as censored.
+Run one mechanical epoch each for NorMuon and Lion first. Cap jobs at 24 h on GPUs 1 and 2.
+Retain all artifacts in logs/research/compass-optimizers-v1 and its -smoke sibling. Use online W&B
+tidalpaladin/mjepa-cifar10 and study-specific groups. Record parent revision and lock in provenance.
+Use [skip ci] for provisional CircleCI pushes on codex/research/compass-optimizers-v1 after local gates.

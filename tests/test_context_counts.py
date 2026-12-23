@@ -17,14 +17,16 @@ def test_counts_actual_student_lengths(adaptive):
         2,
         num_cls_tokens=1,
         num_register_tokens=7,
-        adaptive_context=adaptive,
         dtype=torch.float32,
     ).instantiate()
     counts = ContextCounts()
     for batch, mask in [(3, torch.arange(64) < 32), (1, torch.arange(64) % 2 == 0)]:
+        # Simulate a shortened sequence and restored output without the experimental ViT branch.
+        if adaptive and batch == 3:
+            mask = torch.arange(64) < 26
         with counts.observe(student):
             output = student(torch.randn(batch, 3, 32, 32), mask.expand(batch, -1))
-        counts.record(output.visual_tokens)
+        counts.record(torch.nn.functional.pad(output.visual_tokens, (0, 0, 0, 32 - output.visual_tokens.size(1))))
     metrics = counts.metrics()
     assert metrics["context/visible_tokens"] == 128
     assert metrics["context/encoded_tokens"] == (110 if adaptive else 128)

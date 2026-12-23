@@ -16,6 +16,7 @@ PERCENT_SCALE = 100.0
 class OptimizerStepResult:
     next_step: int
     grad_clip_triggered: bool
+    latency_ms: float | None = None
 
 
 def get_scheduler_last_lr(scheduler: SchedulerLike) -> float:

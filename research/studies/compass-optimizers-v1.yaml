@@ -1,0 +1,95 @@
+id: compass-optimizers-v1
+question: Can an alternative matrix optimizer reach the AdamW probe targets sooner with less state and stable training?
+hypothesis: At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite
+  training.
+rejection_condition: Reject the time hypothesis if no hybrid meets both thresholds with finite training.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: adamw
+  config: config/pretrain/vit-small-rotary-context-v1-compass.yaml
+  hypothesis: Establish fresh seed-0 validation targets and costs.
+  mechanism: Fused AdamW for all trainable parameters.
+  changes: []
+variants:
+- id: muon
+  config: config/pretrain/vit-small-compass-optimizers-v1-muon.yaml
+  mechanism: Nesterov Muon with five Newton-Schulz iterations and matched RMS scaling.
+  hypothesis: At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite
+    training.
+  changes:
+  - Use muon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+- id: normuon
+  config: config/pretrain/vit-small-compass-optimizers-v1-normuon.yaml
+  mechanism: NorMuon with first and row second moment decay 0.95, no Nesterov, update RMS 0.2.
+  hypothesis: At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite
+    training.
+  changes:
+  - Use normuon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+- id: lion
+  config: config/pretrain/vit-small-compass-optimizers-v1-lion.yaml
+  mechanism: Lion sign updates with beta values 0.9 and 0.99.
+  hypothesis: At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite
+    training.
+  changes:
+  - Use lion on hidden matrices at LR 0.0004 and decay 1.0. Keep the auxiliary AdamW branch.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-optimizers-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 1c3fc34397fc75edc1904917e7c77f38eae9d53f
+  mjepa: ccecadaf61712d3548eb9166d51bc2c6d36e2992
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 4
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Four 400-epoch seed-0 runs. No official test or automatic confirmation. Keep all weights.
+  initialization: Same fresh initialization, fixed split, batch, masks, schedule and teacher EMA. Optimizer-specific
+    rates, identical initial LR times decay.
+  cost: Two 250 W RTX 3090 GPUs. Measure active time and steps to 90% and 95% of AdamW peak, common AUC, peak/final
+    accuracy, examples/s, CUDA step median and p90, peak allocation and state bytes.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.

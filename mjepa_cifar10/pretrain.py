@@ -612,16 +612,28 @@ def run_optimizer_step(
     total_steps: int,
     max_grad_norm: float | None = None,
     update_teacher: Callable[[], None] | None = None,
+    measure_latency: bool = False,
 ) -> OptimizerStepResult:
     total_grad_norm = clip_optimizer_grad_norm_(optimizer, max_grad_norm)
     if step < total_steps:
         scheduler.step()
-    optimizer.step()
+    latency_ms = None
+    if measure_latency:
+        start = torch.cuda.Event(enable_timing=True)
+        end = torch.cuda.Event(enable_timing=True)
+        start.record()
+        optimizer.step()
+        end.record()
+        end.synchronize()
+        latency_ms = start.elapsed_time(end)
+    else:
+        optimizer.step()
     optimizer.zero_grad()
     if update_teacher is not None:
         update_teacher()
     return OptimizerStepResult(
         next_step=step + 1,
+        latency_ms=latency_ms,
         grad_clip_triggered=did_gradient_clip(total_grad_norm, max_grad_norm),
     )
 
@@ -809,6 +821,7 @@ def train(
                 grad_norm_stats = get_gradient_norm_stats(unwrapped_jepa.parameters())
 
             # Optimizer update and teacher update
+            optimizer_latency = None
             if should_step:
                 update_teacher = partial(unwrapped_jepa.update_teacher, step, total_steps)
                 optimizer_step_result = run_optimizer_step(
@@ -818,7 +831,9 @@ def train(
                     total_steps,
                     max_grad_norm=max_grad_norm,
                     update_teacher=update_teacher,
+                    measure_latency=should_log_train_metrics and is_rank_zero(),
                 )
+                optimizer_latency = optimizer_step_result.latency_ms
                 step = optimizer_step_result.next_step
                 if train_grad_clip_trigger_pct is not None:
                     train_grad_clip_trigger_pct.update(float(optimizer_step_result.grad_clip_triggered))
@@ -835,6 +850,8 @@ def train(
                     "pretrain/lr": get_scheduler_last_lr(scheduler),
                     "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
                 }
+                if optimizer_latency is not None:
+                    log_dict["diagnostics/optimizer_ms"] = optimizer_latency
                 if grad_norm_stats is not None:
                     grad_norm_mean, grad_norm_max = grad_norm_stats
                     log_dict["pretrain/grad_norm_mean"] = grad_norm_mean
@@ -863,6 +880,7 @@ def train(
                     log_dict.update(compute_and_reset_cpa_metrics(train_cpa, prefix="pretrain/train"))
                 if is_rank_zero():
                     wandb.log(log_dict, step=step)
+                    append_metric_record(log_dir, step, log_dict)
                     if progress_callback is not None:
                         progress_callback("training", epoch, step, active_seconds())
 
