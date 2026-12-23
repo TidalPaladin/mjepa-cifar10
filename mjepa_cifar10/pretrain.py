@@ -758,7 +758,7 @@ def train(
             B = img.shape[0]
             img = img.cuda()
             label = label.cuda()
-            should_step = should_step_optimizer(microbatch + 1, accumulate_grad_batches)
+            should_step = should_step_optimizer(microbatch, accumulate_grad_batches)
             with get_gradient_sync_context(jepa.no_sync if isinstance(jepa, DDP) else None, should_step):
                 with counts.observe(unwrapped_jepa.student):
                     output = jepa(img, jepa_scale, epoch)
@@ -815,7 +815,7 @@ def train(
             unwrapped_jepa.assert_student_params_have_grad(microbatch)
             unwrapped_jepa.assert_predictor_params_have_grad(microbatch)
             microbatch += 1
-            should_log_train_metrics = should_step and (step + 1) % LOG_INTERVAL == 0
+            should_log_train_metrics = should_step and (step + 1 == 10 or (step + 1) % LOG_INTERVAL == 0)
             grad_norm_stats = None
             if should_log_train_metrics and is_rank_zero():
                 grad_norm_stats = get_gradient_norm_stats(unwrapped_jepa.parameters())
@@ -842,7 +842,7 @@ def train(
             pbar.set_description(desc)
 
             # Log to wandb
-            if step % LOG_INTERVAL == 0 and microbatch % accumulate_grad_batches == 0:
+            if should_log_train_metrics:
                 log_dict = {
                     "pretrain/loss": train_loss.compute().item(),
                     "pretrain/loss_jepa": train_loss_jepa.compute().item(),

@@ -1193,3 +1193,38 @@ def test_sample_optimizer_latency_excludes_teacher_and_scheduler(mocker):
     assert result.latency_ms == 2.5
     assert events == ["scheduler.step", "start", "optimizer.step", "end", "optimizer.zero_grad", "teacher"]
     end.synchronize.assert_called_once()
+
+
+def test_accumulation_starts_with_a_pending_microbatch(mocker, tmp_path):
+    model = mocker.Mock(spec=pretrain_module.CIFAR10MJEPA)
+    model.cls_global_target_pooling = "raw_mean"
+    model.img_size = (32, 32)
+    model.config = mocker.Mock(scale=2)
+    model.student = mocker.Mock()
+    model.student.config.num_cls_tokens = 0
+    trainer = mocker.Mock(batch_size=2, num_epochs=2, accumulate_grad_batches=2)
+    trainer.is_size_change_epoch.return_value = False
+    loader = mocker.Mock()
+    loader.sampler = None
+    loader.__len__ = lambda _: 3
+    loader.__iter__ = lambda _: iter([(torch.zeros(2, 3, 32, 32), torch.zeros(2))] * 3)
+    mocker.patch.object(torch.Tensor, "cuda", lambda self: self)
+    mocker.patch.object(torch.nn.Module, "cuda", lambda self: self)
+
+    class Boundary(Exception):
+        pass
+
+    boundary = mocker.patch.object(pretrain_module, "get_gradient_sync_context", side_effect=Boundary)
+    for last_epoch, expected in [(-1, False), (0, True)]:
+        with pytest.raises(Boundary):
+            pretrain_module.train(
+                model,
+                lambda *_: loader,
+                lambda *_: loader,
+                mocker.Mock(),
+                mocker.Mock(),
+                trainer,
+                last_epoch=last_epoch,
+                output_dir=tmp_path,
+            )
+        assert boundary.call_args.args[1] is expected

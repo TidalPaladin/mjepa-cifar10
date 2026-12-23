@@ -1577,3 +1577,46 @@ Run one mechanical epoch each for NorMuon and Lion first. Cap jobs at 24 h on GP
 Retain all artifacts in logs/research/compass-optimizers-v1 and its -smoke sibling. Use online W&B
 tidalpaladin/mjepa-cifar10 and study-specific groups. Record parent revision and lock in provenance.
 Use [skip ci] for provisional CircleCI pushes on codex/research/compass-optimizers-v1 after local gates.
+<!-- autoresearch-operation:{"content_sha256":"d7f0685b3a0bf8342af48513c6e3c13ae625f054d7c29542db6321841d6e0c00","operation_id":"bf1564ed9c21b551cb539360c1c4a6fc"} -->
+
+<!-- study:compass-optimizers-v1:phase:screening -->
+## compass-optimizers-v1
+
+- Question: Can an alternative matrix optimizer reach the AdamW probe targets sooner with less state and stable training?
+- Hypothesis: At least one hybrid reduces time to 95% of AdamW peak by 15% with at most 0.005 peak loss and finite training.
+- Mechanisms and exact changes:
+  - `adamw`: Mechanism: Fused AdamW for all trainable parameters. Changes: not recorded.
+  - `muon`: Mechanism: Nesterov Muon with five Newton-Schulz iterations and matched RMS scaling. Changes: Use muon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+  - `normuon`: Mechanism: NorMuon with first and row second moment decay 0.95, no Nesterov, update RMS 0.2. Changes: Use normuon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+  - `lion`: Mechanism: Lion sign updates with beta values 0.9 and 0.99. Changes: Use lion on hidden matrices at LR 0.0004 and decay 1.0. Keep the auxiliary AdamW branch.
+- Launch code provenance:
+  - `pretrain-adamw-seed0`: parent=`796da7cca5824411492b3002e7979499f94d43f4` (`codex/research/compass-optimizers-v1`), mjepa=`ccecadaf61712d3548eb9166d51bc2c6d36e2992` (`codex/research/compass-optimizers-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+  - `pretrain-muon-seed0`: parent=`796da7cca5824411492b3002e7979499f94d43f4` (`codex/research/compass-optimizers-v1`), mjepa=`ccecadaf61712d3548eb9166d51bc2c6d36e2992` (`codex/research/compass-optimizers-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+- Phase: screening
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v1/summary.json`; external_detail=True
+- Conclusion: Seed-0 screening is still running.
+- Follow-up: complete the preregistered seed-0 screening trials.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-adamw-seed0`: attempt=1; status=failed; decision=retryable; started=2026-12-23T16:47:26.250883+00:00; finished=2026-12-23T16:56:26.475058+00:00; terminal_event=ea833798-bdc3-43b4-9643-4e1f4279a37e; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v1/runs/pretrain-adamw-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/2586b65f); checkpoint=retained; metrics=unavailable; error=training process terminated by SIGTERM
+- `pretrain-lion-seed0`: attempt=1; status=pending; decision=pending; started=unknown; finished=unknown; terminal_event=unknown; artifacts=`unavailable`; W&B=unavailable; checkpoint=retained; metrics=unavailable; error=none
+- `pretrain-muon-seed0`: attempt=1; status=failed; decision=retryable; started=2026-12-23T16:47:26.268949+00:00; finished=2026-12-23T16:56:26.246141+00:00; terminal_event=6490a127-83d1-4c5e-9ea3-f475e0ea75ff; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-optimizers-v1/runs/pretrain-muon-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/03af1c38); checkpoint=retained; metrics=unavailable; error=training process terminated by SIGTERM
+- `pretrain-normuon-seed0`: attempt=1; status=pending; decision=pending; started=unknown; finished=unknown; terminal_event=unknown; artifacts=`unavailable`; W&B=unavailable; checkpoint=retained; metrics=unavailable; error=none
+<!-- autoresearch-operation:{"content_sha256":"f78ee943fbf331bf125840f2beaea84cb985ed604f52ebf03b3276a0ffc28123","operation_id":"compass-optimizers-v2-header"} -->
+
+## compass-optimizers-v2 — restart with aligned gradient accumulation
+
+The user authorized stopping both early v1 runs after the first validation exposed missing timing and
+gradient samples. Both trainers exited by requested SIGTERM. Keep all v1 artifacts. Exclude both
+partial trajectories. Do not launch pending v1 jobs. The v1 trainer incremented the microbatch
+index twice before testing the accumulation boundary. It stepped after the first batch and left the
+last batch unused. The v2 trainer steps after each pair and logs on that same boundary.
+
+Repeat the four recipes, split, seed, code pins, tracking policy, resource limits, retention plan and
+decision rules specified above for v1. Run fresh AdamW and Muon, then NorMuon and Lion. Use
+compass-optimizers-v2 and its -smoke sibling for online groups and local run directories.
+Verify one epoch each for NorMuon and Lion. Expect 43 complete pairs from 87 microbatches in
+the smoke run and 17,400 pairs over 400 epochs. Sample step 10 to check telemetry, then use only
+multiples of 50 for the final comparison. This correction also limits comparability with old studies.

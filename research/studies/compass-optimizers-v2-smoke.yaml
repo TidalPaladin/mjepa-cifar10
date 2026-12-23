@@ -1,0 +1,74 @@
+id: compass-optimizers-v2-smoke
+question: Do the new optimizers finish training, validation and checkpointing?
+hypothesis: Both one-epoch mechanical tests complete with finite checkpoints.
+rejection_condition: Reject if either mechanical test fails.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: normuon
+  config: config/pretrain/vit-small-compass-optimizers-v1-normuon-smoke.yaml
+  mechanism: NorMuon with first and row second moment decay 0.95, no Nesterov, update RMS 0.2.
+  hypothesis: Both one-epoch mechanical tests complete with finite checkpoints.
+  changes:
+  - Use normuon on hidden matrices at LR 0.004 and decay 0.1. Keep the auxiliary AdamW branch.
+variants:
+- id: lion
+  config: config/pretrain/vit-small-compass-optimizers-v1-lion-smoke.yaml
+  mechanism: Lion sign updates with beta values 0.9 and 0.99.
+  hypothesis: Both one-epoch mechanical tests complete with finite checkpoints.
+  changes:
+  - Use lion on hidden matrices at LR 0.0004 and decay 1.0. Keep the auxiliary AdamW branch.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-optimizers-v2-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 1c3fc34397fc75edc1904917e7c77f38eae9d53f
+  mjepa: ccecadaf61712d3548eb9166d51bc2c6d36e2992
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: One epoch per new implementation. Check mechanics only.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
