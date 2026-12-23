@@ -1,0 +1,73 @@
+id: compass-replay-v1-smoke
+question: Do both graph paths complete one epoch?
+hypothesis: Both finish with finite metrics and reloadable checkpoints.
+rejection_condition: Reject if either fails.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: normuon
+  config: config/pretrain/vit-small-compass-replay-v1-normuon-smoke.yaml
+  mechanism: NorMuon with first and row second moment decay 0.95, no Nesterov, update RMS 0.2.
+  hypothesis: Both finish with finite metrics and reloadable checkpoints.
+  changes:
+  - Enable CUDA graph replay for the existing matrix projection and any row normalization.
+variants:
+- id: muon
+  config: config/pretrain/vit-small-compass-replay-v1-muon-smoke.yaml
+  mechanism: Nesterov Muon with five Newton-Schulz iterations and matched RMS scaling.
+  hypothesis: Both finish with finite metrics and reloadable checkpoints.
+  changes:
+  - Enable CUDA graph replay for the existing matrix projection and any row normalization.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-replay-v1-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 1c3fc34397fc75edc1904917e7c77f38eae9d53f
+  mjepa: bf10be90f7242a2206381be7299472de6673afd3
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: One mechanical epoch per optimizer.

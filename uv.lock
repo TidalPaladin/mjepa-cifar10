@@ -551,8 +551,8 @@ wheels = [
 
 [[package]]
 name = "mjepa"
-version = "0.1.dev72+gccecadaf6"
-source = { git = "https://github.com/TidalPaladin/mjepa.git?rev=ccecadaf61712d3548eb9166d51bc2c6d36e2992#ccecadaf61712d3548eb9166d51bc2c6d36e2992" }
+version = "0.1.dev73+gbf10be90f"
+source = { git = "https://github.com/TidalPaladin/mjepa.git?rev=bf10be90f7242a2206381be7299472de6673afd3#bf10be90f7242a2206381be7299472de6673afd3" }
 dependencies = [
     { name = "einops" },
     { name = "ninja" },
@@ -600,7 +600,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "filelock", specifier = "==4.6.1" },
-    { name = "mjepa", git = "https://github.com/TidalPaladin/mjepa.git?rev=ccecadaf61712d3548eb9166d51bc2c6d36e2992" },
+    { name = "mjepa", git = "https://github.com/TidalPaladin/mjepa.git?rev=bf10be90f7242a2206381be7299472de6673afd3" },
     { name = "notify-wake-runtime", git = "https://github.com/TidalPaladin/skills.git?subdirectory=notify-wake&rev=61a4a819c58243d54e3c99c684ec23ad88e6dfef" },
     { name = "pyyaml", specifier = "==6.0.5" },
     { name = "safetensors", specifier = "==0.8.0" },

@@ -1688,3 +1688,19 @@ accuracy first and finished the fixed budget sooner than NorMuon. Lion had the h
 but reached the target later than AdamW. Each hybrid used about half the state and 1.8% less peak
 GPU allocation. Hardware assignment, one seed and one recipe per optimizer limit attribution.
 Confirm NorMuon against AdamW on paired seeds 1 and 2 before changing defaults.
+<!-- autoresearch-operation:{"content_sha256":"e1a629ad99c9c56c8add823c176358ba7cb23b970d22cbad5bc152495dd34e6e","operation_id":"compass-replay-v1-header"} -->
+
+## compass-replay-v1 — CUDA graph replay
+
+Compare NorMuon on GPU 1 and Muon on GPU 2 with their own compass-optimizers-v2
+seed-0 results. Replay reduces launch overhead in Newton–Schulz and NorMuon row normalization.
+Require lower active time at 17,400 updates, finite training and at most 0.5 percentage
+points of peak probe accuracy loss per optimizer. Retain the previous AdamW convergence
+targets and compare AUC, latency, stability and memory. The harness also compares the
+two new runs internally. No confirmation, official test use or weight deletion.
+Use the original split, schedule and initialization. See research/studies/compass-replay-v1.yaml
+for the complete design. Run one mechanical epoch per optimizer first. Keep both GPUs at
+250 W and stop at 24 h per run. Retain logs/research/compass-replay-v1 and its -smoke sibling.
+Track both groups online in tidalpaladin/mjepa-cifar10. Record exact revisions and lock
+in run provenance. Skip CircleCI with [skip ci] on codex/research/compass-replay-v1
+after local checks. One seed cannot establish statistical equivalence.
