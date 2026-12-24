@@ -529,6 +529,8 @@ def test_instantiate_jepa_forwards_predictor_configuration(mocker) -> None:
         cls_prediction_mode="legacy_cross_attention",
         cls_context_tokens=4,
         disable_predictor_regularizers=True,
+        predictor_residual_init="default",
+        predictor_layer_scale=None,
     )
     device = object()
     predictor = object()
@@ -548,6 +550,8 @@ def test_instantiate_jepa_forwards_predictor_configuration(mocker) -> None:
         cls_prediction_mode=jepa_config.cls_prediction_mode,
         cls_context_tokens=jepa_config.cls_context_tokens,
         disable_predictor_regularizers=jepa_config.disable_predictor_regularizers,
+        residual_init=jepa_config.predictor_residual_init,
+        layer_scale_init=jepa_config.predictor_layer_scale,
     )
     model_constructor.assert_called_once_with(
         jepa_config,

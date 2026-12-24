@@ -1762,3 +1762,18 @@ Brief transients may escape sampling. The measured optimizer savings translated 
 1.27% and 2.85% lower active time. One seed and different concurrent workloads limit
 attribution. Repeat with paired seeds before attributing accuracy gains to replay.
 No official test evaluation or confirmation ran.
+<!-- autoresearch-operation:{"content_sha256":"fa89cc20ec0cc9bb14d7987679dcd925392d6bf91236214c4131575f5e8a9cbd","operation_id":"compass-init-v1-header"} -->
+
+## compass-init-v1 — independent residual initialization
+
+Compare six 400-epoch seed-0 variants with the immutable compass-replay-v1 NorMuon curve.
+A opens the predictor, B the encoder, C both. D adds orthogonal patches to C, E adds
+correlated QK to C, and F adds both. Nonzero predictor outputs permit first-step
+prediction gradients to reach the student. Require finite training and a 15% gain in
+time to 95% of baseline peak with at most 0.5 percentage points of peak loss. Also
+report the standard peak and common-time AUC gates. See research/studies/compass-init-v1.yaml
+for the split, SHA-256, code, metrics and resource limits. One mechanical F smoke epoch
+precedes the six scientific runs. No confirmation, test-set evaluation or weight deletion.
+Track online under tidalpaladin/mjepa-cifar10 and retain logs/research/compass-init-v1
+and its -smoke sibling. Use [skip ci] on provisional CircleCI commits after local checks.
+Record exact parent and environment revisions in provenance. One seed limits attribution.

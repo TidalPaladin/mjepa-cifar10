@@ -1,0 +1,69 @@
+id: compass-init-v1-smoke
+question: Can the combined path train, validate and checkpoint?
+hypothesis: One epoch completes with finite metrics and a reloadable checkpoint.
+rejection_condition: Reject if the mechanical check fails.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: f-combined
+  config: config/pretrain/vit-small-compass-init-v1-f-combined-smoke.yaml
+  hypothesis: One epoch completes with finite metrics and a reloadable checkpoint.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate
+    Q and K at 0.5.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and
+    K at 0.5.
+variants: []
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-init-v1-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: e3c26cc66517225ceb129329b32add6b2d1cf03f
+  mjepa: eb3dd0781143fe7e698c64a03e0043a5f8c936f3
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 1
+  timeout_seconds: 86400
+  max_pretraining_trials: 1
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: One mechanical epoch only.

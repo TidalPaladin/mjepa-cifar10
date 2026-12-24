@@ -144,6 +144,8 @@ def instantiate_jepa(
         cls_prediction_mode=jepa_config.cls_prediction_mode,
         cls_context_tokens=jepa_config.cls_context_tokens,
         disable_predictor_regularizers=jepa_config.disable_predictor_regularizers,
+        residual_init=jepa_config.predictor_residual_init,
+        layer_scale_init=jepa_config.predictor_layer_scale,
     )
     return CIFAR10MJEPA(
         jepa_config,

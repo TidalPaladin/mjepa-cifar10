@@ -1,0 +1,127 @@
+id: compass-init-v1
+question: Can independently scaled predictor and encoder outputs improve early JEPA convergence without losing peak
+  probe accuracy?
+hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+  and no more than 0.005 peak loss.
+rejection_condition: Reject the convergence hypothesis if no candidate meets all three conditions.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: normuon
+  config: config/pretrain/vit-small-compass-replay-v1-normuon.yaml
+  mechanism: Zero residual outputs and LayerScale 1e-5 on both paths.
+  hypothesis: Fixed seed-0 optimized NorMuon reference with 92.30% peak probe accuracy.
+  changes: []
+variants:
+- id: a-predictor
+  config: config/pretrain/vit-small-compass-init-v1-a-predictor.yaml
+  hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+    and no more than 0.005 peak loss.
+  mechanism: Depth-scale predictor outputs with LayerScale 0.1.
+  changes:
+  - Depth-scale predictor outputs with LayerScale 0.1.
+- id: b-encoder
+  config: config/pretrain/vit-small-compass-init-v1-b-encoder.yaml
+  hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+    and no more than 0.005 peak loss.
+  mechanism: Depth-scale encoder outputs with LayerScale 0.1.
+  changes:
+  - Depth-scale encoder outputs with LayerScale 0.1.
+- id: c-both
+  config: config/pretrain/vit-small-compass-init-v1-c-both.yaml
+  hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+    and no more than 0.005 peak loss.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1.
+- id: d-orthogonal
+  config: config/pretrain/vit-small-compass-init-v1-d-orthogonal.yaml
+  hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+    and no more than 0.005 peak loss.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights.
+- id: e-correlated
+  config: config/pretrain/vit-small-compass-init-v1-e-correlated.yaml
+  hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+    and no more than 0.005 peak loss.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Correlate Q and K at 0.5.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1. Correlate Q and K at 0.5.
+- id: f-combined
+  config: config/pretrain/vit-small-compass-init-v1-f-combined.yaml
+  hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training
+    and no more than 0.005 peak loss.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate
+    Q and K at 0.5.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and
+    K at 0.5.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-init-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: e3c26cc66517225ceb129329b32add6b2d1cf03f
+  mjepa: eb3dd0781143fe7e698c64a03e0043a5f8c936f3
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 6
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Six seed-0 candidates against one frozen reference. Compare D, E and F also with C. No extra seeds
+    or official test.
+  initialization: Each depth-scaled branch uses bounded random output projections divided by sqrt(2 * one-based
+    layer index) and LayerScale 0.1. Original branches use zero outputs and LayerScale 1e-5. Copy student to teacher.
+    All runs use replay NorMuon.
+  cost: Two 250 W RTX 3090 GPUs. Measure active time and steps to 90% and 95% of replay NorMuon peak, common AUC,
+    peak/final accuracy, examples/s, CUDA step median and p90, peak allocation and state bytes.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+baseline_reference:
+  study_id: compass-replay-v1
+  run_id: pretrain-normuon-seed0
+  metrics: research/baselines/compass-replay-v1-normuon-seed0.metrics.jsonl
+  metrics_sha256: 416ab64b70815ef2eb9f98edd4cc394884c9df164e14fa098567872dc0a0cc88
