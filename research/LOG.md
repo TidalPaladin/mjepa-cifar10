@@ -1777,3 +1777,72 @@ precedes the six scientific runs. No confirmation, test-set evaluation or weight
 Track online under tidalpaladin/mjepa-cifar10 and retain logs/research/compass-init-v1
 and its -smoke sibling. Use [skip ci] on provisional CircleCI commits after local checks.
 Record exact parent and environment revisions in provenance. One seed limits attribution.
+<!-- autoresearch-operation:{"content_sha256":"741b468a0d43ea3a8ff5405fdbee727b7e15429270f645c989b286dc742695dc","operation_id":"95e9ac059a9d87261c80833028bd3b66"} -->
+
+<!-- study:compass-init-v1:phase:reference-promotion -->
+## compass-init-v1
+
+- Question: Can independently scaled predictor and encoder outputs improve early JEPA convergence without losing peak probe accuracy?
+- Hypothesis: At least one initialization reaches 95% of the previous NorMuon peak 15% sooner with finite training and no more than 0.005 peak loss.
+- Mechanisms and exact changes:
+  - `normuon`: Mechanism: Zero residual outputs and LayerScale 1e-5 on both paths. Changes: not recorded.
+  - `a-predictor`: Mechanism: Depth-scale predictor outputs with LayerScale 0.1. Changes: Depth-scale predictor outputs with LayerScale 0.1.
+  - `b-encoder`: Mechanism: Depth-scale encoder outputs with LayerScale 0.1. Changes: Depth-scale encoder outputs with LayerScale 0.1.
+  - `c-both`: Mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Changes: Depth-scale encoder and predictor outputs with LayerScale 0.1.
+  - `d-orthogonal`: Mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Changes: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights.
+  - `e-correlated`: Mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Correlate Q and K at 0.5. Changes: Depth-scale encoder and predictor outputs with LayerScale 0.1. Correlate Q and K at 0.5.
+  - `f-combined`: Mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and K at 0.5. Changes: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and K at 0.5.
+- Launch code provenance:
+  - `pretrain-a-predictor-seed0`: parent=`333b5f3d6eb0b70a9d112686adb3b9b1e8f9d0d9` (`codex/research/compass-init-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-b-encoder-seed0`: parent=`333b5f3d6eb0b70a9d112686adb3b9b1e8f9d0d9` (`codex/research/compass-init-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-c-both-seed0`: parent=`333b5f3d6eb0b70a9d112686adb3b9b1e8f9d0d9` (`codex/research/compass-init-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-d-orthogonal-seed0`: parent=`333b5f3d6eb0b70a9d112686adb3b9b1e8f9d0d9` (`codex/research/compass-init-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-e-correlated-seed0`: parent=`333b5f3d6eb0b70a9d112686adb3b9b1e8f9d0d9` (`codex/research/compass-init-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-f-combined-seed0`: parent=`333b5f3d6eb0b70a9d112686adb3b9b1e8f9d0d9` (`codex/research/compass-init-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+- Phase: reference-promotion
+- Winner: d-orthogonal
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/summary.json`; external_detail=True
+- Conclusion: d-orthogonal met a promotion threshold against the fixed seed-0 baseline reference; paired AdamW confirmation was outside this Muon-only sweep.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-a-predictor-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-24T10:26:02.609127+00:00; finished=2026-12-24T13:19:49.030219+00:00; terminal_event=915b3d8b-e2b7-4c5a-8b95-c031940ac525; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-a-predictor-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/db463d2b); checkpoint=retained; metrics=peak_accuracy=0.902000, final_accuracy=0.901800, step_to_90=5655, step_to_95=13485, active_seconds_to_90=3400.274, active_seconds_to_95=8079.973, step_auc=0.818700, active_time_auc=0.816351, active_seconds_at_step_horizon=10405.723, cls_path_latency_median_ms=35.203585, cls_path_latency_p90_ms=35.994625; error=none
+- `pretrain-b-encoder-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-24T10:26:02.626724+00:00; finished=2026-12-24T13:17:47.393170+00:00; terminal_event=f00c3173-d6f8-4429-a7a8-9b88d5123f68; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-b-encoder-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/14b1462e); checkpoint=retained; metrics=peak_accuracy=0.922000, final_accuracy=0.914800, step_to_90=3915, step_to_95=6090, active_seconds_to_90=2332.029, active_seconds_to_95=3621.671, step_auc=0.851295, active_time_auc=0.849896, active_seconds_at_step_horizon=10283.806, cls_path_latency_median_ms=33.779696, cls_path_latency_p90_ms=34.834431; error=none
+- `pretrain-c-both-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-24T13:17:53.954197+00:00; finished=2026-12-24T16:09:06.881147+00:00; terminal_event=ae42183a-5169-4023-8187-793190a6d6ea; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-c-both-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/e7a761b6); checkpoint=retained; metrics=peak_accuracy=0.923400, final_accuracy=0.917600, step_to_90=4350, step_to_95=6090, active_seconds_to_90=2589.054, active_seconds_to_95=3609.644, step_auc=0.850690, active_time_auc=0.849346, active_seconds_at_step_horizon=10251.490, cls_path_latency_median_ms=34.823679, cls_path_latency_p90_ms=35.718143; error=none
+- `pretrain-d-orthogonal-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-24T13:19:55.324552+00:00; finished=2026-12-24T16:12:54.547700+00:00; terminal_event=4b170216-1db8-483d-be36-3a4b3fed5bc8; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-d-orthogonal-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/9127e3c7); checkpoint=retained; metrics=peak_accuracy=0.928600, final_accuracy=0.925600, step_to_90=3915, step_to_95=5220, active_seconds_to_90=2360.201, active_seconds_to_95=3134.897, step_auc=0.858725, active_time_auc=0.856578, active_seconds_at_step_horizon=10357.416, cls_path_latency_median_ms=35.419680, cls_path_latency_p90_ms=36.272129; error=none
+- `pretrain-e-correlated-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-24T16:09:13.439698+00:00; finished=2026-12-24T19:01:03.549756+00:00; terminal_event=6c3790bf-efd4-4ef3-909c-9d36e211d75f; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-e-correlated-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/292457d0); checkpoint=retained; metrics=peak_accuracy=0.926400, final_accuracy=0.922000, step_to_90=4785, step_to_95=6525, active_seconds_to_90=2860.651, active_seconds_to_95=3891.334, step_auc=0.847517, active_time_auc=0.845973, active_seconds_at_step_horizon=10288.686, cls_path_latency_median_ms=34.933249, cls_path_latency_p90_ms=35.934208; error=none
+- `pretrain-f-combined-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-24T16:13:03.413701+00:00; finished=2026-12-24T19:06:26.802047+00:00; terminal_event=71972b82-fbab-4898-96e2-76089614b190; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-f-combined-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/eb61a73c); checkpoint=retained; metrics=peak_accuracy=0.930000, final_accuracy=0.930000, step_to_90=3915, step_to_95=5220, active_seconds_to_90=2367.371, active_seconds_to_95=3145.644, step_auc=0.857405, active_time_auc=0.855080, active_seconds_at_step_horizon=10382.167, cls_path_latency_median_ms=35.425280, cls_path_latency_p90_ms=36.463615; error=none
+<!-- autoresearch-operation:{"content_sha256":"8a7436e06636d6ffcd24eb2d463e46449188121287959bbc2d0e43a7da1c324d","operation_id":"compass-init-v1-results-seed0"} -->
+
+### Initialization results at seed 0
+
+All six 400-epoch runs completed 17,400 updates and encoded 570,163,200 visible tokens
+each. The combined smoke test completed 43 updates and restored the checkpoint including
+optimizer and scheduler (W&B 0979400b). The fixed reference is the previous optimized
+NorMuon run 9c46d369. Times below are active minutes at first observed target crossing.
+Validation occurs every ten epochs. Common-time AUC uses 10,251.49 seconds.
+
+| Variant | Peak % | Final % | 87.685% | 90% | Time AUC | Active min | Peak GiB | Grad p99 / max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 92.30 | 92.02 | 91.6 | 113.2 | 0.82885 | 173.5 | 8.740 | 1.39 / 1.63 |
+| a-predictor | 90.20 | 90.18 | 134.7 | 169.1 | 0.81635 | 173.4 | 8.740 | 1.32 / 1.76 |
+| b-encoder | 92.20 | 91.48 | 60.4 | 77.4 | 0.84990 | 171.4 | 8.740 | 1.47 / 4.41 |
+| c-both | 92.34 | 91.76 | 60.2 | 77.1 | 0.84935 | 170.9 | 8.740 | 1.40 / 4.47 |
+| d-orthogonal | 92.86 | 92.56 | 52.2 | 69.4 | 0.85658 | 172.6 | 8.742 | 1.37 / 1.61 |
+| e-correlated | 92.64 | 92.20 | 64.9 | 86.3 | 0.84597 | 171.5 | 8.740 | 1.36 / 1.61 |
+| f-combined | 93.00 | 93.00 | 52.4 | 73.9 | 0.85508 | 173.0 | 8.742 | 1.31 / 1.49 |
+
+B through F passed the convergence criterion. D ranks first by common-time AUC.
+D and F reached 87.685% at the same first observed step, 5,220 versus 9,135 for
+the reference. F finished highest. Its 0.14 point peak advantage over D represents
+seven validation examples. C finished 0.28 points above B, whereas A finished
+1.84 points below the reference. The predictor effect depends on the encoder in
+this screen. These runs do not isolate implicit regularization. No regularizers changed.
+
+No nonfinite metrics or checkpoint tensors appeared. Of 348 samples per run at
+multiples of 50 steps, none had JEPA loss above twice its preceding 20-sample median.
+The larger maximum gradient norms in B and C did not persist at p99. Brief spikes may
+go unobserved. Peak allocation differed by less than 3 MiB. Hardware assignment and
+one seed limit inference. Retain all weights. Repeat the reference, D and F with
+matched additional seeds before changing defaults. No confirmation or official test ran.
