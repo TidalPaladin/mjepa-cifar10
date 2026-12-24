@@ -1704,3 +1704,61 @@ for the complete design. Run one mechanical epoch per optimizer first. Keep both
 Track both groups online in tidalpaladin/mjepa-cifar10. Record exact revisions and lock
 in run provenance. Skip CircleCI with [skip ci] on codex/research/compass-replay-v1
 after local checks. One seed cannot establish statistical equivalence.
+<!-- autoresearch-operation:{"content_sha256":"d6b07a60025176d7b937fceff5849846536669984a7298b411677dee1ddad80f","operation_id":"0a73f0999ab027eb2559762138df36b7"} -->
+
+<!-- study:compass-replay-v1:phase:no-promotion -->
+## compass-replay-v1
+
+- Question: Does CUDA graph replay reduce active time for each optimizer without a material accuracy loss?
+- Hypothesis: Each replay run finishes 17400 steps faster than its own compass-optimizers-v2 reference with finite training and at most 0.005 peak accuracy loss.
+- Mechanisms and exact changes:
+  - `normuon`: Mechanism: NorMuon with first and row second moment decay 0.95, no Nesterov, update RMS 0.2. Changes: Enable CUDA graph replay for the existing matrix projection and any row normalization.
+  - `muon`: Mechanism: Nesterov Muon with five Newton-Schulz iterations and matched RMS scaling. Changes: Enable CUDA graph replay for the existing matrix projection and any row normalization.
+- Launch code provenance:
+  - `pretrain-muon-seed0`: parent=`675ac5c7c6e71e6456886226a3f9e01cee294f6f` (`codex/research/compass-replay-v1`), mjepa=`bf10be90f7242a2206381be7299472de6673afd3` (`codex/research/compass-replay-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+  - `pretrain-normuon-seed0`: parent=`675ac5c7c6e71e6456886226a3f9e01cee294f6f` (`codex/research/compass-replay-v1`), mjepa=`bf10be90f7242a2206381be7299472de6673afd3` (`codex/research/compass-replay-v1`), vit=`1c3fc34397fc75edc1904917e7c77f38eae9d53f` (`codex/research/compass-optimizers-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-replay-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-muon-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-23T23:46:44.524502+00:00; finished=2026-12-24T02:37:45.795317+00:00; terminal_event=9eb89b20-0520-4cc1-950a-a7eef1c6536a; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-replay-v1/runs/pretrain-muon-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/2f8dbf64); checkpoint=retained; metrics=peak_accuracy=0.918200, final_accuracy=0.918200, step_to_90=5220, step_to_95=8700, active_seconds_to_90=3092.795, active_seconds_to_95=5150.598, step_auc=0.825765, active_time_auc=0.824338, active_seconds_at_step_horizon=10240.259, cls_path_latency_median_ms=34.107391, cls_path_latency_p90_ms=34.883583; error=none
+- `pretrain-normuon-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-23T23:46:44.506779+00:00; finished=2026-12-24T02:40:36.021153+00:00; terminal_event=519989bf-e96c-4e04-98f2-223cdcdead67; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-replay-v1/runs/pretrain-normuon-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/9c46d369); checkpoint=retained; metrics=peak_accuracy=0.923000, final_accuracy=0.920200, step_to_90=6090, step_to_95=9135, active_seconds_to_90=3664.232, active_seconds_to_95=5495.537, step_auc=0.831650, active_time_auc=0.828753, active_seconds_at_step_horizon=10410.490, cls_path_latency_median_ms=34.647039, cls_path_latency_p90_ms=35.706848; error=none
+<!-- autoresearch-operation:{"content_sha256":"fa57023165fe1756841cbc06e7e5e40da062fdc52c0f2b8be714d274bc273dc1","operation_id":"compass-replay-v1-results-seed0"} -->
+
+### Replay compared with each original optimizer
+
+Both implementations met the study criterion against their own compass-optimizers-v2
+reference. The automatic no-promotion decision above compares replay Muon with replay
+NorMuon. It does not measure the effect of replay. Keep both options and all artifacts.
+The one-epoch checks (Muon 2ce157ea and NorMuon af0e2dea) each completed 43 updates and
+restored the checkpoint including optimizer and scheduler.
+
+Each full run processed 17,817,600 examples in 17,400 updates. Each target cell gives
+the first observed step and active seconds at the original AdamW thresholds and at 90%
+absolute accuracy. Validation ran every ten epochs. Normalized trapezoidal AUC uses the
+original horizons of 17,400 steps and 10,053.984 active seconds.
+
+| Run | Peak | Final | 81.558% | 86.089% | 90% absolute | Step AUC | Time AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Muon | 91.38% | 91.36% | 5220 / 3142 | 7830 / 4690 | 12615 / 7534 | .81851 | .81387 |
+| Muon replay | 91.82% | 91.82% | 4785 / 2837 | 6960 / 4109 | 12615 / 7443 | .82576 | .82263 |
+| NorMuon | 91.54% | 91.54% | 5220 / 3245 | 7830 / 4845 | 13485 / 8311 | .82422 | .81685 |
+| NorMuon replay | 92.30% | 92.02% | 5220 / 3145 | 7395 / 4439 | 11310 / 6790 | .83165 | .82701 |
+
+| Run | GPU | Active s | Images/s | Peak GiB | State MiB | Update median / p90 ms | Gradient p99 / max | Drawdown (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Muon | 2 | 10371.8 | 1718 | 8.725 | 153.82 | 37.27 / 38.76 | 1.46 / 2.14 | 0.56 |
+| Muon replay | 2 | 10240.3 | 1740 | 8.739 | 153.82 | 15.20 / 15.37 | 1.45 / 2.14 | 0.40 |
+| NorMuon | 1 | 10716.3 | 1663 | 8.729 | 154.14 | 50.42 / 54.86 | 1.51 / 3.54 | 0.24 |
+| NorMuon replay | 1 | 10410.5 | 1712 | 8.740 | 154.14 | 18.37 / 18.59 | 1.39 / 1.63 | 0.28 |
+
+All recorded metrics and checkpoint tensors were finite. Across 348 samples per run
+at multiples of 50 updates, no JEPA loss exceeded twice the preceding 20-sample median.
+Brief transients may escape sampling. The measured optimizer savings translated to
+1.27% and 2.85% lower active time. One seed and different concurrent workloads limit
+attribution. Repeat with paired seeds before attributing accuracy gains to replay.
+No official test evaluation or confirmation ran.
