@@ -1645,3 +1645,40 @@ def test_historical_operation_without_digest(tmp_path: Path) -> None:
     assert not append_locked_text(log, "duplicate", "prior-study")
     assert append_locked_text(log, "new entry", "next-study")
     assert log.read_text().startswith(marker)
+
+
+def test_shared_confirmation(tmp_path: Path) -> None:
+    from mjepa_cifar10.research.summary import calculate_pretraining_aggregates
+
+    spec = make_spec(tmp_path, variants=2)
+    ref = make_baseline_reference(tmp_path)
+    refs = tuple(replace(ref, run_id=f"pretrain-{v.id}-seed0") for v in (spec.baseline, *spec.variants))
+    spec = replace(spec, confirmation_references=refs)
+    spec.validate()
+    runs = spec.initial_runs()
+    assert [(r.variant, r.seed) for r in runs] == [(v.id, s) for s in (1, 2) for v in (spec.baseline, *spec.variants)]
+    assert all(not r.evaluate_test for r in runs)
+    state = StudyState(spec.id, "spec", "now", "now", runs={r.id: RunState(r, status="completed") for r in runs})
+    assert set(calculate_study_summaries(state, spec)) == {r.run_id for r in refs}
+    summaries = {
+        f"pretrain-{v.id}-seed{s}": make_summary(
+            peak=0.9, time_to_95=100 if v == spec.baseline or (s and v == spec.variants[1]) else 70, time_auc=0.8
+        )
+        for s in range(3)
+        for v in (spec.baseline, *spec.variants)
+    }
+    advance_study(state, spec, summaries)
+    assert state.phase == "paired-complete" and len(state.runs) == 6
+    assert state.runs["pretrain-variant-0-seed1"].decision == "confirmed"
+    assert state.runs["pretrain-variant-1-seed2"].decision == "rejected"
+    assert (
+        calculate_pretraining_aggregates(state, spec, summaries)["variant-0"]["confirmation"]["paired_improvements"]
+        == 3
+    )
+    with pytest.raises(ValueError, match="confirmation"):
+        replace(spec, confirmation_references=refs[:2]).validate()
+    with pytest.raises(ValueError, match="trial limit"):
+        replace(spec, resources=ResourceLimits(max_pretraining_trials=5)).validate()
+    ref.metrics.write_text("corrupt")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        spec.validate()

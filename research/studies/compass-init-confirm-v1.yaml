@@ -1,0 +1,108 @@
+id: compass-init-confirm-v1
+question: Do D and F independently confirm the earlier convergence improvement over optimized NorMuon?
+hypothesis: Each variant reduces mean active time to 87.685% by at least 15%, wins at least two seeds and loses
+  at most 0.005 mean peak accuracy.
+rejection_condition: Reject each variant separately if any condition fails or a target is censored.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: normuon
+  config: config/pretrain/vit-small-compass-replay-v1-normuon.yaml
+  mechanism: Zero residual outputs and LayerScale 1e-5 on both paths.
+  hypothesis: Original initialization sets matched training costs and accuracy.
+  changes: []
+variants:
+- id: d-orthogonal
+  config: config/pretrain/vit-small-compass-init-v1-d-orthogonal.yaml
+  hypothesis: Each variant reduces mean active time to 87.685% by at least 15%, wins at least two seeds and loses
+    at most 0.005 mean peak accuracy.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights.
+- id: f-combined
+  config: config/pretrain/vit-small-compass-init-v1-f-combined.yaml
+  hypothesis: Each variant reduces mean active time to 87.685% by at least 15%, wins at least two seeds and loses
+    at most 0.005 mean peak accuracy.
+  mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate
+    Q and K at 0.5.
+  changes:
+  - Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and
+    K at 0.5.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+- 1
+- 2
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-init-confirm-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: e3c26cc66517225ceb129329b32add6b2d1cf03f
+  mjepa: eb3dd0781143fe7e698c64a03e0043a5f8c936f3
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 6
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  accuracy_gain: 0.01
+  convergence_gain: 0.15
+  auc_gain: 0.1
+  maximum_accuracy_loss: 0.005
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Combine three verified seed-0 curves with six new runs, seeds 1 and 2. Use one baseline per seed and
+    compare each candidate separately. No supervised runs or test data.
+  initialization: Each depth-scaled branch uses bounded random output projections divided by sqrt(2 * one-based
+    layer index) and LayerScale 0.1. Original branches use zero outputs and LayerScale 1e-5. Copy student to teacher.
+    All runs use replay NorMuon.
+  cost: Two 250 W RTX 3090 GPUs. Measure active time and steps to 90% and 95% of replay NorMuon peak, common AUC,
+    peak/final accuracy, examples/s, CUDA step median and p90, peak allocation and state bytes.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+confirmation_references:
+- study_id: compass-replay-v1
+  run_id: pretrain-normuon-seed0
+  metrics: research/baselines/compass-replay-v1-normuon-seed0.metrics.jsonl
+  metrics_sha256: 416ab64b70815ef2eb9f98edd4cc394884c9df164e14fa098567872dc0a0cc88
+- study_id: compass-init-v1
+  run_id: pretrain-d-orthogonal-seed0
+  metrics: research/baselines/compass-init-v1-d-orthogonal-seed0.metrics.jsonl
+  metrics_sha256: 178ef9ca6bb2e139d9682248e36d71f4ae8f70261ad9811d7dea00fd10dc9e58
+- study_id: compass-init-v1
+  run_id: pretrain-f-combined-seed0
+  metrics: research/baselines/compass-init-v1-f-combined-seed0.metrics.jsonl
+  metrics_sha256: e1d7ce7ebaa4c1f6bc24b54edce32de63adb951d623d515ababbee68a0c4fef0

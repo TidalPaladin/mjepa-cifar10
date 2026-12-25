@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 import statistics
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -77,6 +77,8 @@ def calculate_study_summaries(
 ) -> dict[str, ConvergenceSummary]:
     points_by_run = _completed_pretrain_points(state)
     baseline_id = f"pretrain-{spec.baseline.id}-seed0"
+    for reference in spec.confirmation_references:
+        points_by_run[reference.run_id] = load_metric_points_file((repo_root or Path.cwd()) / reference.metrics)
     if spec.baseline_reference is not None:
         metrics_path = spec.baseline_reference.metrics
         if not metrics_path.is_absolute():
@@ -189,6 +191,18 @@ def calculate_pretraining_aggregates(
     spec: StudySpec,
     summaries: Mapping[str, ConvergenceSummary],
 ) -> dict[str, Any]:
+    if spec.confirmation_references:
+        paired = {}
+        for variant in spec.variants:
+            result = _pair_aggregates(replace(state, winner=variant.id), spec, summaries)
+            if "confirmation" in result:
+                result[variant.id]["confirmation"] = result.pop("confirmation")
+            paired.update(result)
+        return paired
+    return _pair_aggregates(state, spec, summaries)
+
+
+def _pair_aggregates(state: StudyState, spec: StudySpec, summaries: Mapping[str, ConvergenceSummary]) -> dict[str, Any]:
     if len(spec.seeds) == 1:
         return {}  # A single screen has no cross-seed variance.
     aggregates: dict[str, Any] = {}
@@ -239,7 +253,13 @@ def calculate_pretraining_aggregates(
             for baseline, winner in zip(baseline_summaries, winner_summaries, strict=True)
         ]
         seed_zero = promotion_decision(baseline_summaries[0], winner_summaries[0], spec.promotion)
-        if seed_zero.criterion is not None:
+        if (
+            spec.confirmation_references
+            and seed_zero.criterion == "time_to_95"
+            and any(item.active_seconds_to_95 is None for item in (*baseline_summaries, *winner_summaries))
+        ):
+            aggregates["confirmation"] = {"confirmed": False, "reason": "censored time to target"}
+        elif seed_zero.criterion is not None:
             aggregates["confirmation"] = asdict(
                 confirmation_decision(
                     baseline_summaries,
@@ -336,6 +356,18 @@ def _passes_screening_control_gate(
 
 
 def advance_study(state: StudyState, spec: StudySpec, summaries: Mapping[str, ConvergenceSummary]) -> None:
+    if spec.confirmation_references:
+        if not all(run.status == "completed" and run.spec.id in summaries for run in state.runs.values()):
+            return
+        results = calculate_pretraining_aggregates(state, spec, summaries)
+        for run in state.runs.values():
+            if run.spec.variant == spec.baseline.id:
+                run.decision = "baseline"
+            else:
+                passed = results[run.spec.variant].get("confirmation", {}).get("confirmed", False)
+                run.decision = "confirmed" if passed else "rejected"
+        state.phase = "paired-complete"
+        return
     if state.phase in ("screening", "exploration"):
         phase_runs = [run for run in state.runs.values() if run.spec.kind == "pretrain" and run.spec.seed == 0]
         if not phase_runs or any(run.status not in ("completed", "failed", "timed_out") for run in phase_runs):
@@ -444,6 +476,7 @@ def summarize_study(spec: StudySpec, spec_path: Path, repo_root: Path) -> dict[s
             "updated_at": utc_now(),
             "pretraining": {run_id: summary.to_dict() for run_id, summary in summaries.items()},
             "pretraining_aggregates": pretraining_aggregates,
+            "confirmation_references": [r.to_dict() for r in spec.confirmation_references],
             "sft": sft_summaries,
             "runs": {
                 run_id: {
@@ -657,6 +690,7 @@ def append_research_log(spec: StudySpec, summary: Mapping[str, Any], repo_root: 
         )
     phase = str(summary["phase"])
     conclusion_by_phase = {
+        "paired-complete": "Paired pretraining confirmation completed for each candidate independently.",
         "screening": "Seed-0 screening is still running.",
         "screened": f"{winner} qualified at seed 0. No replication or supervised evaluation was scheduled.",
         "exploration": (

@@ -177,6 +177,7 @@ class StudySpec:
     data: Path
     log_root: Path
     baseline_reference: BaselineReference | None = None
+    confirmation_references: tuple[BaselineReference, ...] = ()
     model_class: str = ""
     seeds: tuple[int, ...] = DEFAULT_SEEDS
     wandb_entity: str | None = None
@@ -267,6 +268,9 @@ class StudySpec:
             variants=tuple(VariantSpec.from_mapping(value) for value in raw.get("variants", ())),
             data=Path(os.path.expandvars(str(raw["data"]))),
             log_root=Path(os.path.expandvars(str(raw.get("log_root", "logs/research")))),
+            confirmation_references=tuple(
+                BaselineReference.from_mapping(r) for r in raw.get("confirmation_references", ())
+            ),
             baseline_reference=(
                 BaselineReference.from_mapping(raw["baseline_reference"])
                 if raw.get("baseline_reference") is not None
@@ -321,6 +325,19 @@ class StudySpec:
             assert screening_control_accuracy_gain is not None
             if screening_control_accuracy_gain <= 0:
                 raise ValueError("screening control accuracy gain must be positive")
+        if self.confirmation_references:
+            expected = {f"pretrain-{v}-seed0" for v in variant_ids}
+            observed = [r.run_id for r in self.confirmation_references]
+            if (
+                self.baseline_reference is not None
+                or self.seeds != DEFAULT_SEEDS
+                or not self.variants
+                or set(observed) != expected
+                or len(observed) != len(expected)
+            ):
+                raise ValueError("Paired confirmation requires one seed-0 curve per variant and seeds 0, 1, 2")
+            if 2 * len(expected) > self.resources.max_pretraining_trials:
+                raise ValueError("Paired confirmation exceeds the trial limit")
         if self.baseline_reference is not None:
             if len(self.variants) > self.resources.max_pretraining_trials:
                 raise ValueError("reference-baseline candidate count exceeds the pretraining trial limit")
@@ -345,19 +362,34 @@ class StudySpec:
                 resolved_config = config if config.is_absolute() else root / config
                 if not resolved_config.is_file():
                     raise FileNotFoundError(resolved_config)
-            if self.baseline_reference is not None:
-                metrics = self.baseline_reference.metrics
+            for reference in self.confirmation_references or (
+                (self.baseline_reference,) if self.baseline_reference else ()
+            ):
+                metrics = reference.metrics
                 resolved_metrics = metrics if metrics.is_absolute() else root / metrics
                 if not resolved_metrics.is_file():
                     raise FileNotFoundError(resolved_metrics)
                 observed_sha256 = hashlib.sha256(resolved_metrics.read_bytes()).hexdigest()
-                if observed_sha256 != self.baseline_reference.metrics_sha256:
+                if observed_sha256 != reference.metrics_sha256:
                     raise ValueError(
                         "baseline reference metrics hash mismatch: "
-                        f"expected {self.baseline_reference.metrics_sha256}, observed {observed_sha256}"
+                        f"expected {reference.metrics_sha256}, observed {observed_sha256}"
                     )
 
     def initial_runs(self) -> tuple[RunSpec, ...]:
+        if self.confirmation_references:
+            return tuple(
+                RunSpec(
+                    id=f"pretrain-{variant.id}-seed{seed}",
+                    kind="pretrain",
+                    variant=variant.id,
+                    config=variant.config,
+                    seed=seed,
+                    role="baseline" if variant == self.baseline else "candidate",
+                )
+                for seed in self.seeds[1:]
+                for variant in (self.baseline, *self.variants)
+            )
         screening_variants = (
             self.variants if self.baseline_reference is not None else (self.baseline, *self.variants[:3])
         )

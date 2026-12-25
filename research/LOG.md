@@ -1846,3 +1846,21 @@ The larger maximum gradient norms in B and C did not persist at p99. Brief spike
 go unobserved. Peak allocation differed by less than 3 MiB. Hardware assignment and
 one seed limit inference. Retain all weights. Repeat the reference, D and F with
 matched additional seeds before changing defaults. No confirmation or official test ran.
+<!-- autoresearch-operation:{"content_sha256":"bc09561072e75f73cbb651278761f3fc567f49fd5d6a08c048d9a68632109afe","operation_id":"compass-init-confirm-v1-header"} -->
+
+## compass-init-confirm-v1 — paired confirmation of D and F
+
+The user authorized confirmation for both qualifying initialization variants. D uses
+depth-scaled encoder and predictor outputs with LayerScale 0.1 and orthogonal patches.
+F also initializes Q and K with correlation 0.5. Both aim to improve early signal
+propagation. Compare with original initialization under replay NorMuon. Use the immutable
+seed-0 validation curves from compass-replay-v1 and compass-init-v1. Train each recipe
+at seeds 1 and 2 for 400 epochs. Test each separately against the same three baseline seeds.
+Require 15% lower mean active time to 87.685%, at least two paired improvements and
+no more than 0.5 percentage points of mean peak accuracy loss. Report sample SD, paired
+differences, fixed targets, common AUC, resource use and stability. No official test use.
+Retain all artifacts. One mechanical smoke epoch precedes the six scientific runs.
+Use GPUs 1 and 2 at 250 W each, 24 h timeout per run, online tracking under
+tidalpaladin/mjepa-cifar10 and separate groups for smoke and confirmation. See the
+study specs for exact configs and hashes. Record code and lock provenance per run.
+Use [skip ci] for provisional CircleCI pushes after local checks.

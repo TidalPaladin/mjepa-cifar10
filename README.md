@@ -105,6 +105,13 @@ seed-0 candidate, and reports a qualifying result as `reference-promotion`.
 That phase is a fixed-reference screen, not paired three-seed confirmation, and
 does not trigger supervised evaluation.
 
+For paired confirmation, set `confirmation_references` to a list with one
+entry for the baseline and each candidate. Each entry specifies `study_id`,
+`run_id` (pretrain-<variant>-seed0), `metrics`, and `metrics_sha256`. The runner
+reuses the saved seed-0 curves and schedules each variant for seeds 1 and 2.
+It evaluates each candidate against the shared baseline separately and stops
+before supervised evaluation. See `research/studies/compass-init-confirm-v1.yaml`.
+
 Managed trainers write `progress.json` locally and create `first-cycle.json` only
 after the first train, validation, and recoverable checkpoint cycle completes.
 The controller creates `supervisor-lost.json` when a supervisor exits without

@@ -324,6 +324,7 @@ class StateStore(AbstractContextManager["StateStore"]):
             created_at=now,
             updated_at=now,
             runs={run.id: RunState(run) for run in spec.initial_runs()},
+            phase="paired-confirmation" if spec.confirmation_references else "screening",
         )
         self.save(state)
         return state
@@ -397,6 +398,7 @@ def validate_managed_paths(spec: StudySpec, repo_root: Path) -> None:
     source_paths = [
         *(spec.baseline.config,),
         *(variant.config for variant in spec.variants),
+        *(r.metrics for r in spec.confirmation_references),
         *((spec.baseline_reference.metrics,) if spec.baseline_reference is not None else ()),
         spec.data,
     ]
