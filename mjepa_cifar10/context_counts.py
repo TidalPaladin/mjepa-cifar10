@@ -15,6 +15,8 @@ class ContextCounts:
     encoded: int = 0
     merged_examples: int = 0
     _length: int | None = None
+    iterations: int = 0
+    blocks: int = 0
 
     @contextmanager
     def observe(self, student: ViT) -> Iterator[None]:
@@ -24,8 +26,23 @@ class ContextCounts:
         def capture(_block: nn.Module, inputs: tuple[Tensor, ...]) -> None:
             self._length = inputs[0].shape[1] - student.prefix_length
 
+        first = True
+
+        def count_exit(_block: nn.Module, inputs: tuple[Tensor, ...]) -> None:
+            nonlocal first
+            if first:
+                self.blocks += inputs[0].shape[0] * (student.config.depth - student.config.recurrent_blocks)
+                first = False
+            self.iterations += inputs[0].shape[0]
+            self.blocks += inputs[0].shape[0] * student.config.recurrent_blocks
+
         with student.get_block(0).register_forward_pre_hook(capture):
-            yield
+            if student.config.recurrent_blocks:
+                with student.get_block(-1).register_forward_pre_hook(count_exit):
+                    yield
+
+            else:
+                yield
 
     def record(self, restored: Tensor) -> None:
         batch, fine, _ = restored.shape
@@ -38,10 +55,14 @@ class ContextCounts:
         self._length = None
 
     def metrics(self) -> dict[str, float]:
-        return {
+        metrics = {
             "context/examples": self.examples,
             "context/visible_tokens": self.visible,
             "context/encoded_tokens": self.encoded,
             "context/merged_examples": self.merged_examples,
             "context/reduction": 1 - self.encoded / self.visible,
         }
+        if self.iterations:
+            metrics["context/mean_iterations"] = self.iterations / self.examples
+            metrics["context/mean_blocks"] = self.blocks / self.examples
+        return metrics

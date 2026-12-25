@@ -33,3 +33,16 @@ def test_counts_actual_student_lengths(adaptive):
     assert metrics["context/reduction"] == pytest.approx(18 / 128 if adaptive else 0)
     assert metrics["context/examples"] == 4
     assert metrics["context/merged_examples"] == (3 if adaptive else 0)
+
+
+def test_recurrent_counts_are_example_weighted():
+    student = ViTConfig(
+        3, (4, 4), (32, 32), 2, 32, 64, 2, dtype=torch.float32, recurrent_blocks=1, recurrent_iterations=4
+    ).instantiate()
+    counts = ContextCounts()
+    for batch, k in [(3, 1), (1, 4)]:
+        with counts.observe(student):
+            output = student(torch.randn(batch, 3, 32, 32), iterations=k)
+        counts.record(output.visual_tokens)
+    assert counts.metrics()["context/mean_iterations"] == 1.75
+    assert counts.metrics()["context/mean_blocks"] == 2.75

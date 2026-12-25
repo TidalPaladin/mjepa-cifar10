@@ -1,0 +1,51 @@
+# Looped Compass ViT screen
+
+Can six distinct encoder blocks preserve validation accuracy and convergence
+speed while reducing encoder parameters and adaptive inference latency?
+
+Use the D/F confirmation winner for every case. The letters below identify
+architectures independently of the initialization recipe. Use the saved
+12-block curve only after checking that the data split, optimizer, predictor,
+initialization, seeds and training schedule match. Keep 400 epochs and the
+45,000/5,000 split. Exclude the official test set.
+
+| Case | Distinct blocks | Student | Teacher | Supervision |
+| --- | ---: | --- | --- | --- |
+| A | 12 | 12 | 12 | Final |
+| B | 6 | 6 | 6 | Final |
+| C | 6 | Repeat all six twice | Same | Final |
+| D | 6 | Four prefix blocks and four passes of two | Same | Final |
+| E | 6 | Four prefix blocks and one to four passes of two | Four passes | Sampled exit |
+| F | 6 | Four prefix blocks and four passes of two | Four passes | Equal loss at all exits |
+
+C repeats the specialized QKV projections. D through F specialize only the
+prefix QKV projections. Norms and LayerScale stay shared between executions.
+Use identical non-overlapping patches, masks, Compass, SwiGLU, replay NorMuon
+and the four-block predictor. Count actual passes at the last student block.
+Exclude checkpoint recomputation. Report example-weighted passes and depth.
+
+Run `python scripts/loop_diagnostics.py --recipe d` or use `--recipe f`.
+For a CUDA check, select one available capped GPU and add `--device cuda`.
+Use `--write-configs config/pretrain` to materialize B through F once.
+Run B, C and D as controls first. Then screen E and F against the same A.
+Use seed 0 for screening and matched seeds 1 and 2 for confirmation.
+
+Use `scripts/loop_score.py --baseline <files> --candidate <files> --parameters <A> <candidate>`
+with files in seed order. Use the first measured crossing of 87.685%. The
+generic research summary recalculates 95% of the recipe peak, which differs
+from this fixed target. Treat missing crossings as censored. Require at least
+45% fewer encoder parameters, mean peak and final losses at most 0.3 and 0.5
+percentage points and mean active time to target at most 1.05 times A.
+Report optimizer state bytes, gradient norms, peak allocation, throughput and
+loss spikes separately. Passing the training screen alone does not establish
+an inference speedup.
+
+For the best variable-depth checkpoint, evaluate the EMA encoder and the
+same frozen online classifier on validation images. Compare fixed passes
+1 through 6, including the two extrapolated depths. Sweep cosine distance
+thresholds for CLS, patch mean and patch p95. Measure synchronized end-to-end
+latency with compaction, including stopping and scatter costs. Report the
+exit histogram, mean executed blocks and accuracy for each point. Compare
+against the fastest fixed budget at matched accuracy. A synthetic median
+threshold only checks the implementation. Learned image and token gates
+are separate follow-ups.
