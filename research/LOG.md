@@ -1864,3 +1864,51 @@ Use GPUs 1 and 2 at 250 W each, 24 h timeout per run, online tracking under
 tidalpaladin/mjepa-cifar10 and separate groups for smoke and confirmation. See the
 study specs for exact configs and hashes. Record code and lock provenance per run.
 Use [skip ci] for provisional CircleCI pushes after local checks.
+<!-- autoresearch-operation:{"content_sha256":"7cd05a56fcbf93ad1729f5c8b787cc2be21ff558ca9d9b9524d484527ac818da","operation_id":"c17cf913535ad799370b5bca51d017a5"} -->
+
+<!-- study:compass-init-confirm-v1:phase:closed-after-seed1 -->
+## compass-init-confirm-v1
+
+- Question: Do D and F independently confirm the earlier convergence improvement over optimized NorMuon?
+- Hypothesis: Each variant reduces mean active time to 87.685% by at least 15%, wins at least two seeds and loses at most 0.005 mean peak accuracy.
+- Mechanisms and exact changes:
+  - `normuon`: Mechanism: Zero residual outputs and LayerScale 1e-5 on both paths. Changes: not recorded.
+  - `d-orthogonal`: Mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Changes: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights.
+  - `f-combined`: Mechanism: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and K at 0.5. Changes: Depth-scale encoder and predictor outputs with LayerScale 0.1. Orthogonalize patch weights. Correlate Q and K at 0.5.
+- Launch code provenance:
+  - `pretrain-d-orthogonal-seed1`: parent=`0ad80b5708f8c52e1cea8915ddb5e8ccfa0646ed` (`codex/research/compass-init-confirm-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-f-combined-seed1`: parent=`0ad80b5708f8c52e1cea8915ddb5e8ccfa0646ed` (`codex/research/compass-init-confirm-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-normuon-seed1`: parent=`0ad80b5708f8c52e1cea8915ddb5e8ccfa0646ed` (`codex/research/compass-init-confirm-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+  - `pretrain-normuon-seed2`: parent=`0ad80b5708f8c52e1cea8915ddb5e8ccfa0646ed` (`codex/research/compass-init-confirm-v1`), mjepa=`eb3dd0781143fe7e698c64a03e0043a5f8c936f3` (`codex/research/compass-init-v1`), vit=`e3c26cc66517225ceb129329b32add6b2d1cf03f` (`codex/research/compass-init-v1`)
+- Phase: closed-after-seed1
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-confirm-v1/summary.json`; external_detail=True
+- Conclusion: Study stopped in phase closed-after-seed1.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-d-orthogonal-seed1`: attempt=1; status=completed; decision=pending; started=2026-12-25T14:32:55.156998+00:00; finished=2026-12-25T17:24:32.383085+00:00; terminal_event=fa78e9c7-d716-4de9-9245-4fb5d82c9593; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-confirm-v1/runs/pretrain-d-orthogonal-seed1`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/2dc35122); checkpoint=retained; metrics=peak_accuracy=0.929200, final_accuracy=0.926400, step_to_90=3915, step_to_95=5655, active_seconds_to_90=2351.582, active_seconds_to_95=3376.252, step_auc=0.857462, active_time_auc=0.855734, active_seconds_at_step_horizon=10275.589, cls_path_latency_median_ms=34.480129, cls_path_latency_p90_ms=35.375103; error=none
+- `pretrain-f-combined-seed1`: attempt=1; status=completed; decision=pending; started=2026-12-25T17:24:40.657285+00:00; finished=2026-12-25T20:16:08.776023+00:00; terminal_event=68631a1f-980d-4192-81ee-7abf94aa2e92; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-confirm-v1/runs/pretrain-f-combined-seed1`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/8de9f365); checkpoint=retained; metrics=peak_accuracy=0.927400, final_accuracy=0.924200, step_to_90=4350, step_to_95=6090, active_seconds_to_90=2595.415, active_seconds_to_95=3615.359, step_auc=0.852345, active_time_auc=0.850779, active_seconds_at_step_horizon=10266.661, cls_path_latency_median_ms=34.888704, cls_path_latency_p90_ms=35.930050; error=none
+- `pretrain-normuon-seed1`: attempt=1; status=completed; decision=pending; started=2026-12-25T14:32:55.132366+00:00; finished=2026-12-25T17:26:39.573660+00:00; terminal_event=bad12a31-d28d-4c57-92f0-bbdfb1067817; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-confirm-v1/runs/pretrain-normuon-seed1`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/87ea7a8f); checkpoint=retained; metrics=peak_accuracy=0.904800, final_accuracy=0.904800, step_to_90=6090, step_to_95=9570, active_seconds_to_90=3689.926, active_seconds_to_95=5754.680, step_auc=0.821742, active_time_auc=0.818434, active_seconds_at_step_horizon=10403.577, cls_path_latency_median_ms=34.576897, cls_path_latency_p90_ms=35.477505; error=none
+- `pretrain-normuon-seed2`: attempt=1; status=failed; decision=rejected; started=2026-12-25T17:26:49.074772+00:00; finished=2026-12-25T19:32:08.517264+00:00; terminal_event=dc881777-8a5a-47ed-b104-31f4a2dd63fc; artifacts=`/home/tidal/Documents/cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-confirm-v1/runs/pretrain-normuon-seed2`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/2f23bc9a); checkpoint=retained; metrics=unavailable; error=User cancelled seed 2. Exclude partial curve. training process terminated by SIGTERM
+<!-- autoresearch-operation:{"content_sha256":"62e0eea3c4f18286871c6f987cfc81110ae7f26828ad25549c2cea264e39ae1c","operation_id":"compass-init-confirm-v1-results"} -->
+
+### Paired result after the requested stop at seed 1
+
+The original three-seed decision is unevaluated. Seed 0 selected D and F.
+Seed 1 is the only new pair for each recipe. The user cancelled the running
+seed-2 baseline and withdrew both seed-2 candidates. All artifacts remain.
+
+| Recipe | Minutes to 87.685%, seeds 0 / 1 | Mean ± sample SD | Peak % | Final % | Time AUC |
+| --- | --- | --- | --- | --- | --- |
+| Original | 91.59 / 95.91 | 93.75 ± 3.05 | 91.39 ± 1.29 | 91.25 ± 1.09 | 0.8237 |
+| D | 52.25 / 56.27 | 54.26 ± 2.84 | 92.89 ± 0.04 | 92.60 ± 0.06 | 0.8562 |
+| F | 52.43 / 60.26 | 56.34 ± 5.54 | 92.87 ± 0.18 | 92.71 ± 0.41 | 0.8530 |
+
+D and F reduced mean time to target by 42.1% and 39.9%. The seed-1 final
+gains were 2.16 and 1.94 points against a lower baseline. All complete curves
+were finite, with zero sampled loss spikes and about 8.74 GiB peak allocation.
+Mean active seconds for 400 epochs were 10407, 10317 and 10324 respectively.
+Choose D for the loop screen by time AUC and time to target. Test whether six
+distinct blocks retain these gains within the specified accuracy margins.
