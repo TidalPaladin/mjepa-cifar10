@@ -14,7 +14,7 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [{ name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=e3c26cc66517225ceb129329b32add6b2d1cf03f" }]
+overrides = [{ name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=86c1b0f342ecebdfd61fad9af2627d3464c3ae74" }]
 
 [[package]]
 name = "annotated-types"
@@ -551,8 +551,8 @@ wheels = [
 
 [[package]]
 name = "mjepa"
-version = "0.1.dev74+geb3dd0781"
-source = { git = "https://github.com/TidalPaladin/mjepa.git?rev=eb3dd0781143fe7e698c64a03e0043a5f8c936f3#eb3dd0781143fe7e698c64a03e0043a5f8c936f3" }
+version = "0.1.dev75+g821a7b3ac"
+source = { git = "https://github.com/TidalPaladin/mjepa.git?rev=821a7b3acdc5205efa35fbd48cbeb251f4e5e857#821a7b3acdc5205efa35fbd48cbeb251f4e5e857" }
 dependencies = [
     { name = "einops" },
     { name = "ninja" },
@@ -600,7 +600,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "filelock", specifier = "==4.6.1" },
-    { name = "mjepa", git = "https://github.com/TidalPaladin/mjepa.git?rev=eb3dd0781143fe7e698c64a03e0043a5f8c936f3" },
+    { name = "mjepa", git = "https://github.com/TidalPaladin/mjepa.git?rev=821a7b3acdc5205efa35fbd48cbeb251f4e5e857" },
     { name = "notify-wake-runtime", git = "https://github.com/TidalPaladin/skills.git?subdirectory=notify-wake&rev=61a4a819c58243d54e3c99c684ec23ad88e6dfef" },
     { name = "pyyaml", specifier = "==6.0.5" },
     { name = "safetensors", specifier = "==0.8.0" },
@@ -608,7 +608,7 @@ requires-dist = [
     { name = "torchmetrics", specifier = "==1.9.0" },
     { name = "torchvision", specifier = "==0.29.2" },
     { name = "tqdm", specifier = "==4.70.1" },
-    { name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=e3c26cc66517225ceb129329b32add6b2d1cf03f" },
+    { name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=86c1b0f342ecebdfd61fad9af2627d3464c3ae74" },
     { name = "wandb", specifier = "==0.31.0" },
 ]
 
@@ -1907,8 +1907,8 @@ wheels = [
 
 [[package]]
 name = "vit"
-version = "0.1.2.dev36+ge3c26cc66"
-source = { git = "https://github.com/TidalPaladin/vit.git?rev=e3c26cc66517225ceb129329b32add6b2d1cf03f#e3c26cc66517225ceb129329b32add6b2d1cf03f" }
+version = "0.1.2.dev37+g86c1b0f34"
+source = { git = "https://github.com/TidalPaladin/vit.git?rev=86c1b0f342ecebdfd61fad9af2627d3464c3ae74#86c1b0f342ecebdfd61fad9af2627d3464c3ae74" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },

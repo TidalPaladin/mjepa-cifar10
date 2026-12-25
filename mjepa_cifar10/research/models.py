@@ -107,6 +107,7 @@ class PromotionRules:
     convergence_gain: float = 0.15
     auc_gain: float = 0.10
     maximum_accuracy_loss: float = 0.005
+    loop_parameter_reduction: float | None = None
     cost_gain: float | None = None
     screening_control_variant: str | None = None
     screening_control_accuracy_gain: float | None = None
@@ -119,6 +120,9 @@ class PromotionRules:
             convergence_gain=float(value.get("convergence_gain", 0.15)),
             auc_gain=float(value.get("auc_gain", 0.10)),
             maximum_accuracy_loss=float(value.get("maximum_accuracy_loss", 0.005)),
+            loop_parameter_reduction=float(value["loop_parameter_reduction"])
+            if "loop_parameter_reduction" in value
+            else None,
             cost_gain=float(value["cost_gain"]) if value.get("cost_gain") is not None else None,
             screening_control_variant=(
                 str(value["screening_control_variant"]) if value.get("screening_control_variant") is not None else None
@@ -302,6 +306,12 @@ class StudySpec:
             raise ValueError("max_concurrent_jobs exceeds the managed GPU count")
         if self.resources.max_pretraining_trials > DEFAULT_MAX_PRETRAIN_TRIALS:
             raise ValueError(f"pretraining trial limit cannot exceed {DEFAULT_MAX_PRETRAIN_TRIALS}")
+        if self.promotion.loop_parameter_reduction is not None and not (
+            0 < self.promotion.loop_parameter_reduction < 1
+            and self.seeds == (0,)
+            and self.baseline_reference is not None
+        ):
+            raise ValueError("Loop screens require measured fractional savings and a fixed seed-0 reference")
         if self.promotion.cost_gain is not None and not 0 < self.promotion.cost_gain < 1:
             raise ValueError("promotion cost_gain must be between 0 and 1")
         if not self.seeds or self.seeds[0] != 0:

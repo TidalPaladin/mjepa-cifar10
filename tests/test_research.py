@@ -1682,3 +1682,18 @@ def test_shared_confirmation(tmp_path: Path) -> None:
     ref.metrics.write_text("corrupt")
     with pytest.raises(ValueError, match="hash mismatch"):
         spec.validate()
+
+
+def test_loop_screen_requires_all_quality_and_cost_gates():
+    rules = PromotionRules.from_mapping({"loop_parameter_reduction": 0.47})
+    baseline = make_summary(peak=0.93, time_to_95=100, time_auc=0.5)
+    candidate = replace(baseline, peak_accuracy=0.928, final_accuracy=0.917, active_seconds_to_95=105)
+    assert promotion_decision(baseline, candidate, rules).promoted
+    for bad in (
+        replace(candidate, peak_accuracy=0.926),
+        replace(candidate, final_accuracy=0.914),
+        replace(candidate, active_seconds_to_95=106),
+        replace(candidate, active_seconds_to_95=None),
+    ):
+        assert not promotion_decision(baseline, bad, rules).promoted
+    assert not promotion_decision(baseline, candidate, replace(rules, loop_parameter_reduction=0.44)).promoted

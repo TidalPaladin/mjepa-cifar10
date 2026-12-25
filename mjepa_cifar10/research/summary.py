@@ -91,6 +91,10 @@ def calculate_study_summaries(
     if baseline_points is None:
         return {}
     baseline_peak = max(point.accuracy for point in baseline_points)
+    if spec.promotion.loop_parameter_reduction is not None:
+        from .metrics import LOOP_REFERENCE_PEAK
+
+        baseline_peak = LOOP_REFERENCE_PEAK
     common_step_horizon = min(points[-1].step for points in points_by_run.values())
     common_time_horizon = min(points[-1].active_seconds for points in points_by_run.values())
     return {

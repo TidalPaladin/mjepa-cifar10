@@ -171,12 +171,39 @@ def _as_float_or_none(value: int | float | None) -> float | None:
     return float(value) if value is not None else None
 
 
+LOOP_REFERENCE_PEAK: Final = 0.923
+
+
+def passes_loop_screen(reduction: float, peak_delta: float, final_delta: float, time_ratio: float | None) -> bool:
+    # Allow for FP32 conversion of the integer validation counts at the boundary.
+    return (
+        reduction >= 0.45
+        and peak_delta >= -0.0030001
+        and final_delta >= -0.0050001
+        and time_ratio is not None
+        and time_ratio <= 1.05
+    )
+
+
 def promotion_decision(
     baseline: ConvergenceSummary,
     candidate: ConvergenceSummary,
     rules: PromotionRules | None = None,
 ) -> PromotionDecision:
     rules = rules or PromotionRules()
+    if rules.loop_parameter_reduction is not None:
+        baseline_time = baseline.active_seconds_to_95
+        candidate_time = candidate.active_seconds_to_95
+        ratio = candidate_time / baseline_time if baseline_time and candidate_time is not None else None
+        passed = passes_loop_screen(
+            rules.loop_parameter_reduction,
+            candidate.peak_accuracy - baseline.peak_accuracy,
+            candidate.final_accuracy - baseline.final_accuracy,
+            ratio,
+        )
+        return PromotionDecision(
+            passed, "cost" if passed else None, ("Loop screen passed" if passed else "Loop screen failed",)
+        )
     reasons: list[str] = []
     accuracy_floor = baseline.peak_accuracy - rules.maximum_accuracy_loss
     accuracy_qualifies = candidate.peak_accuracy >= baseline.peak_accuracy + rules.accuracy_gain

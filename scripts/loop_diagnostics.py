@@ -74,7 +74,7 @@ def run(args, case, grid):
     grads = [p.grad for p in model.parameters() if p.requires_grad]
     if any(g is None or not g.isfinite().all() for g in grads):
         raise RuntimeError("Missing or nonfinite encoder gradient")
-    result = dict(
+    result: dict[str, object] = dict(
         case=case,
         grid=grid,
         recipe=args.recipe,

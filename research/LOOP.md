@@ -32,7 +32,7 @@ Use seed 0 for screening and matched seeds 1 and 2 for confirmation.
 
 Use `scripts/loop_score.py --baseline <files> --candidate <files> --parameters <A> <candidate>`
 with files in seed order. Use the first measured crossing of 87.685%. The
-generic research summary recalculates 95% of the recipe peak, which differs
+loop screen overrides the generic 95% of recipe peak calculation, which differs
 from this fixed target. Treat missing crossings as censored. Require at least
 45% fewer encoder parameters, mean peak and final losses at most 0.3 and 0.5
 percentage points and mean active time to target at most 1.05 times A.
@@ -49,3 +49,26 @@ exit histogram, mean executed blocks and accuracy for each point. Compare
 against the fastest fixed budget at matched accuracy. A synthetic median
 threshold only checks the implementation. Learned image and token gates
 are separate follow-ups.
+
+## Preparation checks
+
+The independent encoder has 30,206,592 parameters without the classifier.
+All six-block cases have 15,999,360. A synthetic JEPA step used 161,630,896
+optimizer tensor bytes for A and 104,475,904 for C through F. With recurrence
+disabled, the old and new frozen environments matched on the student state,
+CPU outputs, parameter gradients and RNG state for both initialization recipes.
+
+Synthetic GPU 1 inference used batches of 64 at 250 W with BF16 autocast and
+20 timed repeats. Each median CLS threshold selected an average of 2.5 passes
+out of four. Fixed and compact readouts matched exactly at each selected exit.
+Times below are median milliseconds per batch. These checks do not measure
+accuracy on trained checkpoints.
+
+| Initialization | Grid | Four passes | Compact |
+| --- | --- | ---: | ---: |
+| D | 8×8 | 12.65 | 11.57 |
+| D | 14×14 | 23.63 | 18.43 |
+| D | 16×16 | 31.01 | 24.33 |
+| F | 8×8 | 12.43 | 11.34 |
+| F | 14×14 | 23.62 | 18.37 |
+| F | 16×16 | 31.02 | 24.29 |

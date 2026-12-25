@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 from statistics import mean
 
+from mjepa_cifar10.research.metrics import LOOP_REFERENCE_PEAK, passes_loop_screen
 from mjepa_cifar10.research.summary import load_metric_points_file
 
 
@@ -16,7 +17,7 @@ def score(points):
         raise ValueError("Missing or invalid validation metrics")
     if any(a.step >= b.step or a.active_seconds >= b.active_seconds for a, b in zip(points, points[1:])):
         raise ValueError("Expected increasing steps and active times")
-    hit = next((p for p in points if p.accuracy >= 0.87685), None)
+    hit = next((p for p in points if p.accuracy >= LOOP_REFERENCE_PEAK * 0.95), None)
     return dict(
         peak=max(p.accuracy for p in points),
         final=points[-1].accuracy,
@@ -32,9 +33,7 @@ def compare(baseline, candidate, reduction):
     ratio = None
     if all(row["seconds"] is not None for row in baseline + candidate):
         ratio = mean(r["seconds"] for r in candidate) / mean(r["seconds"] for r in baseline)
-    passes = (
-        reduction >= 0.45 and diff["peak"] >= -0.003 and diff["final"] >= -0.005 and ratio is not None and ratio <= 1.05
-    )
+    passes = passes_loop_screen(reduction, diff["peak"], diff["final"], ratio)
     return dict(
         passes=passes,
         phase="screen" if len(baseline) == 1 else "confirmation",
