@@ -1,0 +1,115 @@
+id: compass-loop-v1
+question: Can six distinct blocks preserve probe quality and time to target at reduced parameter cost?
+hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final percentage
+  points and reaches 87.685% within 105% of the reference time.
+rejection_condition: Reject any case missing a gate or failing to reach the target. A seed-0 screen cannot establish
+  adaptive accuracy or a multi-seed result.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: d-orthogonal
+  config: config/pretrain/vit-small-compass-init-v1-d-orthogonal.yaml
+  mechanism: Twelve independent blocks.
+  hypothesis: Immutable seed-0 control from compass-init-v1.
+  changes: []
+variants:
+- id: b-shallow
+  config: config/pretrain/vit-small-compass-loop-v1-b.yaml
+  hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final
+    percentage points and reaches 87.685% within 105% of the reference time.
+  mechanism: Six independent blocks once.
+  changes:
+  - Six independent blocks once.
+- id: c-repeat
+  config: config/pretrain/vit-small-compass-loop-v1-c.yaml
+  hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final
+    percentage points and reaches 87.685% within 105% of the reference time.
+  mechanism: Repeat all six blocks twice.
+  changes:
+  - Repeat all six blocks twice.
+- id: d-fixed
+  config: config/pretrain/vit-small-compass-loop-v1-d.yaml
+  hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final
+    percentage points and reaches 87.685% within 105% of the reference time.
+  mechanism: Four prefix blocks then four passes of two blocks.
+  changes:
+  - Four prefix blocks then four passes of two blocks.
+- id: e-random
+  config: config/pretrain/vit-small-compass-loop-v1-e.yaml
+  hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final
+    percentage points and reaches 87.685% within 105% of the reference time.
+  mechanism: Sample one to four passes per training microbatch with four teacher passes.
+  changes:
+  - Sample one to four passes per training microbatch with four teacher passes.
+- id: f-all
+  config: config/pretrain/vit-small-compass-loop-v1-f.yaml
+  hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final
+    percentage points and reaches 87.685% within 105% of the reference time.
+  mechanism: Average the shared predictor losses from all four exits with four teacher passes.
+  changes:
+  - Average the shared predictor losses from all four exits with four teacher passes.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-loop-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 86c1b0f342ecebdfd61fad9af2627d3464c3ae74
+  mjepa: 821a7b3acdc5205efa35fbd48cbeb251f4e5e857
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 5
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  loop_parameter_reduction: 0.47033548173855566
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 400 epochs each. Compare B through F against A. Screen B, C and D first, then E and F. No automatic
+    replication or official test.
+  initialization: Use initialization d-orthogonal from compass-init-v1 in every case. Scale repeated projections
+    by the square root of physical over executed depth. Share norms and LayerScale.
+  cost: Measure active time and steps to 87.685%, peak and final probe accuracy, common AUC, example throughput,
+    optimizer latency and bytes, allocation and actual student depth. Reference has 30206592 encoder parameters.
+    Candidates have 15999360.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+baseline_reference:
+  study_id: compass-init-v1
+  run_id: pretrain-d-orthogonal-seed0
+  metrics: research/baselines/compass-init-v1-d-orthogonal-seed0.metrics.jsonl
+  metrics_sha256: 178ef9ca6bb2e139d9682248e36d71f4ae8f70261ad9811d7dea00fd10dc9e58

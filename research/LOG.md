@@ -1864,3 +1864,13 @@ Use GPUs 1 and 2 at 250 W each, 24 h timeout per run, online tracking under
 tidalpaladin/mjepa-cifar10 and separate groups for smoke and confirmation. See the
 study specs for exact configs and hashes. Record code and lock provenance per run.
 Use [skip ci] for provisional CircleCI pushes after local checks.
+<!-- autoresearch-operation:{"content_sha256":"e2689b7ad587795c677c17ea95123dfbed93ae99ec3b9ed8198204bfbc5b6f81","operation_id":"compass-loop-v1-plan"} -->
+
+## compass-loop-v1 plan
+
+Use saved initialization d-orthogonal as A. Compare five 400-epoch seed-0 cases B through F
+with 45,000 training and 5,000 validation images. See research/LOOP.md and the study
+YAML for the fixed 87.685% target and all four gates. The classifier, teacher, predictor
+and optimizer keep the original training protocol. Each teacher uses the full depth
+of its case. Smoke-test E and F for one epoch each before the screen. Use GPUs 1 and 2
+at 250 W. Keep all artifacts. No additional seeds, supervised runs or official test.
