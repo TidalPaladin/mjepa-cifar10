@@ -752,6 +752,10 @@ def train(
             train_dataloader.sampler.set_epoch(epoch)
 
         jepa.train()
+        if unwrapped_jepa.config.progressive_stage_epochs is not None:
+            if isinstance(jepa, DDP):
+                raise ValueError("Progressive depth requires single-device training")
+            unwrapped_jepa.set_recurrent_epoch(epoch)
         desc = format_pbar_description(step, microbatch, epoch, loss=train_loss, acc=train_acc)
         pbar = tqdm(train_dataloader, desc=desc, disable=not is_rank_zero(), leave=False)
         for img, label in pbar:
@@ -940,6 +944,8 @@ def train(
                 "context/examples_per_active_second": counts.examples / (perf_counter() - interval_start),
                 "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
             }
+            if unwrapped_jepa.config.progressive_stage_epochs is not None:
+                log_dict["context/iteration_gain"] = unwrapped_jepa.iteration_gain
             if val_cpa is not None:
                 log_dict.update(compute_and_reset_cpa_metrics(val_cpa, prefix="pretrain/validation"))
             log_dict.update(cls_aux_diagnostics)

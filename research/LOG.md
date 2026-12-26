@@ -2022,3 +2022,13 @@ GPU 2 sweeps at 250 W, BF16 autocast and batches of 512 already on device.
 Keep A for efficiency. A further hypothesis is that progressive training of H,
 with one extra pass every 100 epochs and a gradual increase in residual gain,
 can preserve the accuracy improvement while reducing training time.
+<!-- autoresearch-operation:{"content_sha256":"c0a7830e8fbc51aed3dd4428bee7512f66013b9d853a9781b279b2d3e309c3e1","operation_id":"compass-loop-v3-plan"} -->
+
+## compass-loop-v3 plan
+
+Compare J with H, K with H and L with J and K. Retain A as the independent
+control. Use initialization D, NorMuon and the original predictor. Train each
+case for 400 epochs on seed 0. For K and L add a pass at epochs 100, 200 and
+300 (zero-based). Ramp each new pass over ten epochs on both encoders.
+Evaluate training time, accuracy, fixed time to 87.685% and inference costs.
+Keep all artifacts. Do not use the official test.
