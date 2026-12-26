@@ -1697,3 +1697,12 @@ def test_loop_screen_requires_all_quality_and_cost_gates():
     ):
         assert not promotion_decision(baseline, bad, rules).promoted
     assert not promotion_decision(baseline, candidate, replace(rules, loop_parameter_reduction=0.44)).promoted
+
+
+def test_matched_capacity_requires_both_accuracy_improvements():
+    rules = PromotionRules.from_mapping({"matched_capacity": True})
+    base = make_summary(peak=0.9286, time_to_95=100, time_auc=0.5)
+    candidate = replace(base, peak_accuracy=0.9288, final_accuracy=0.9256)
+    assert promotion_decision(base, candidate, rules).promoted
+    assert not promotion_decision(base, replace(candidate, final_accuracy=base.final_accuracy), rules).promoted
+    assert not promotion_decision(base, replace(candidate, peak_accuracy=base.peak_accuracy), rules).promoted

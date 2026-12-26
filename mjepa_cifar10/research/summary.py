@@ -91,7 +91,7 @@ def calculate_study_summaries(
     if baseline_points is None:
         return {}
     baseline_peak = max(point.accuracy for point in baseline_points)
-    if spec.promotion.loop_parameter_reduction is not None:
+    if spec.promotion.matched_capacity or spec.promotion.loop_parameter_reduction is not None:
         from .metrics import LOOP_REFERENCE_PEAK
 
         baseline_peak = LOOP_REFERENCE_PEAK

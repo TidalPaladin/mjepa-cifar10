@@ -191,6 +191,10 @@ def promotion_decision(
     rules: PromotionRules | None = None,
 ) -> PromotionDecision:
     rules = rules or PromotionRules()
+    if rules.matched_capacity:
+        passed = candidate.peak_accuracy > baseline.peak_accuracy and candidate.final_accuracy > baseline.final_accuracy
+        reason = "Peak and final accuracy improved" if passed else "Peak or final accuracy did not improve"
+        return PromotionDecision(passed, "accuracy" if passed else None, (reason,))
     if rules.loop_parameter_reduction is not None:
         baseline_time = baseline.active_seconds_to_95
         candidate_time = candidate.active_seconds_to_95

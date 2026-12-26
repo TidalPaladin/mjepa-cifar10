@@ -146,6 +146,7 @@ def instantiate_jepa(
         disable_predictor_regularizers=jepa_config.disable_predictor_regularizers,
         residual_init=jepa_config.predictor_residual_init,
         layer_scale_init=jepa_config.predictor_layer_scale,
+        ffn_hidden_size=jepa_config.predictor_ffn_hidden_size,
     )
     return CIFAR10MJEPA(
         jepa_config,

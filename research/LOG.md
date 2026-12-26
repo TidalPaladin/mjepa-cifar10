@@ -1955,3 +1955,12 @@ Keep A. A separate hypothesis is that increasing the recurrent encoder to
 512 channels, 16 heads and 2240 SwiGLU units can outperform A at matched
 encoder parameter count. This also widens the predictor under the current
 factory and increases block compute. No extra training was launched.
+<!-- autoresearch-operation:{"content_sha256":"ed69f01498550e36b179c57de1f32fd764c9cc1f9c5941b959e18fea6a603de6","operation_id":"compass-loop-v2-plan"} -->
+
+## compass-loop-v2 plan
+
+Compare the matched encoder sizes H and G with saved A on seed 0. Test I against
+the shared-norm D from compass-loop-v1. Require both peak and final accuracy to
+improve for each comparison. Report fixed time to 87.685% and costs separately.
+Keep the selected D initialization. Use one smoke epoch for each path and 400
+epochs for each full run. Retain artifacts. See the study YAML for the protocol.

@@ -107,6 +107,7 @@ class PromotionRules:
     convergence_gain: float = 0.15
     auc_gain: float = 0.10
     maximum_accuracy_loss: float = 0.005
+    matched_capacity: bool = False
     loop_parameter_reduction: float | None = None
     cost_gain: float | None = None
     screening_control_variant: str | None = None
@@ -120,6 +121,7 @@ class PromotionRules:
             convergence_gain=float(value.get("convergence_gain", 0.15)),
             auc_gain=float(value.get("auc_gain", 0.10)),
             maximum_accuracy_loss=float(value.get("maximum_accuracy_loss", 0.005)),
+            matched_capacity=value.get("matched_capacity") is True,
             loop_parameter_reduction=float(value["loop_parameter_reduction"])
             if "loop_parameter_reduction" in value
             else None,

@@ -519,18 +519,20 @@ def test_historical_single_cls_finetune_config_changes_only_cls_count() -> None:
         assert single_cls[section] == baseline[section]
 
 
-def test_instantiate_jepa_forwards_predictor_configuration(mocker) -> None:
+@pytest.mark.parametrize(("mode", "width"), [("decoder", None), ("cross_attention", 1536)])
+def test_instantiate_jepa_forwards_predictor_configuration(mocker, mode, width) -> None:
     pretrain_script = load_pretrain_script_module()
     backbone = object()
     backbone_config = SimpleNamespace(instantiate=mocker.Mock(return_value=backbone))
     jepa_config = SimpleNamespace(
         predictor_depth=3,
-        predictor_attention_mode="decoder",
+        predictor_attention_mode=mode,
         cls_prediction_mode="legacy_cross_attention",
         cls_context_tokens=4,
         disable_predictor_regularizers=True,
         predictor_residual_init="default",
         predictor_layer_scale=None,
+        predictor_ffn_hidden_size=width,
     )
     device = object()
     predictor = object()
@@ -552,6 +554,7 @@ def test_instantiate_jepa_forwards_predictor_configuration(mocker) -> None:
         disable_predictor_regularizers=jepa_config.disable_predictor_regularizers,
         residual_init=jepa_config.predictor_residual_init,
         layer_scale_init=jepa_config.predictor_layer_scale,
+        ffn_hidden_size=width,
     )
     model_constructor.assert_called_once_with(
         jepa_config,

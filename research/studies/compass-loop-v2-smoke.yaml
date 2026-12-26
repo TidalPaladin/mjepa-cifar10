@@ -1,0 +1,75 @@
+id: compass-loop-v2-smoke
+question: Can each path train, validate and recover?
+hypothesis: Each completes one epoch with finite metrics and a reloadable checkpoint.
+rejection_condition: Stop on any failed check.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: h-ffn
+  config: config/pretrain/vit-small-compass-loop-v2-h-smoke.yaml
+  hypothesis: Each completes one epoch with finite metrics and a reloadable checkpoint.
+  mechanism: Keep 384 channels and a 1536-wide predictor MLP. Widen only the encoder MLP to 3584.
+  changes:
+  - Keep 384 channels and a 1536-wide predictor MLP. Widen only the encoder MLP to 3584.
+variants:
+- id: g-wide
+  config: config/pretrain/vit-small-compass-loop-v2-g-smoke.yaml
+  hypothesis: Each completes one epoch with finite metrics and a reloadable checkpoint.
+  mechanism: Use 512 channels, 16 heads and a 2240-wide MLP for encoder and predictor.
+  changes:
+  - Use 512 channels, 16 heads and a 2240-wide MLP for encoder and predictor.
+- id: i-norms
+  config: config/pretrain/vit-small-compass-loop-v2-i-smoke.yaml
+  hypothesis: Each completes one epoch with finite metrics and a reloadable checkpoint.
+  mechanism: Use D with separate global and visual pre-norms, Q/K norms and LayerScale per pass. Share projections.
+  changes:
+  - Use D with separate global and visual pre-norms, Q/K norms and LayerScale per pass. Share projections.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-loop-v2-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 08088f0a60e3ac12e7c1d7a0a41790a28a761b6f
+  mjepa: ce88fa2cf681361c9a92d8fd721e439108a76928
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 3
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: One mechanical epoch per case. Exclude from full results.
