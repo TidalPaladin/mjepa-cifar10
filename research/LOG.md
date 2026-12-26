@@ -1964,3 +1964,61 @@ the shared-norm D from compass-loop-v1. Require both peak and final accuracy to
 improve for each comparison. Report fixed time to 87.685% and costs separately.
 Keep the selected D initialization. Use one smoke epoch for each path and 400
 epochs for each full run. Retain artifacts. See the study YAML for the protocol.
+<!-- autoresearch-operation:{"content_sha256":"fade2dcb8f5ff5c7d03ff6d1f91309d0914c6592fbc429307ae7961425330e10","operation_id":"3d40e75885ca4cc9b2e69bc14180f240"} -->
+
+<!-- study:compass-loop-v2:phase:reference-promotion -->
+## compass-loop-v2
+
+- Question: Can a recurrent encoder outperform A at matched encoder size, or improve over D with pass-specific normalization?
+- Hypothesis: H or G improves both peak and final accuracy over A. Independently, I improves both metrics over the shared-norm D control.
+- Mechanisms and exact changes:
+  - `d-orthogonal`: Mechanism: Twelve independent blocks. Changes: not recorded.
+  - `h-ffn`: Mechanism: Keep 384 channels and a 1536-wide predictor MLP. Widen only the encoder MLP to 3584. Changes: Keep 384 channels and a 1536-wide predictor MLP. Widen only the encoder MLP to 3584.
+  - `g-wide`: Mechanism: Use 512 channels, 16 heads and a 2240-wide MLP for encoder and predictor. Changes: Use 512 channels, 16 heads and a 2240-wide MLP for encoder and predictor.
+  - `i-norms`: Mechanism: Use D with separate global and visual pre-norms, Q/K norms and LayerScale per pass. Share projections. Changes: Use D with separate global and visual pre-norms, Q/K norms and LayerScale per pass. Share projections.
+- Launch code provenance:
+  - `pretrain-g-wide-seed0`: parent=`718c7809b0935a11f584d286918c9b6561986ff9` (`codex/research/compass-loop-v2`), mjepa=`ce88fa2cf681361c9a92d8fd721e439108a76928` (`codex/research/compass-loop-v2`), vit=`08088f0a60e3ac12e7c1d7a0a41790a28a761b6f` (`codex/research/compass-loop-v2`)
+  - `pretrain-h-ffn-seed0`: parent=`718c7809b0935a11f584d286918c9b6561986ff9` (`codex/research/compass-loop-v2`), mjepa=`ce88fa2cf681361c9a92d8fd721e439108a76928` (`codex/research/compass-loop-v2`), vit=`08088f0a60e3ac12e7c1d7a0a41790a28a761b6f` (`codex/research/compass-loop-v2`)
+  - `pretrain-i-norms-seed0`: parent=`718c7809b0935a11f584d286918c9b6561986ff9` (`codex/research/compass-loop-v2`), mjepa=`ce88fa2cf681361c9a92d8fd721e439108a76928` (`codex/research/compass-loop-v2`), vit=`08088f0a60e3ac12e7c1d7a0a41790a28a761b6f` (`codex/research/compass-loop-v2`)
+- Phase: reference-promotion
+- Winner: h-ffn
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v2/summary.json`; external_detail=True
+- Conclusion: h-ffn met a promotion threshold against the fixed seed-0 baseline reference; paired AdamW confirmation was outside this Muon-only sweep.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-g-wide-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-26T11:45:38.025978+00:00; finished=2026-12-26T16:00:17.800314+00:00; terminal_event=e5b9c901-0f9b-4866-9b93-3e4c63393466; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v2/runs/pretrain-g-wide-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/4f4be0c5); checkpoint=retained; metrics=peak_accuracy=0.927200, final_accuracy=0.926200, step_to_90=4350, step_to_95=6525, active_seconds_to_90=3841.052, active_seconds_to_95=5745.462, step_auc=0.850763, active_time_auc=0.815329, active_seconds_at_step_horizon=15256.486, cls_path_latency_median_ms=58.680319, cls_path_latency_p90_ms=59.758591; error=none
+- `pretrain-h-ffn-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-26T11:45:38.007220+00:00; finished=2026-12-26T15:34:02.605123+00:00; terminal_event=ebc7975f-3e7b-472c-86ee-a0e0ad80b237; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v2/runs/pretrain-h-ffn-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/1683f761); checkpoint=retained; metrics=peak_accuracy=0.933400, final_accuracy=0.931600, step_to_90=4785, step_to_95=6525, active_seconds_to_90=3791.453, active_seconds_to_95=5155.115, step_auc=0.848418, active_time_auc=0.819751, active_seconds_at_step_horizon=13683.848, cls_path_latency_median_ms=35.263487, cls_path_latency_p90_ms=36.153343; error=none
+- `pretrain-i-norms-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-26T15:34:14.664096+00:00; finished=2026-12-26T18:23:56.012448+00:00; terminal_event=b885c067-4b48-4c74-b176-e83633634f8d; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v2/runs/pretrain-i-norms-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/83b4761a); checkpoint=retained; metrics=peak_accuracy=0.917600, final_accuracy=0.917600, step_to_90=5220, step_to_95=7395, active_seconds_to_90=3080.377, active_seconds_to_95=4346.807, step_auc=0.838412, active_time_auc=0.836866, active_seconds_at_step_horizon=10160.979, cls_path_latency_median_ms=35.489792, cls_path_latency_p90_ms=36.183041; error=none
+<!-- autoresearch-operation:{"content_sha256":"dc1461500fc5312a74c5740445270efab08f4cd49813846e22f0e29030ac563a","operation_id":"compass-loop-v2-results"} -->
+
+### compass-loop-v2 results
+
+H cleared the two accuracy gates against A. I cleared them against D only.
+All models used initialization D and four independent predictor layers.
+A and D are saved controls. Seed 0 is a screen. No official test or extra seeds.
+
+| Case | Encoder M | Predictor M | Peak % | Final % | Time to 87.685%, min | Full min | Peak GiB | Optimizer ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 30.207 | 9.784 | 92.86 | 92.56 | 52.25 | 172.62 | 8.74 | 18.27 |
+| D | 15.999 | 9.784 | 91.50 | 91.14 | 81.07 | 170.10 | 8.47 | 12.31 |
+| H | 30.180 | 9.784 | 93.34 | 93.16 | 85.92 | 228.06 | 11.34 | 16.53 |
+| G | 30.182 | 18.551 | 92.72 | 92.62 | 95.76 | 254.27 | 11.91 | 19.31 |
+| I | 16.028 | 9.784 | 91.76 | 91.76 | 72.45 | 169.35 | 8.47 | 12.25 |
+
+All training checkpoints and sampled metrics were finite. There were no sampled
+JEPA loss spikes. Optimizer states used 161393920, 197015296 and 104703616 bytes
+for H, G and I respectively. H improved final accuracy by 0.60 points at 32.1%
+more active time. I improved by 0.62 points over D with 28416 extra parameters.
+
+On the 5000 validation images with the EMA encoder and frozen online classifier,
+three H passes scored 92.58% at 155.21 µs/image. Four scored 93.16% at 185.78 µs.
+The saved A replay scored 92.54% at 112.26 µs. I lost early-exit quality at one
+pass, scoring 48.38% versus D at 65.58%. Full-depth replays varied from the training
+measurements by at most two images. Timings are median over three synchronized
+GPU 2 sweeps at 250 W, BF16 autocast and batches of 512 already on device.
+
+Keep A for efficiency. A further hypothesis is that progressive training of H,
+with one extra pass every 100 epochs and a gradual increase in residual gain,
+can preserve the accuracy improvement while reducing training time.
