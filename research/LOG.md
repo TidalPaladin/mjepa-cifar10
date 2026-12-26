@@ -1874,3 +1874,84 @@ YAML for the fixed 87.685% target and all four gates. The classifier, teacher, p
 and optimizer keep the original training protocol. Each teacher uses the full depth
 of its case. Smoke-test E and F for one epoch each before the screen. Use GPUs 1 and 2
 at 250 W. Keep all artifacts. No additional seeds, supervised runs or official test.
+<!-- autoresearch-operation:{"content_sha256":"7d49fd241098a577c7942e2de52be6039763cc24fb0e372eb2755fc3686ac550","operation_id":"b73d04714d0a0dcc5551c596e92b159d"} -->
+
+<!-- study:compass-loop-v1:phase:no-promotion -->
+## compass-loop-v1
+
+- Question: Can six distinct blocks preserve probe quality and time to target at reduced parameter cost?
+- Hypothesis: A recurrent encoder saves at least 45% of encoder parameters, loses at most 0.3 peak and 0.5 final percentage points and reaches 87.685% within 105% of the reference time.
+- Mechanisms and exact changes:
+  - `d-orthogonal`: Mechanism: Twelve independent blocks. Changes: not recorded.
+  - `b-shallow`: Mechanism: Six independent blocks once. Changes: Six independent blocks once.
+  - `c-repeat`: Mechanism: Repeat all six blocks twice. Changes: Repeat all six blocks twice.
+  - `d-fixed`: Mechanism: Four prefix blocks then four passes of two blocks. Changes: Four prefix blocks then four passes of two blocks.
+  - `e-random`: Mechanism: Sample one to four passes per training microbatch with four teacher passes. Changes: Sample one to four passes per training microbatch with four teacher passes.
+  - `f-all`: Mechanism: Average the shared predictor losses from all four exits with four teacher passes. Changes: Average the shared predictor losses from all four exits with four teacher passes.
+- Launch code provenance:
+  - `pretrain-b-shallow-seed0`: parent=`4a85c99480ee3bc39c4f282bf2ac31dab83f0ccd` (`codex/research/compass-loop-v1`), mjepa=`821a7b3acdc5205efa35fbd48cbeb251f4e5e857` (`codex/research/compass-loop-v1`), vit=`86c1b0f342ecebdfd61fad9af2627d3464c3ae74` (`codex/research/compass-loop-v1`)
+  - `pretrain-c-repeat-seed0`: parent=`4a85c99480ee3bc39c4f282bf2ac31dab83f0ccd` (`codex/research/compass-loop-v1`), mjepa=`821a7b3acdc5205efa35fbd48cbeb251f4e5e857` (`codex/research/compass-loop-v1`), vit=`86c1b0f342ecebdfd61fad9af2627d3464c3ae74` (`codex/research/compass-loop-v1`)
+  - `pretrain-d-fixed-seed0`: parent=`4a85c99480ee3bc39c4f282bf2ac31dab83f0ccd` (`codex/research/compass-loop-v1`), mjepa=`821a7b3acdc5205efa35fbd48cbeb251f4e5e857` (`codex/research/compass-loop-v1`), vit=`86c1b0f342ecebdfd61fad9af2627d3464c3ae74` (`codex/research/compass-loop-v1`)
+  - `pretrain-e-random-seed0`: parent=`4a85c99480ee3bc39c4f282bf2ac31dab83f0ccd` (`codex/research/compass-loop-v1`), mjepa=`821a7b3acdc5205efa35fbd48cbeb251f4e5e857` (`codex/research/compass-loop-v1`), vit=`86c1b0f342ecebdfd61fad9af2627d3464c3ae74` (`codex/research/compass-loop-v1`)
+  - `pretrain-f-all-seed0`: parent=`4a85c99480ee3bc39c4f282bf2ac31dab83f0ccd` (`codex/research/compass-loop-v1`), mjepa=`821a7b3acdc5205efa35fbd48cbeb251f4e5e857` (`codex/research/compass-loop-v1`), vit=`86c1b0f342ecebdfd61fad9af2627d3464c3ae74` (`codex/research/compass-loop-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-b-shallow-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-25T20:21:02.456412+00:00; finished=2026-12-25T22:26:20.419179+00:00; terminal_event=f678a59c-229c-432c-adc1-df1389a3055e; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v1/runs/pretrain-b-shallow-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/949b0806); checkpoint=retained; metrics=peak_accuracy=0.791600, final_accuracy=0.788200, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.740885, active_time_auc=0.739444, active_seconds_at_step_horizon=7497.067, cls_path_latency_median_ms=35.287552, cls_path_latency_p90_ms=36.257793; error=none
+- `pretrain-c-repeat-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-25T20:21:02.466674+00:00; finished=2026-12-25T23:11:15.462263+00:00; terminal_event=8b1c6d37-0196-44a9-810f-395ef48f55fd; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v1/runs/pretrain-c-repeat-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/9be3f32c); checkpoint=retained; metrics=peak_accuracy=0.842400, final_accuracy=0.831400, step_to_90=9570, step_to_95=censored, active_seconds_to_90=5629.584, active_seconds_to_95=censored, step_auc=0.772430, active_time_auc=0.755262, active_seconds_at_step_horizon=10192.629, cls_path_latency_median_ms=34.720257, cls_path_latency_p90_ms=35.643391; error=none
+- `pretrain-d-fixed-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-25T22:26:33.926732+00:00; finished=2026-12-26T01:16:59.957070+00:00; terminal_event=6ce619d8-6565-4720-900e-a97e49ebd1dc; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v1/runs/pretrain-d-fixed-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/918b1ea9); checkpoint=retained; metrics=peak_accuracy=0.915000, final_accuracy=0.911400, step_to_90=5655, step_to_95=8265, active_seconds_to_90=3340.916, active_seconds_to_95=4864.035, step_auc=0.829600, active_time_auc=0.798753, active_seconds_at_step_horizon=10205.811, cls_path_latency_median_ms=35.394049, cls_path_latency_p90_ms=36.176895; error=none
+- `pretrain-e-random-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-25T23:11:20.965993+00:00; finished=2026-12-26T01:46:19.793124+00:00; terminal_event=c0dd32f2-32cc-4d43-89f5-5b49dcef4cf7; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v1/runs/pretrain-e-random-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/e64ec16c); checkpoint=retained; metrics=peak_accuracy=0.881200, final_accuracy=0.872600, step_to_90=6525, step_to_95=15225, active_seconds_to_90=3503.672, active_seconds_to_95=8122.898, step_auc=0.801783, active_time_auc=0.782284, active_seconds_at_step_horizon=9277.424, cls_path_latency_median_ms=34.915329, cls_path_latency_p90_ms=35.688450; error=none
+- `pretrain-f-all-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-26T01:17:08.619774+00:00; finished=2026-12-26T07:16:15.512837+00:00; terminal_event=f67b66e9-016f-42ff-ab3b-849dab0a61f9; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v1/runs/pretrain-f-all-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/f25790a9); checkpoint=retained; metrics=peak_accuracy=0.907000, final_accuracy=0.905200, step_to_90=6960, step_to_95=10440, active_seconds_to_90=8644.325, active_seconds_to_95=12940.924, step_auc=0.817467, active_time_auc=0.702046, active_seconds_at_step_horizon=21526.436, cls_path_latency_median_ms=35.686911, cls_path_latency_p90_ms=37.323776; error=none
+<!-- autoresearch-operation:{"content_sha256":"0ae34a587af043c2144fec2219a5bf48c61b6b6269df2d98b1481bb72c376a9c","operation_id":"compass-loop-v1-interpretation"} -->
+
+### compass-loop-v1 interpretation
+
+No case met all screening criteria. The control used initialization D.
+There was one seed and no official test evaluation. All 40 validation cycles
+per case completed. All final training tensors and metrics were finite.
+No sampled JEPA loss exceeded twice its preceding 20-sample median.
+
+| Case | Peak % | Final % | Minutes to 87.685% | Active min | Peak GiB | Images/s | Median optimizer ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 92.86 | 92.56 | 52.25 | 172.6 | 8.74 | 1720 | 18.27 |
+| B | 79.16 | 78.82 | Unreached | 125.0 | 6.27 | 2377 | 12.27 |
+| C | 84.24 | 83.14 | Unreached | 169.9 | 8.47 | 1748 | 12.08 |
+| D | 91.50 | 91.14 | 81.07 | 170.1 | 8.47 | 1746 | 12.31 |
+| E | 88.12 | 87.26 | 135.38 | 154.6 | 8.47 | 1921 | 12.09 |
+| F | 90.70 | 90.52 | 215.68 | 358.8 | 18.38 | 828 | 12.43 |
+
+All B through F checkpoints used 104,475,904 optimizer bytes versus 161,630,896
+for A. D reduced encoder parameters by 47.0% and optimizer latency by 32.6%.
+Its time to target increased by 55.2%. E averaged 2.504 passes and 9.008 blocks.
+F improved final accuracy over E by 3.26 points at 2.32 times the active duration.
+
+On GPU 2 at 250 W, evaluate the EMA encoder with the student probe, BF16 autocast,
+and the same 5,000 validation images. Time three synchronized passes over
+device-resident batches of 512, including the classifier and active batch
+compaction. Report median microseconds per image. The replay differed from
+the online result by at most one image at the training budget.
+
+| Case | One pass | Two | Three | Four | Five | Six |
+| --- | --- | --- | --- | --- | --- | --- |
+| D accuracy % | 65.58 | 84.70 | 90.26 | 91.14 | — | — |
+| E accuracy % | 85.24 | 86.84 | 87.18 | 87.28 | 87.32 | 87.36 |
+| F accuracy % | 87.06 | 89.38 | 90.10 | 90.54 | 90.50 | 90.60 |
+| F µs/image | 58.34 | 76.91 | 96.44 | 114.90 | 134.07 | 152.50 |
+
+A reached 92.54% at 112.26 µs. F CLS distance averaged 0.02839, 0.00491
+and 0.00159 between successive passes. Sweep the 5th, 25th, 50th, 75th and 95th
+percentiles of the first two distance distributions for CLS, patch mean and
+patch p95. At a CLS threshold of 0.004675, half exited after three passes and
+half after four. Accuracy was 90.42% at 108.59 µs. Three fixed D passes gave
+90.26% at 96.15 µs. Thresholds were selected on validation data. These results
+do not establish an adaptive speedup at A's accuracy.
+
+Keep A. A separate hypothesis is that increasing the recurrent encoder to
+512 channels, 16 heads and 2240 SwiGLU units can outperform A at matched
+encoder parameter count. This also widens the predictor under the current
+factory and increases block compute. No extra training was launched.
