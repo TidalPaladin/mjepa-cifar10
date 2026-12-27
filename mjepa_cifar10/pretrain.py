@@ -250,6 +250,33 @@ class CIFAR10MJEPA(MJEPA):
             update_ema_teacher(poolers.online, poolers.target, momentum)
 
 
+@torch.inference_mode()
+def cross_depth_metrics(model: MJEPA, output: MJEPAPredictions) -> dict[str, float]:
+    passes = model.config.teacher_target_passes
+    if passes is None:
+        return {}
+    values = {"context/teacher_iterations": float(len(output.teacher_cls_exits))}
+    previous = None
+    for k, features in enumerate(output.teacher_cls_exits, 1):
+        cls = features[:, 0].float()
+        values[f"diagnostics/t{k}_variance"] = cls.var(dim=0, correction=0).mean().item()
+        if previous is not None:
+            values[f"diagnostics/t{k}_distance"] = 1 - F.cosine_similarity(cls, previous).mean().item()
+        previous = cls
+    predictions = (*output.intermediate_predictions, (output.pred, output.pred_with_cls))
+    start = output.executed_iterations - len(predictions) + 1
+    for i, ((visual, cls_pred), tokens, k) in enumerate(
+        zip(predictions, output.teacher_targets, passes, strict=True), start
+    ):
+        target = model._masked_target(output.target_mask, tokens)
+        for name, pred in (("visual", visual), ("cls", cls_pred)):
+            if pred is not None:
+                values[f"diagnostics/s{i}_t{k}_{name}"] = compute_jepa_prediction_loss(
+                    pred, target, kind=model.config.jepa_loss_kind
+                ).item()
+    return values
+
+
 def compute_and_reset_cpa_metrics(metric: CLSPatchAlignmentMetric, prefix: str) -> dict[str, float]:
     cpa_metrics = metric.compute()
     metric.reset()
@@ -854,6 +881,8 @@ def train(
                     "pretrain/lr": get_scheduler_last_lr(scheduler),
                     "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
                 }
+                if output.teacher_targets:
+                    log_dict.update(cross_depth_metrics(unwrapped_jepa, output))
                 if optimizer_latency is not None:
                     log_dict["diagnostics/optimizer_ms"] = optimizer_latency
                 if grad_norm_stats is not None:

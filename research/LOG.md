@@ -2094,3 +2094,12 @@ scored 93.16, 93.26 and 93.22 at four, five and six passes.
 Next hypothesis for a separate study. A frozen four-pass teacher can improve
 two-pass accuracy over matched continuation by supervising visible tokens and
 CLS at early exits. Compare final and next-pass targets with fresh exit probes.
+<!-- autoresearch-operation:{"content_sha256":"a5306e2a47a6f2313c8632ba555d5e4c8654875b488809d0fb9dacd21b293a9e","operation_id":"compass-loop-v4-plan"} -->
+
+## compass-loop-v4 plan
+
+Use a two-pass student and evaluate the two-pass EMA exit on all runs.
+M predicts T2 from S2. N, O and P predict (T4,T4), (T2,T3) and (T2,T4)
+from (S1,S2) with equal weights. Require a final gain over M and at least
+92.58% final validation to meet the scientific target. Use the standard
+promotion rules separately. Retain all artifacts. No official test.

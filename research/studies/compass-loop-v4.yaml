@@ -1,0 +1,95 @@
+id: compass-loop-v4
+question: Can deeper online EMA targets improve two-pass inference from scratch?
+hypothesis: At least one cross-depth variant improves final two-pass validation over M and reaches 92.58% final
+  accuracy.
+rejection_condition: Reject the hypothesis if no variant meets both conditions. Report protocol promotion against
+  M separately.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: m-control
+  config: config/pretrain/vit-small-compass-loop-v4-m.yaml
+  hypothesis: At least one cross-depth variant improves final two-pass validation over M and reaches 92.58% final
+    accuracy.
+  mechanism: Predict T2 from S2 only.
+  changes:
+  - Predict T2 from S2 only.
+variants:
+- id: n-final
+  config: config/pretrain/vit-small-compass-loop-v4-n.yaml
+  hypothesis: At least one cross-depth variant improves final two-pass validation over M and reaches 92.58% final
+    accuracy.
+  mechanism: Predict T4 from S1 and S2.
+  changes:
+  - Predict T4 from S1 and S2.
+- id: o-next
+  config: config/pretrain/vit-small-compass-loop-v4-o.yaml
+  hypothesis: At least one cross-depth variant improves final two-pass validation over M and reaches 92.58% final
+    accuracy.
+  mechanism: Predict T2 from S1 and T3 from S2.
+  changes:
+  - Predict T2 from S1 and T3 from S2.
+- id: p-hybrid
+  config: config/pretrain/vit-small-compass-loop-v4-p.yaml
+  hypothesis: At least one cross-depth variant improves final two-pass validation over M and reaches 92.58% final
+    accuracy.
+  mechanism: Predict T2 from S1 and T4 from S2.
+  changes:
+  - Predict T2 from S1 and T4 from S2.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-loop-v4
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: b019e6529bd7548e88871975739da5e3a792e1fc
+  mjepa: 08d6c2a148b18a3f56052a43b442df899b7268a6
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 4
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Seed 0, 400 epochs. Two-pass EMA probe throughout. Equal weights for supervised exits. Compare to
+    H and J. No official test or automatic replication.
+  initialization: H with two shared passes. Initialization D, NorMuon and unchanged predictor. No pretrained weights.
+  cost: Report time to 87.685%, M-relative thresholds, throughput, depth, memory, prediction errors and frozen exit
+    probes.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
