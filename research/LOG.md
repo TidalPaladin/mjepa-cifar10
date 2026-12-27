@@ -2103,3 +2103,62 @@ M predicts T2 from S2. N, O and P predict (T4,T4), (T2,T3) and (T2,T4)
 from (S1,S2) with equal weights. Require a final gain over M and at least
 92.58% final validation to meet the scientific target. Use the standard
 promotion rules separately. Retain all artifacts. No official test.
+<!-- autoresearch-operation:{"content_sha256":"b2e1b4293cad7c258a5a71068e91a5321e1208a576bd7b81c271f062a13d1419","operation_id":"be6d28823a5c8d07fa268c638ae6fb47"} -->
+
+<!-- study:compass-loop-v4:phase:screened -->
+## compass-loop-v4
+
+- Question: Can deeper online EMA targets improve two-pass inference from scratch?
+- Hypothesis: At least one cross-depth variant improves final two-pass validation over M and reaches 92.58% final accuracy.
+- Mechanisms and exact changes:
+  - `m-control`: Mechanism: Predict T2 from S2 only. Changes: Predict T2 from S2 only.
+  - `n-final`: Mechanism: Predict T4 from S1 and S2. Changes: Predict T4 from S1 and S2.
+  - `o-next`: Mechanism: Predict T2 from S1 and T3 from S2. Changes: Predict T2 from S1 and T3 from S2.
+  - `p-hybrid`: Mechanism: Predict T2 from S1 and T4 from S2. Changes: Predict T2 from S1 and T4 from S2.
+- Launch code provenance:
+  - `pretrain-m-control-seed0`: parent=`9dee30ba7d4d6ce58443bf9209f9560627a94cd5` (`codex/research/compass-loop-v4`), mjepa=`08d6c2a148b18a3f56052a43b442df899b7268a6` (`codex/research/compass-loop-v4`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v4`)
+  - `pretrain-n-final-seed0`: parent=`9dee30ba7d4d6ce58443bf9209f9560627a94cd5` (`codex/research/compass-loop-v4`), mjepa=`08d6c2a148b18a3f56052a43b442df899b7268a6` (`codex/research/compass-loop-v4`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v4`)
+  - `pretrain-o-next-seed0`: parent=`9dee30ba7d4d6ce58443bf9209f9560627a94cd5` (`codex/research/compass-loop-v4`), mjepa=`08d6c2a148b18a3f56052a43b442df899b7268a6` (`codex/research/compass-loop-v4`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v4`)
+  - `pretrain-p-hybrid-seed0`: parent=`9dee30ba7d4d6ce58443bf9209f9560627a94cd5` (`codex/research/compass-loop-v4`), mjepa=`08d6c2a148b18a3f56052a43b442df899b7268a6` (`codex/research/compass-loop-v4`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v4`)
+- Phase: screened
+- Winner: p-hybrid
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v4/summary.json`; external_detail=True
+- Conclusion: p-hybrid qualified at seed 0. No replication or supervised evaluation was scheduled.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-m-control-seed0`: attempt=3; status=completed; decision=baseline; started=2026-12-27T14:03:28.650782+00:00; finished=2026-12-27T15:14:47.886977+00:00; terminal_event=a8b0ecc6-d53d-4dd2-ba29-ba849ef651b5; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v4/runs/pretrain-m-control-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/83edd9ed); checkpoint=retained; metrics=peak_accuracy=0.889600, final_accuracy=0.889600, step_to_90=4785, step_to_95=10875, active_seconds_to_90=2995.210, active_seconds_to_95=6841.463, step_auc=0.799755, active_time_auc=0.798802, active_seconds_at_step_horizon=10830.899, cls_path_latency_median_ms=35.270144, cls_path_latency_p90_ms=36.165630; error=none
+- `pretrain-n-final-seed0`: attempt=3; status=completed; decision=promoted; started=2026-12-27T14:03:28.673952+00:00; finished=2026-12-27T16:35:31.082687+00:00; terminal_event=ad557b9b-a73e-4e4c-899b-5e9d74ca40c5; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v4/runs/pretrain-n-final-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/dcf9cd91); checkpoint=retained; metrics=peak_accuracy=0.909200, final_accuracy=0.906200, step_to_90=3480, step_to_95=4785, active_seconds_to_90=3152.611, active_seconds_to_95=4319.466, step_auc=0.841092, active_time_auc=0.812088, active_seconds_at_step_horizon=15641.451, cls_path_latency_median_ms=34.614784, cls_path_latency_p90_ms=35.465218; error=none
+- `pretrain-o-next-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-27T15:15:05.086168+00:00; finished=2026-12-27T19:28:06.150643+00:00; terminal_event=222e3274-eaa4-4d1a-840c-16e80d719af1; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v4/runs/pretrain-o-next-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/f9948bd4); checkpoint=retained; metrics=peak_accuracy=0.904400, final_accuracy=0.900400, step_to_90=3915, step_to_95=5220, active_seconds_to_90=3448.837, active_seconds_to_95=4579.907, step_auc=0.833772, active_time_auc=0.806029, active_seconds_at_step_horizon=15160.071, cls_path_latency_median_ms=35.415039, cls_path_latency_p90_ms=36.278271; error=none
+- `pretrain-p-hybrid-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-27T16:35:40.020045+00:00; finished=2026-12-27T20:54:30.300001+00:00; terminal_event=9e74a541-b3e6-487f-8327-3555b23cde05; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v4/runs/pretrain-p-hybrid-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/8a8516b0); checkpoint=retained; metrics=peak_accuracy=0.910400, final_accuracy=0.910400, step_to_90=3480, step_to_95=4785, active_seconds_to_90=3134.314, active_seconds_to_95=4297.341, step_auc=0.842433, active_time_auc=0.814663, active_seconds_at_step_horizon=15510.071, cls_path_latency_median_ms=34.802689, cls_path_latency_p90_ms=35.546112; error=none
+<!-- autoresearch-operation:{"content_sha256":"5bf5ac79a0255582a2eaf4fbdc8c8e9ca65b2c73345c2242e70f6c68d5b9758d","operation_id":"compass-loop-v4-interpretation"} -->
+
+### Online cross-depth interpretation
+
+| Seed 0 | Peak % | Final % | Minutes to 87.685% | Active min | Peak GiB | Ridge 1 / 2 passes % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| H | 93.34 | 93.16 | 85.92 | 228.06 | 11.34 | 83.38 / 90.18 |
+| J | 93.40 | 93.38 | 80.54 | 228.84 | 11.34 | 83.08 / 90.14 |
+| M | 88.96 | 88.96 | 162.74 | 180.51 | 9.47 | 87.36 / 89.32 |
+| N | 90.92 | 90.62 | 97.92 | 260.69 | 13.08 | 90.22 / 90.78 |
+| O | 90.44 | 90.04 | 114.00 | 252.67 | 13.06 | 90.06 / 90.44 |
+| P | 91.04 | 91.04 | 110.37 | 258.50 | 13.22 | 90.52 / 90.64 |
+
+H and J used four passes for their online scores, M through P used two.
+P won the screen but missed 92.58% by 1.54 points. No paired confirmation
+or official test. All checkpoints retained. M and N resumed after the outage
+at steps 10570 and 7264. Exclude the interrupted N sample at 7300 in favor
+of its replay. Clocks include restart overhead after restoration but exclude
+the outage and discarded steps. The failed launcher attempt performed no
+updates. All four final checkpoints were finite. Each run had 40 validations,
+348 unique 50-step samples and no sampled JEPA loss spikes. Each optimizer
+state occupied 161393920 bytes.
+
+Frozen CLS ridge probes used 45000 training images and a penalty of 0.01
+times mean feature variance, evaluated on 5000 validation images. For P,
+effective rank changed from 111.2 to 110.2 across the first two passes.
+Successive mean cosine distances were 0.0304, 0.0055 and 0.0021. GPU 1
+median BF16 inference at batch 512 took 92.3 and 125.8 microseconds per
+image at one and two passes. Hitting the early-exit target may require
+more capacity. The next screen tests sparse recurrent experts.
