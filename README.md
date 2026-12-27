@@ -216,3 +216,7 @@ available only for an explicitly scoped fallback test or a recorded outage.
 The fixed CIFAR-10 evaluation protocol uses 45,000 training examples and a stratified 5,000-example validation set with 500 examples per class. The official test set is reserved for the confirmed baseline and winner. The online probe applies the classifier head to teacher features computed under `torch.inference_mode()`, so isolated probe loss updates only the head.
 
 See [.agents/skills/run-jepa-research/SKILL.md](.agents/skills/run-jepa-research/SKILL.md) for the workflow and [research/LOG.md](research/LOG.md) for the append-only result record. Existing weights under `logs/` are legacy artifacts and are not eligible for automatic retention.
+
+For interrupted managed pretraining, use `scripts/research.py launch <study.yaml> --retry-failed`.
+A retry restores the run's local `checkpoint.pt` when present and keeps its W&B
+identity. Without a checkpoint it starts from the first epoch.

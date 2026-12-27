@@ -476,6 +476,8 @@ def build_run_command(
     wandb_run_id: str,
     physical_gpu: int,
     provenance_file: Path,
+    *,
+    attempt: int = 1,
 ) -> list[str]:
     if run.command is not None:
         return list(run.command)
@@ -512,6 +514,9 @@ def build_run_command(
     if run.evaluate_test:
         common_arguments.append("--evaluate-test")
     if run.kind == "pretrain":
+        checkpoint = run_dir / "checkpoint.pt"
+        if attempt > 1 and checkpoint.is_file():
+            common_arguments.extend(("--checkpoint", str(checkpoint)))
         return [sys.executable, str(repo_root / "scripts" / "pretrain.py"), *common_arguments]
     if run.source_checkpoint is None:
         raise ValueError(f"SFT run {run.id} has no source checkpoint")
@@ -707,6 +712,7 @@ def run_worker(
                 wandb_run_id,
                 physical_gpu,
                 provenance_path,
+                attempt=run_state.attempt,
             )
             tracker_decision = spec.wandb_operation_decision("launch", os.environ.get("WANDB_MODE", "online"))
             environment = build_managed_worker_environment(os.environ, physical_gpu, repo_root, spec)

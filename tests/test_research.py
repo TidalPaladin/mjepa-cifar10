@@ -1706,3 +1706,21 @@ def test_matched_capacity_requires_both_accuracy_improvements():
     assert promotion_decision(base, candidate, rules).promoted
     assert not promotion_decision(base, replace(candidate, final_accuracy=base.final_accuracy), rules).promoted
     assert not promotion_decision(base, replace(candidate, peak_accuracy=base.peak_accuracy), rules).promoted
+
+
+@pytest.mark.parametrize(("attempt", "saved"), [(1, True), (2, False), (3, True)])
+def test_pretrain_retry_checkpoint(tmp_path: Path, attempt: int, saved: bool) -> None:
+    from mjepa_cifar10.research.runtime import build_run_command
+
+    spec = make_spec(tmp_path, variants=0)
+    run = spec.initial_runs()[0]
+    checkpoint = tmp_path / "checkpoint.pt"
+    if saved:
+        checkpoint.touch()
+    command = build_run_command(
+        spec, run, tmp_path, tmp_path, "existing", 1, tmp_path / "provenance.json", attempt=attempt
+    )
+    if attempt > 1 and saved:
+        assert command[command.index("--checkpoint") + 1] == str(checkpoint)
+    else:
+        assert "--checkpoint" not in command
