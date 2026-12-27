@@ -2103,3 +2103,12 @@ M predicts T2 from S2. N, O and P predict (T4,T4), (T2,T3) and (T2,T4)
 from (S1,S2) with equal weights. Require a final gain over M and at least
 92.58% final validation to meet the scientific target. Use the standard
 promotion rules separately. Retain all artifacts. No official test.
+<!-- autoresearch-operation:{"content_sha256":"d14b7fcb15bfaf8c0acf1c862190859b3384396b096cbb249026c34b646b7ddf","operation_id":"compass-moe-v1-plan"} -->
+
+## compass-moe-v1 plan
+
+Compare fixed and learned top-one routing in the shared two-block core.
+Both Q and R use five 1536-wide experts per core block, initialization D,
+four passes and NorMuon. Keep the predictor unchanged. Compare to saved A
+and D and report measured routing costs separately from projection FLOPs.
+Use one smoke epoch and 400 screening epochs per case. Retain all artifacts.

@@ -1,5 +1,6 @@
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -217,6 +218,28 @@ class CLSGlobalTargetLosses:
     cls_loss: Tensor
     pool_consistency_loss: Tensor | None
     teacher_target: Tensor
+
+
+@contextmanager
+def observe_routers(student: ViT) -> Iterator[list[tuple[Tensor, Tensor]]]:
+    """Measure the student only. Average the balancing objective over block executions."""
+    stats: list[tuple[Tensor, Tensor]] = []
+
+    def collect(_module: nn.Module, _inputs: tuple, logits: Tensor) -> None:
+        probs = logits.float().softmax(-1)
+        top = probs.argmax(-1)
+        loads = (
+            probs.new_zeros(probs.size(-1)).scatter_add_(0, top, torch.ones_like(top, dtype=probs.dtype)) / top.numel()
+        )
+        stats.append((probs.size(-1) * (loads * probs.mean(0)).sum(), loads))
+
+    with ExitStack() as stack:
+        if student.config.recurrent_routing == "learned":
+            for i in range(student.config.recurrent_blocks):
+                bank = student.get_block(-1 - i).experts
+                assert bank is not None and bank.router is not None
+                stack.enter_context(bank.router.register_forward_hook(collect))
+        yield stats
 
 
 class CIFAR10MJEPA(MJEPA):
@@ -791,7 +814,7 @@ def train(
             label = label.cuda()
             should_step = should_step_optimizer(microbatch, accumulate_grad_batches)
             with get_gradient_sync_context(jepa.no_sync if isinstance(jepa, DDP) else None, should_step):
-                with counts.observe(unwrapped_jepa.student):
+                with counts.observe(unwrapped_jepa.student), observe_routers(unwrapped_jepa.student) as routes:
                     output = jepa(img, jepa_scale, epoch)
                 assert isinstance(output, MJEPAPredictions)
                 counts.record(output.student_output.visual_tokens)
@@ -814,6 +837,8 @@ def train(
                     has_gram_loss = True
 
                 ssl_loss = ssl_losses.reduce()
+                if routes:
+                    ssl_loss = ssl_loss + 0.01 * torch.stack([term for term, _ in routes]).mean()
                 if cls_global_target_loss_weight > 0 or cls_global_pool_consistency_loss_weight > 0:
                     global_target_losses = compute_cls_global_target_objective(unwrapped_jepa, output)
                     if cls_global_target_loss_weight > 0:
@@ -881,6 +906,13 @@ def train(
                     "pretrain/lr": get_scheduler_last_lr(scheduler),
                     "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
                 }
+                if routes:
+                    loads = torch.stack([load for _, load in routes])
+                    log_dict["diagnostics/max_expert_share"] = loads.max().item()
+                    log_dict["diagnostics/min_expert_share"] = loads.min().item()
+                    log_dict["diagnostics/router_balance"] = (
+                        torch.stack([term.detach() for term, _ in routes]).mean().item()
+                    )
                 if output.teacher_targets:
                     log_dict.update(cross_depth_metrics(unwrapped_jepa, output))
                 if optimizer_latency is not None:

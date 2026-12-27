@@ -1,0 +1,94 @@
+id: compass-moe-v1
+question: Can sparse recurrent MLPs improve on A at matched encoder size and active projection FLOPs?
+hypothesis: At least one route improves both peak and final validation accuracy over A. Learned routing improves
+  both over fixed routing.
+rejection_condition: Reject each comparison unless both peak and final improve. Report measured cost separately.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: d-orthogonal
+  config: config/pretrain/vit-small-compass-init-v1-d-orthogonal.yaml
+  mechanism: Twelve independent blocks.
+  hypothesis: Immutable seed-0 control from compass-init-v1.
+  changes: []
+variants:
+- id: q-fixed
+  config: config/pretrain/vit-small-compass-moe-v1-q.yaml
+  hypothesis: At least one route improves both peak and final validation accuracy over A. Learned routing improves
+    both over fixed routing.
+  mechanism: Five experts per core MLP. Route by original token position plus pass modulo five.
+  changes:
+  - Five experts per core MLP. Route by original token position plus pass modulo five.
+- id: r-learned
+  config: config/pretrain/vit-small-compass-moe-v1-r.yaml
+  hypothesis: At least one route improves both peak and final validation accuracy over A. Learned routing improves
+    both over fixed routing.
+  mechanism: Same banks. Top-one routing from normalized features with unit forward gain, straight-through softmax
+    gradient and 0.01 load balance weight.
+  changes:
+  - Same banks. Top-one routing from normalized features with unit forward gain, straight-through softmax gradient
+    and 0.01 load balance weight.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-moe-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d
+  mjepa: 08d6c2a148b18a3f56052a43b442df899b7268a6
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion:
+  matched_capacity: true
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 400 epochs, seed 0. Use saved A as reference, D as the shared dense control. Compare Q and R directly.
+    No official test or automatic replication.
+  initialization: Initialization D on both paths. Orthogonal patch weights, depth-scaled residual projections and
+    LayerScale 0.1. Standard QK initialization.
+  cost: Match A within 0.1% of encoder parameters. Execute one expert per token, 12 active blocks and 1536 active
+    FFN channels. Report routing overhead, wall time, optimizer state and peak memory separately.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+baseline_reference:
+  study_id: compass-init-v1
+  run_id: pretrain-d-orthogonal-seed0
+  metrics: research/baselines/compass-init-v1-d-orthogonal-seed0.metrics.jsonl
+  metrics_sha256: 178ef9ca6bb2e139d9682248e36d71f4ae8f70261ad9811d7dea00fd10dc9e58

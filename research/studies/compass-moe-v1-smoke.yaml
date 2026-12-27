@@ -1,0 +1,71 @@
+id: compass-moe-v1-smoke
+question: Can both routes train, validate and recover?
+hypothesis: Both paths complete one epoch with finite metrics.
+rejection_condition: Stop on any failed check.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: q-fixed
+  config: config/pretrain/vit-small-compass-moe-v1-q-smoke.yaml
+  hypothesis: Both paths complete one epoch with finite metrics.
+  mechanism: Five experts per core MLP. Route by original token position plus pass modulo five.
+  changes:
+  - Five experts per core MLP. Route by original token position plus pass modulo five.
+variants:
+- id: r-learned
+  config: config/pretrain/vit-small-compass-moe-v1-r-smoke.yaml
+  hypothesis: Both paths complete one epoch with finite metrics.
+  mechanism: Same banks. Top-one routing from normalized features with unit forward gain, straight-through softmax
+    gradient and 0.01 load balance weight.
+  changes:
+  - Same banks. Top-one routing from normalized features with unit forward gain, straight-through softmax gradient
+    and 0.01 load balance weight.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-moe-v1-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: 45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d
+  mjepa: 08d6c2a148b18a3f56052a43b442df899b7268a6
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Mechanical smoke only. Exclude from scientific results.

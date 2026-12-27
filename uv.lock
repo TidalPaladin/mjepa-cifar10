@@ -14,7 +14,7 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [{ name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=b019e6529bd7548e88871975739da5e3a792e1fc" }]
+overrides = [{ name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d" }]
 
 [[package]]
 name = "annotated-types"
@@ -608,7 +608,7 @@ requires-dist = [
     { name = "torchmetrics", specifier = "==1.9.0" },
     { name = "torchvision", specifier = "==0.29.2" },
     { name = "tqdm", specifier = "==4.70.1" },
-    { name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=b019e6529bd7548e88871975739da5e3a792e1fc" },
+    { name = "vit", git = "https://github.com/TidalPaladin/vit.git?rev=45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d" },
     { name = "wandb", specifier = "==0.31.0" },
 ]
 
@@ -1907,8 +1907,8 @@ wheels = [
 
 [[package]]
 name = "vit"
-version = "0.1.2.dev39+gb019e6529"
-source = { git = "https://github.com/TidalPaladin/vit.git?rev=b019e6529bd7548e88871975739da5e3a792e1fc#b019e6529bd7548e88871975739da5e3a792e1fc" }
+version = "0.1.2.dev40+g45ae73f8c"
+source = { git = "https://github.com/TidalPaladin/vit.git?rev=45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d#45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },

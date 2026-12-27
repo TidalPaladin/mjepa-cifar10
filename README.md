@@ -220,3 +220,10 @@ See [.agents/skills/run-jepa-research/SKILL.md](.agents/skills/run-jepa-research
 For interrupted managed pretraining, use `scripts/research.py launch <study.yaml> --retry-failed`.
 A retry restores the run's local `checkpoint.pt` when present and keeps its W&B
 identity. Without a checkpoint it starts from the first epoch.
+
+For the recurrent expert screen, Q uses fixed routing and R uses learned
+routing. Both use five SwiGLU experts in each shared block and one expert per
+token. R adds 0.01 times the mean over student block executions of five times
+the dot product of expert assignment fractions and mean router probabilities.
+The teacher does not contribute to this loss. Log the smallest and largest
+expert fractions to detect imbalance.
