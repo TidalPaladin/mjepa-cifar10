@@ -2032,3 +2032,65 @@ case for 400 epochs on seed 0. For K and L add a pass at epochs 100, 200 and
 300 (zero-based). Ramp each new pass over ten epochs on both encoders.
 Evaluate training time, accuracy, fixed time to 87.685% and inference costs.
 Keep all artifacts. Do not use the official test.
+<!-- autoresearch-operation:{"content_sha256":"ac65bde23df538740eede64a5e52093a7f9f02d98c8572020897a87b09f772e1","operation_id":"5fe75ba77216f00ea555a00b4515843d"} -->
+
+<!-- study:compass-loop-v3:phase:reference-promotion -->
+## compass-loop-v3
+
+- Question: Can progressive training reduce the cost of H while retaining its accuracy? Do pass-specific norms help?
+- Hypothesis: J improves peak and final accuracy over H. K and L reduce active training time versus H and J respectively while losing at most 0.3 points peak and 0.5 points final.
+- Mechanisms and exact changes:
+  - `d-orthogonal`: Mechanism: Twelve independent blocks. Changes: not recorded.
+  - `j-norms`: Mechanism: H with separate pass norms and LayerScale at fixed depth. Changes: H with separate pass norms and LayerScale at fixed depth.
+  - `k-progressive`: Mechanism: H with shared norms. Add a pass every 100 epochs and ramp its residual gain from zero to one over 10 epochs. Changes: H with shared norms. Add a pass every 100 epochs and ramp its residual gain from zero to one over 10 epochs.
+  - `l-combined`: Mechanism: J with the same progressive schedule as K. Changes: J with the same progressive schedule as K.
+- Launch code provenance:
+  - `pretrain-j-norms-seed0`: parent=`78b0c33197a9157d46aafe7a95fa34f1e146e520` (`codex/research/compass-loop-v3`), mjepa=`aed5dd4f51273dfbfea4e6df002b627c4b8dc665` (`codex/research/compass-loop-v3`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v3`)
+  - `pretrain-k-progressive-seed0`: parent=`78b0c33197a9157d46aafe7a95fa34f1e146e520` (`codex/research/compass-loop-v3`), mjepa=`aed5dd4f51273dfbfea4e6df002b627c4b8dc665` (`codex/research/compass-loop-v3`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v3`)
+  - `pretrain-l-combined-seed0`: parent=`78b0c33197a9157d46aafe7a95fa34f1e146e520` (`codex/research/compass-loop-v3`), mjepa=`aed5dd4f51273dfbfea4e6df002b627c4b8dc665` (`codex/research/compass-loop-v3`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v3`)
+- Phase: reference-promotion
+- Winner: j-norms
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v3/summary.json`; external_detail=True
+- Conclusion: j-norms met a promotion threshold against the fixed seed-0 baseline reference; paired AdamW confirmation was outside this Muon-only sweep.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-j-norms-seed0`: attempt=1; status=completed; decision=promoted; started=2026-12-26T18:38:32.688670+00:00; finished=2026-12-26T22:27:44.108907+00:00; terminal_event=81dae9dd-4268-44ec-b3c2-0245191ff972; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v3/runs/pretrain-j-norms-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/f49c25ff); checkpoint=retained; metrics=peak_accuracy=0.934000, final_accuracy=0.933800, step_to_90=4350, step_to_95=6090, active_seconds_to_90=3463.450, active_seconds_to_95=4832.198, step_auc=0.854398, active_time_auc=0.828438, active_seconds_at_step_horizon=13730.327, cls_path_latency_median_ms=35.350529, cls_path_latency_p90_ms=36.131840; error=none
+- `pretrain-k-progressive-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-26T18:38:32.702325+00:00; finished=2026-12-26T21:49:39.213648+00:00; terminal_event=d72e0d29-511b-4a4b-9b34-888a64829272; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v3/runs/pretrain-k-progressive-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/d401e009); checkpoint=retained; metrics=peak_accuracy=0.910600, final_accuracy=0.907600, step_to_90=6090, step_to_95=10005, active_seconds_to_90=3402.653, active_seconds_to_95=5911.623, step_auc=0.820862, active_time_auc=0.824671, active_seconds_at_step_horizon=11445.938, cls_path_latency_median_ms=34.727936, cls_path_latency_p90_ms=35.468288; error=none
+- `pretrain-l-combined-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-26T21:49:46.329081+00:00; finished=2026-12-27T01:00:03.775722+00:00; terminal_event=9e631af7-6e23-4f1e-9f9d-93062ca36d04; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v3/runs/pretrain-l-combined-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/5d506e00); checkpoint=retained; metrics=peak_accuracy=0.919400, final_accuracy=0.913600, step_to_90=5655, step_to_95=8265, active_seconds_to_90=3141.273, active_seconds_to_95=4728.286, step_auc=0.827125, active_time_auc=0.830958, active_seconds_at_step_horizon=11396.675, cls_path_latency_median_ms=34.989056, cls_path_latency_p90_ms=35.779583; error=none
+<!-- autoresearch-operation:{"content_sha256":"ead8f7dabb8f3ee231290597e8dcebd71d24eac9e4009aa7bc78bc2ef422385d","operation_id":"compass-loop-v3-interpretation"} -->
+
+### Interpretation of compass-loop-v3
+
+All runs used NorMuon and initialization D. The automatic optimizer comparison
+wording above is generic. This study varied depth and normalization only.
+All 40 validations and 348 optimizer samples per run were finite. No sampled
+JEPA loss exceeded twice its preceding 20-sample median after warmup. The
+official test was unused. GPUs 1 and 2 were capped at 250 W.
+
+| Seed 0 | Peak % | Final % | Minutes to 87.685% | Active minutes | Mean blocks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 92.86 | 92.56 | 52.25 | 172.62 | 12 |
+| H | 93.34 | 93.16 | 85.92 | 228.06 | 12 |
+| J | 93.40 | 93.38 | 80.54 | 228.84 | 12 |
+| K | 91.06 | 90.76 | 98.53 | 190.77 | 9 |
+| L | 91.94 | 91.36 | 78.80 | 189.94 | 9 |
+
+J improved peak and final accuracy over H on this seed. K and L saved 16.4%
+and 17.0% versus H and J but lost 2.40 and 2.02 final points. L dipped below
+target at epoch 200 after first crossing at epoch 190. All three used about
+11.34 GiB peak allocation. Optimizer state used 161621632 bytes for J and L
+and 161393920 for K. No checkpoints were deleted.
+
+The EMA replay used the frozen final probe on 5000 validation images with
+BF16 autocast. Median over three synchronized GPU 2 sweeps with batches of 512
+gave about 91, 124, 155 and 185 microseconds per image for passes 1 through 4.
+J scored 39.14, 85.30, 92.38 and 93.40 percent. K scored 79.70, 88.58, 90.30
+and 90.74. L scored 79.62, 89.02, 90.76 and 91.38. The existing probe can
+underestimate early representation quality. A separate H replay on GPU 1
+scored 93.16, 93.26 and 93.22 at four, five and six passes.
+
+Next hypothesis for a separate study. A frozen four-pass teacher can improve
+two-pass accuracy over matched continuation by supervising visible tokens and
+CLS at early exits. Compare final and next-pass targets with fresh exit probes.
