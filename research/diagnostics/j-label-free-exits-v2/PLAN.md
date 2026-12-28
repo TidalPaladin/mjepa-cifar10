@@ -1,0 +1,12 @@
+# Label-free J exits, second screen
+
+Frozen diagnostic follow-up to j-label-free-exits-v1 at 6d7e738. Keep the verified J checkpoint, BF16 features, adapters, split and gates for the matched references. No new backbone training. Test whether predicting prototype changes (L) or adding a patch safeguard (M) improves on prototype entropy I and closes the classification gap to supervised S at a 2.29-loop target. Keep A full depth, I and S as concurrent controls. Report all candidates without automatic promotion. Same thresholds as v1 for acceptance at 8×8. At most 2.5 mean loops, at least 20% lower time, at most 0.3/0.5/2 points lost on fixed CLS, mean visual and flip matching respectively, at most 2% additional parameters. Also evaluate at 3.08 and 3.5 target loops. Compare to S at its two saved confidence settings.
+
+Use cached representations only. Train-set images 0–24999 in the existing seed-0 shuffled order define the final CLS reference bank and 64 spherical prototypes. Indices 25000–39999 train one 64-hidden-unit MLP per early exit and method. The last 5000 set scalar stopping thresholds by compute budget, with no labels or supervised predictions. Freeze prior to evaluating the separate 5000 validation images. No official test. Score the following risks, exiting when risk is at or below threshold.
+
+- J predicts the signed next-loop decrease in cosine error to full depth, averaging CLS and mean patch error equally.
+- K predicts the fraction of the top 20 cosine neighbors lost between adapted current and final CLS features. Bank lookup is confined to fitting.
+- L predicts disagreement between the nearest prototype of the current adapted CLS and the final assignment. Include nearest cosine, margin, entropy and current CLS as inputs.
+- M combines L and the saved upper-tail patch error gate with a maximum after scaling each by its mean at loop two on the gate-fitting subset. Both must pass to exit.
+
+Measure three synchronized randomized sweeps with active-batch compaction, identical adapters on all early exits including S, and full dense output. Use GPU 2 at 250 W, 8×8 batch 512. Repeat the fast budget on 480 resized images at grids 8, 14, 16 with batches 32 and 128 for timing only. GPU 1 at 250 W handles fitting and frozen evaluation. Report routed classification, fixed probes and flip correspondence, including unrelated controls, exit distributions and paired uncertainty. Retain outputs at /mnt/data/j-label-free-exits-v2. No retraining based on validation results.
