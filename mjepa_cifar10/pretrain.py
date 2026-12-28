@@ -251,6 +251,23 @@ class CIFAR10MJEPA(MJEPA):
 
 
 @torch.inference_mode()
+def norm_gradient_metrics(module: torch.nn.Module) -> dict[str, float]:
+    """Check trainable normalization and LayerScale tensors before the optimizer clears gradients."""
+    norms = []
+    for name, param in module.named_parameters():
+        if param.requires_grad and ("norm" in name or "layer_scale" in name):
+            if param.grad is None:
+                raise RuntimeError(f"Missing gradient for {name}")
+            norms.append(param.grad.detach().float().norm())
+    values = torch.stack(norms)
+    return {
+        "diagnostics/norm_tensors": float(len(norms)),
+        "diagnostics/norm_nonzero": float(torch.count_nonzero(values).item()),
+        "diagnostics/norm_min_grad": values.min().item(),
+    }
+
+
+@torch.inference_mode()
 def cross_depth_metrics(model: MJEPA, output: MJEPAPredictions) -> dict[str, float]:
     passes = model.config.teacher_target_passes
     if passes is None:
@@ -265,9 +282,8 @@ def cross_depth_metrics(model: MJEPA, output: MJEPAPredictions) -> dict[str, flo
         previous = cls
     predictions = (*output.intermediate_predictions, (output.pred, output.pred_with_cls))
     start = output.executed_iterations - len(predictions) + 1
-    for i, ((visual, cls_pred), tokens, k) in enumerate(
-        zip(predictions, output.teacher_targets, passes, strict=True), start
-    ):
+    indices = model.config.student_supervised_passes or range(start, output.executed_iterations + 1)
+    for i, (visual, cls_pred), tokens, k in zip(indices, predictions, output.teacher_targets, passes, strict=True):
         target = model._masked_target(output.target_mask, tokens)
         for name, pred in (("visual", visual), ("cls", cls_pred)):
             if pred is not None:
@@ -847,9 +863,12 @@ def train(
             unwrapped_jepa.assert_predictor_params_have_grad(microbatch)
             microbatch += 1
             should_log_train_metrics = should_step and (step + 1 == 10 or (step + 1) % LOG_INTERVAL == 0)
+            norm_metrics = {}
             grad_norm_stats = None
             if should_log_train_metrics and is_rank_zero():
                 grad_norm_stats = get_gradient_norm_stats(unwrapped_jepa.parameters())
+                if unwrapped_jepa.config.student_supervised_passes is not None:
+                    norm_metrics = norm_gradient_metrics(unwrapped_jepa)
 
             # Optimizer update and teacher update
             optimizer_latency = None
@@ -881,6 +900,7 @@ def train(
                     "pretrain/lr": get_scheduler_last_lr(scheduler),
                     "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
                 }
+                log_dict.update(norm_metrics)
                 if output.teacher_targets:
                     log_dict.update(cross_depth_metrics(unwrapped_jepa, output))
                 if optimizer_latency is not None:

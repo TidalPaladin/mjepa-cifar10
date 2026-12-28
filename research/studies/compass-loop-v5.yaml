@@ -1,0 +1,84 @@
+id: compass-loop-v5
+question: Can independently normalized passes with full-depth supervision improve the two-pass probe over P?
+hypothesis: S improves final two-pass validation above P (91.04%). Track the 92.58% target separately.
+rejection_condition: Reject if final two-pass validation is at most 91.04% or trainable normalization paths lack
+  gradients.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: p-hybrid
+  config: config/pretrain/vit-small-compass-loop-v4-p.yaml
+  hypothesis: P provides the saved two-pass reference.
+  mechanism: Predict T2 from S1 and T4 from S2.
+  changes:
+  - Predict T2 from S1 and T4 from S2.
+variants:
+- id: s-norms
+  config: config/pretrain/vit-small-compass-loop-v5-s.yaml
+  hypothesis: S improves final two-pass validation above P (91.04%). Track the 92.58% target separately.
+  mechanism: Give each recurrent pass independent norms and LayerScale. S4 trains S3 through the shared core.
+  changes:
+  - Use J normalization and LayerScale on four passes.
+  - Average S1 to T2, S2 to T4 and S4 to T4. Keep the probe and SIGReg on pass two.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-loop-v5
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: b019e6529bd7548e88871975739da5e3a792e1fc
+  mjepa: 1231af45586417275e0668f2fa256ee740c81229
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 1
+  timeout_seconds: 86400
+  max_pretraining_trials: 1
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Compare S with P at two passes and J at four. Seed 0, 400 epochs. No official test. The extra prediction
+    and deeper student confound a norm-only interpretation.
+  initialization: Use J from scratch with initialization D, NorMuon and the unchanged predictor.
+  cost: Track 87.685% convergence time, throughput, memory, EMA exit accuracy and latency. Check normalization
+    and LayerScale gradients at logged updates.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+baseline_reference:
+  study_id: compass-loop-v4
+  run_id: pretrain-p-hybrid-seed0
+  metrics: research/baselines/compass-loop-v4-p-hybrid-seed0.metrics.jsonl
+  metrics_sha256: 65ab040860587ca049326ec54fccd999b0176dbcfcd3b5d8a42e94f4b5b02222

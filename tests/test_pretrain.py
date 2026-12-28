@@ -1228,3 +1228,23 @@ def test_accumulation_starts_with_a_pending_microbatch(mocker, tmp_path):
                 output_dir=tmp_path,
             )
         assert boundary.call_args.args[1] is expected
+
+
+def test_norm_gradient_metrics():
+    from mjepa_cifar10.pretrain import norm_gradient_metrics
+
+    module = torch.nn.Module()
+    module.norm = torch.nn.LayerNorm(4)
+    module.layer_scale = torch.nn.Parameter(torch.ones(4))
+    module.other = torch.nn.Linear(4, 4)
+    with pytest.raises(RuntimeError, match="Missing gradient"):
+        norm_gradient_metrics(module)
+    for p in (module.norm.weight, module.norm.bias, module.layer_scale):
+        p.grad = torch.ones_like(p)
+    assert norm_gradient_metrics(module) == {
+        "diagnostics/norm_tensors": 3.0,
+        "diagnostics/norm_nonzero": 3.0,
+        "diagnostics/norm_min_grad": 2.0,
+    }
+    module.layer_scale.grad = torch.zeros(4)
+    assert norm_gradient_metrics(module)["diagnostics/norm_nonzero"] == 2

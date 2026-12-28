@@ -33,7 +33,7 @@ dynamic = [
 
 [tool.uv.sources]
 vit = { git = "https://github.com/TidalPaladin/vit.git", rev = "b019e6529bd7548e88871975739da5e3a792e1fc" }
-mjepa = { git = "https://github.com/TidalPaladin/mjepa.git", rev = "08d6c2a148b18a3f56052a43b442df899b7268a6" }
+mjepa = { git = "https://github.com/TidalPaladin/mjepa.git", rev = "1231af45586417275e0668f2fa256ee740c81229" }
 notify-wake-runtime = { git = "https://github.com/TidalPaladin/skills.git", rev = "61a4a819c58243d54e3c99c684ec23ad88e6dfef", subdirectory = "notify-wake" }
 
 # For local sibling-repo testing, comment the git sources above and uncomment these:

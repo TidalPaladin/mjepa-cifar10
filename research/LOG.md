@@ -2162,3 +2162,13 @@ Successive mean cosine distances were 0.0304, 0.0055 and 0.0021. GPU 1
 median BF16 inference at batch 512 took 92.3 and 125.8 microseconds per
 image at one and two passes. Hitting the early-exit target may require
 more capacity. The next screen tests sparse recurrent experts.
+<!-- autoresearch-operation:{"content_sha256":"3791e53c0c88216e477b2a96c985d4f81e7e59e3c41179e1ffe8f9ba5576d2fc","operation_id":"compass-loop-v5-plan"} -->
+
+## compass-loop-v5 plan
+
+S combines J’s independent pass norms and LayerScale with P’s online cross-depth training from scratch.
+Average visual and CLS prediction losses for S1→T2, S2→T4 and S4→T4. S3 receives gradients through S4.
+Keep SIGReg and the online probe at pass two. Verify gradient coverage before optimizer updates.
+Compare final two-pass validation against P (91.04%) and report the separate 92.58% target and training cost.
+Use J as a four-pass reference. The extra objective precludes isolating normalization alone.
+Run a one-epoch smoke check then 400 epochs at seed 0, one GPU at 250 W. Retain all artifacts. No official test.
