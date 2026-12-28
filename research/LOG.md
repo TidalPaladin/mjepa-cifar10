@@ -2379,3 +2379,26 @@ All 27 main operating points and eight matched adapter controls completed. Rejec
 ## Frozen J label-free exits v2
 
 [Protocol and measurements](diagnostics/j-label-free-exits-v2/README.md). Frozen seed-0 J, 2026-12-28 UTC. All four policies completed with the original adapters. No policy met all promotion criteria. At the 2.29-loop target J achieved 91.68% classification and 85.11% flip matching in 141.2 µs per image. Supervised confidence achieved 93.22% and 79.80% in 139.9 µs. Retain J for spatial evaluation. Larger grids measure timing only.
+<!-- autoresearch-operation:{"content_sha256":"cadfde68771e764f2b5cdc34026c6edca9ad62c929b49a86d5c37a9c01b66cc0","operation_id":"fc7f847ad6700aa704d5040fc66db8c9"} -->
+
+<!-- study:compass-exits-v1-smoke:phase:no-promotion -->
+## compass-exits-v1-smoke
+
+- Question: Does direct same-view alignment improve the first two exits without harming the fourth?
+- Hypothesis: Both variants complete a finite cycle with positive alignment loss and restorable checkpoints.
+- Mechanisms and exact changes:
+  - `cls`: Mechanism: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.0. Changes: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.0.
+  - `dense`: Mechanism: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.1. Changes: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.1.
+- Launch code provenance:
+  - `pretrain-cls-seed0`: parent=`4220b49fd40daa6157eceaff96e1c3c13f82c220` (`codex/research/compass-exits-v1`), mjepa=`5326fe60da4e91df4ba3ca47cf572e7cfda29b42` (`codex/research/compass-exits-v1`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+  - `pretrain-dense-seed0`: parent=`4220b49fd40daa6157eceaff96e1c3c13f82c220` (`codex/research/compass-exits-v1`), mjepa=`5326fe60da4e91df4ba3ca47cf572e7cfda29b42` (`codex/research/compass-exits-v1`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1-smoke/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-cls-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-28T22:50:42.064965+00:00; finished=2026-12-28T22:52:01.498742+00:00; terminal_event=94298cce-80b1-406b-b6ac-4d47a4270175; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1-smoke/runs/pretrain-cls-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/628b3624); checkpoint=retained; metrics=peak_accuracy=0.245600, final_accuracy=0.245600, step_to_90=43, step_to_95=43, active_seconds_to_90=59.525, active_seconds_to_95=59.525, step_auc=0.245600, active_time_auc=0.245600, active_seconds_at_step_horizon=59.525, cls_path_latency_median_ms=35.214336, cls_path_latency_p90_ms=35.970047; error=none
+- `pretrain-dense-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T22:50:42.087619+00:00; finished=2026-12-28T22:52:02.198468+00:00; terminal_event=24012706-d38e-45fb-8f57-526d6e088cf8; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1-smoke/runs/pretrain-dense-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/8ba2cffe); checkpoint=retained; metrics=peak_accuracy=0.253400, final_accuracy=0.253400, step_to_90=43, step_to_95=43, active_seconds_to_90=59.912, active_seconds_to_95=59.912, step_auc=0.253400, active_time_auc=0.253400, active_seconds_at_step_horizon=59.912, cls_path_latency_median_ms=34.567680, cls_path_latency_p90_ms=35.787777; error=none
