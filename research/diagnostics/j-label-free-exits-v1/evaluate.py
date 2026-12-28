@@ -2,11 +2,12 @@
 
 import csv
 import json
+import sys
 
 import torch
 from bench import infer, load
 from cache import dataset, model, root, run
-from policy import err, local, norm
+from policy import adapt, err, local, norm
 from torch.nn import functional as F
 
 
@@ -65,11 +66,24 @@ def main():
     mirrored = torch.arange(64, device="cuda").view(8, 8).flip(1).flatten()
     outputs = {}
     rows = []
+    control = "--control" in sys.argv
+
+    def align(x, counts):
+        for i, q in enumerate(args[0]):
+            mask = counts == i + 1
+            x[mask] = adapt(x[mask], q)
+        return x
+
     for k in args[-1]:
+        if control and k[0] not in "BCS":
+            continue
         z, c = read(k)
         flip = [infer(m, b.flip(-1), k, args) for b in images.split(512)]
         f = torch.cat([v for v, _ in flip])
         fc = torch.cat([u for _, u in flip])
+        if control:
+            z = align(z, c)
+            f = align(f, fc)
         a = norm(z[:, 1:])
         b = norm(f[:, 1:])
         matches = ((a @ b.transpose(1, 2)).argmax(-1) == mirrored).float().mean(1)
@@ -98,8 +112,8 @@ def main():
         )
         rows.append(row)
         print(k, row["routed"], row["cls"], row["visual"], row["flip"], flush=True)
-    torch.save(outputs, root / "paired.pt")
-    with (root / "scores.csv").open("w") as file:
+    torch.save(outputs, root / ("control.pt" if control else "paired.pt"))
+    with (root / ("control.csv" if control else "scores.csv")).open("w") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
