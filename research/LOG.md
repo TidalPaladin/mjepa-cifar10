@@ -2315,3 +2315,17 @@ collapsed spatially. H improved frozen visual accuracy over E by 15.76
 points but remained 11.06 points behind A. A future test could isolate
 alignment from removal of partitioned prediction with the same stopped
 full-image online targets as B. T–V remain deferred.
+<!-- autoresearch-operation:{"content_sha256":"8bec4557bc3dc39f6c8c517d704688bf99b75ae22c7cd782a807c1232d32f41f","operation_id":"compass-loop-v6-plan"} -->
+
+## compass-loop-v6 plan
+
+Run U and V together, then T, after three single-epoch checks. All three
+use initialization D, EMA JEPA, Compass, the 1536-wide four-block predictor,
+hybrid NorMuon, 400 epochs, seed 0 and two GPUs at 250 W. No official test.
+T tests whether independent blocks improve over J at matched arithmetic.
+U and V each use eight unique blocks and twelve executions. V moves two
+independent blocks from the prefix to the output stage. Compare V to U
+on final and frozen visual accuracy. Check if either finishes within 0.5
+points of A, and report I as the smaller reference. Evaluate frozen EMA
+and online encoders at effective blocks 8 and 12 with the masked-study
+ridge, nearest-centroid and horizontal-flip diagnostics. Retain all artifacts.

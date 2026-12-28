@@ -38,7 +38,9 @@ class ContextCounts:
 
         with student.get_block(0).register_forward_pre_hook(capture):
             if student.config.recurrent_blocks:
-                with student.get_block(-1).register_forward_pre_hook(count_exit):
+                with student.get_block(-1 - student.config.recurrent_suffix_blocks).register_forward_pre_hook(
+                    count_exit
+                ):
                     yield
 
             else:

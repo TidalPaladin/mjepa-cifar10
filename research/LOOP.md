@@ -73,10 +73,10 @@ accuracy on trained checkpoints.
 | F | 14×14 | 23.62 | 18.37 |
 | F | 16×16 | 31.02 | 24.29 |
 
-## Deferred after S
+## Follow-up after S (compass-loop-v6)
 
 - T compares J against a compute-matched independent encoder.
-- U uses eight unique blocks and ten or twelve effective blocks.
+- U uses six prefix blocks and three passes of a two-block core.
 - V uses four independent prefix blocks, three passes of a shared two-block core
   and two independent output blocks.
 

@@ -46,3 +46,26 @@ def test_recurrent_counts_are_example_weighted():
         counts.record(output.visual_tokens)
     assert counts.metrics()["context/mean_iterations"] == 1.75
     assert counts.metrics()["context/mean_blocks"] == 2.75
+
+
+def test_count_core_before_independent_suffix():
+    student = ViTConfig(
+        3,
+        (4, 4),
+        (32, 32),
+        8,
+        32,
+        64,
+        2,
+        dtype=torch.float32,
+        recurrent_blocks=2,
+        recurrent_iterations=3,
+        recurrent_suffix_blocks=2,
+        separate_iteration_norms=True,
+    ).instantiate()
+    counts = ContextCounts()
+    with counts.observe(student):
+        output = student(torch.randn(2, 3, 32, 32))
+    counts.record(output.visual_tokens)
+    assert counts.metrics()["context/mean_iterations"] == 3
+    assert counts.metrics()["context/mean_blocks"] == 12
