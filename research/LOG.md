@@ -2251,3 +2251,67 @@ stability or cost gates. Retain all artifacts. Stop for review after 40 epochs.
 - `pretrain-b-shared-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T10:34:54.364118+00:00; finished=2026-12-28T10:52:41.155597+00:00; terminal_event=c709844f-3e00-45d6-8847-a9aee677eeb0; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-b-shared-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/dd2edc23); checkpoint=retained; metrics=peak_accuracy=0.484400, final_accuracy=0.484400, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.400550, active_time_auc=0.386286, active_seconds_at_step_horizon=1051.887, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
 - `pretrain-c-align-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T10:52:47.909761+00:00; finished=2026-12-28T11:08:00.637686+00:00; terminal_event=8c239db6-37cc-4f3b-a097-5ff96cfe8285; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-c-align-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/862272c5); checkpoint=retained; metrics=peak_accuracy=0.216000, final_accuracy=0.100000, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.172425, active_time_auc=0.174469, active_seconds_at_step_horizon=898.029, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
 - `pretrain-d-residual-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T10:53:06.708607+00:00; finished=2026-12-28T11:08:28.191676+00:00; terminal_event=3fa32354-c450-4fe3-b9ae-177c5b1c25ab; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-d-residual-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/be00addb); checkpoint=retained; metrics=peak_accuracy=0.141600, final_accuracy=0.100000, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.112800, active_time_auc=0.112654, active_seconds_at_step_horizon=906.446, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+<!-- autoresearch-operation:{"content_sha256":"f0e867b4bb4801a6511b5eca92c68ed48f21f7dd5ba478671d6e76545640b9ed","operation_id":"709ec06293819133c7b053ac1f278e70"} -->
+
+<!-- study:masked-jepa-v1-pair:phase:no-promotion -->
+## masked-jepa-v1-pair
+
+- Question: Can a shared encoder preserve global and dense semantics without EMA or additional crops?
+- Hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+- Mechanisms and exact changes:
+  - `a-ema`: Mechanism: EMA and partitioned prediction. Changes: EMA and partitioned prediction.
+  - `e-pair`: Mechanism: Align disjoint views with stopped targets. Changes: Align disjoint views with stopped targets.
+  - `f-centered`: Mechanism: Center opposite-view targets. Changes: Center opposite-view targets.
+  - `g-grad`: Mechanism: Differentiate both sides of prediction. Changes: Differentiate both sides of prediction.
+  - `h-fixed`: Mechanism: Predict fixed local signed gradients. Changes: Predict fixed local signed gradients.
+- Launch code provenance:
+  - `pretrain-e-pair-seed0`: parent=`a1abe7f696926f29518975b2ae540366b7b1f009` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+  - `pretrain-f-centered-seed0`: parent=`a1abe7f696926f29518975b2ae540366b7b1f009` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+  - `pretrain-g-grad-seed0`: parent=`a1abe7f696926f29518975b2ae540366b7b1f009` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+  - `pretrain-h-fixed-seed0`: parent=`a1abe7f696926f29518975b2ae540366b7b1f009` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1-pair/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-e-pair-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T11:08:56.518833+00:00; finished=2026-12-28T11:27:06.964958+00:00; terminal_event=1f752100-061c-49ac-b903-f188c20a9a87; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1-pair/runs/pretrain-e-pair-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/98eb2e76); checkpoint=retained; metrics=peak_accuracy=0.262400, final_accuracy=0.157800, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.233025, active_time_auc=0.234772, active_seconds_at_step_horizon=1075.601, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+- `pretrain-f-centered-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T11:08:56.538357+00:00; finished=2026-12-28T11:27:00.003555+00:00; terminal_event=b116006a-6e19-4990-afd6-be1a36585fa0; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1-pair/runs/pretrain-f-centered-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/db9a5266); checkpoint=retained; metrics=peak_accuracy=0.267000, final_accuracy=0.126000, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.206175, active_time_auc=0.208522, active_seconds_at_step_horizon=1068.366, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+- `pretrain-g-grad-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T11:27:08.421076+00:00; finished=2026-12-28T11:45:22.767980+00:00; terminal_event=bbef3456-5c81-4eea-9a85-2572580d971a; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1-pair/runs/pretrain-g-grad-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/c11fd57a); checkpoint=retained; metrics=peak_accuracy=0.234200, final_accuracy=0.204400, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.220525, active_time_auc=0.221221, active_seconds_at_step_horizon=1079.381, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+- `pretrain-h-fixed-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T11:27:08.453868+00:00; finished=2026-12-28T11:45:11.491657+00:00; terminal_event=09107a0b-1df5-4384-b42e-4ae7cdbcddec; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1-pair/runs/pretrain-h-fixed-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/01b64961); checkpoint=retained; metrics=peak_accuracy=0.338600, final_accuracy=0.326600, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.310575, active_time_auc=0.309866, active_seconds_at_step_horizon=1067.424, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+<!-- autoresearch-operation:{"content_sha256":"e0160ca82f9c991d79ce671b70a0ee678ad2e4fd7d2ce8c1c8cda699fb18da8d","operation_id":"masked-jepa-v1-final"} -->
+
+## Masked JEPA screening decision
+
+Retain A. No candidate passes the preregistered gates. All eight seed-0
+runs completed 1740 updates. All checkpoints restored. Retain the weights
+and diagnostics. No official test, replication or longer run.
+
+| Case | Online % | Frozen CLS % | Frozen visual % | Flip retrieval % | Active min | Peak GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 68.94 | 74.14 | 75.32 | 19.32 | 17.83 | 8.69 |
+| B | 48.44 | 54.14 | 57.20 | 19.26 | 17.53 | 8.42 |
+| C | 10.00 | 50.76 | 52.16 | 4.93 | 14.97 | 7.17 |
+| D | 10.00 | 42.14 | 43.22 | 7.05 | 15.11 | 7.16 |
+| E | 15.78 | 32.58 | 48.50 | 0.08 | 17.93 | 12.26 |
+| F | 12.60 | 34.70 | 50.24 | 0.03 | 17.81 | 12.26 |
+| G | 20.44 | 24.50 | 43.74 | 16.78 | 17.99 | 12.30 |
+| H | 32.66 | 37.94 | 64.26 | 16.19 | 17.79 | 12.22 |
+
+A's EMA scored 70.12% online, 73.80% frozen CLS and 74.90% frozen visual.
+Only A reached 62.046% and 65.493%, at steps 1305 and 1740. The common
+time horizon was 898.03 seconds. See research/diagnostics/masked-jepa-v1
+for paired differences, timings and layerwise diagnostics.
+
+B saved 17.66 seconds at a loss of 20.00 points in frozen CLS. C and D
+had chance online performance and very low feature scale. Their frozen
+probes still recovered information. Complementary E saved 29.5 ms of encoder
+forward time but added 43.1 ms of backward time per microbatch versus A.
+E and F favored absolute position after flipping. Their matched-minus-
+unrelated cosine gaps were 0.0165 and 0.0052 versus 0.3343 for A. G
+collapsed spatially. H improved frozen visual accuracy over E by 15.76
+points but remained 11.06 points behind A. A future test could isolate
+alignment from removal of partitioned prediction with the same stopped
+full-image online targets as B. T–V remain deferred.
