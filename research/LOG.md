@@ -2112,3 +2112,53 @@ Both Q and R use five 1536-wide experts per core block, initialization D,
 four passes and NorMuon. Keep the predictor unchanged. Compare to saved A
 and D and report measured routing costs separately from projection FLOPs.
 Use one smoke epoch and 400 screening epochs per case. Retain all artifacts.
+<!-- autoresearch-operation:{"content_sha256":"0c252bdac7bfc1f20d8c3f580118374d85171ae8ef9dfbf00277d0110bc8e798","operation_id":"67632d605581580feb70c2e9a18831c7"} -->
+
+<!-- study:compass-moe-v1:phase:no-promotion -->
+## compass-moe-v1
+
+- Question: Can sparse recurrent MLPs improve on A at matched encoder size and active projection FLOPs?
+- Hypothesis: At least one route improves both peak and final validation accuracy over A. Learned routing improves both over fixed routing.
+- Mechanisms and exact changes:
+  - `d-orthogonal`: Mechanism: Twelve independent blocks. Changes: not recorded.
+  - `q-fixed`: Mechanism: Five experts per core MLP. Route by original token position plus pass modulo five. Changes: Five experts per core MLP. Route by original token position plus pass modulo five.
+  - `r-learned`: Mechanism: Same banks. Top-one routing from normalized features with unit forward gain, straight-through softmax gradient and 0.01 load balance weight. Changes: Same banks. Top-one routing from normalized features with unit forward gain, straight-through softmax gradient and 0.01 load balance weight.
+- Launch code provenance:
+  - `pretrain-q-fixed-seed0`: parent=`ba106d8fa801f24426fb38938b0b8addc8cd2906` (`codex/research/compass-moe-v1`), mjepa=`08d6c2a148b18a3f56052a43b442df899b7268a6` (`codex/research/compass-moe-v1`), vit=`45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d` (`codex/research/compass-moe-v1`)
+  - `pretrain-r-learned-seed0`: parent=`ba106d8fa801f24426fb38938b0b8addc8cd2906` (`codex/research/compass-moe-v1`), mjepa=`08d6c2a148b18a3f56052a43b442df899b7268a6` (`codex/research/compass-moe-v1`), vit=`45ae73f8ca51da7790ce60e6f46bcf1ff1bf614d` (`codex/research/compass-moe-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-moe-study/mjepa-cifar10/logs/research/compass-moe-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-q-fixed-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-27T20:57:57.894925+00:00; finished=2026-12-28T01:24:47.447900+00:00; terminal_event=79dc3161-9150-4257-811d-f62448312417; artifacts=`/home/tidal/Documents/cifar-moe-study/mjepa-cifar10/logs/research/compass-moe-v1/runs/pretrain-q-fixed-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/856753be); checkpoint=retained; metrics=peak_accuracy=0.815800, final_accuracy=0.805600, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.756600, active_time_auc=0.730391, active_seconds_at_step_horizon=15992.724, cls_path_latency_median_ms=44.614674, cls_path_latency_p90_ms=45.293568; error=none
+- `pretrain-r-learned-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-27T20:57:57.906875+00:00; finished=2026-12-28T01:26:22.258049+00:00; terminal_event=97f242f5-c8fe-466a-a117-3aec5e1adaf0; artifacts=`/home/tidal/Documents/cifar-moe-study/mjepa-cifar10/logs/research/compass-moe-v1/runs/pretrain-r-learned-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/15cc9bf6); checkpoint=retained; metrics=peak_accuracy=0.874200, final_accuracy=0.870400, step_to_90=6090, step_to_95=censored, active_seconds_to_90=5643.164, active_seconds_to_95=censored, step_auc=0.811330, active_time_auc=0.778091, active_seconds_at_step_horizon=16087.782, cls_path_latency_median_ms=43.943937, cls_path_latency_p90_ms=44.625889; error=none
+<!-- autoresearch-operation:{"content_sha256":"7498be233f5ba265fbc14989e18ba53f340034021eff7c6d205f0cbde760f49a","operation_id":"compass-moe-v1-interpretation"} -->
+
+### Recurrent expert interpretation
+
+| Seed 0 | Encoder parameters | Peak % | Final % | Active min | Peak GiB | Inference µs/image |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 30206592 | 92.86 | 92.56 | 172.62 | 8.74 | 112.26 |
+| D | 15999360 | 91.50 | 91.14 | 170.10 | 8.46 | 114.69 |
+| Q | 30182784 | 81.58 | 80.56 | 266.55 | 10.15 | 146.46 |
+| R | 30186624 | 87.42 | 87.04 | 268.13 | 10.37 | 149.64 |
+
+Both expert variants missed 87.685% throughout. R gained 6.48 final points
+over Q but lost 4.10 versus D. The median of the sampled minimum and maximum
+expert fractions was 16.88% and 23.43%. The largest share was 40.52%.
+The sampled routing data gives no evidence of persistent single-expert
+collapse. No sampled loss spikes occurred. Q and R had 40 validations and
+348 regular samples each. Both checkpoints reloaded with finite tensors,
+17400 updates and optimizer states of 161430848 and 161446248 bytes.
+
+Inference used the EMA encoder with the original probe and BF16 autocast.
+Report medians of three synchronized GPU 2 sweeps at batch 512 and 250 W
+using all 5000 validation images. A and D timings are saved controls. The
+paired synthetic GPU 0 benchmark confirmed equal active projection sizes
+did not equalize latency. The implementation sorts and moves token rows
+and synchronizes expert counts with the host. Keep A for efficiency and J
+for peak quality. No further runs, deletions or official test.
