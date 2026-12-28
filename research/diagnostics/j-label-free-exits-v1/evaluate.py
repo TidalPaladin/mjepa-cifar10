@@ -21,8 +21,8 @@ def fit(x, y):
     return lambda z: ((z - mu).double() @ w).argmax(1)
 
 
-def read(k):
-    return torch.load(root / f"val-{k}.pt", weights_only=True, map_location="cuda")
+def read(k, dest=root):
+    return torch.load(dest / f"val-{k}.pt", weights_only=True, map_location="cuda")
 
 
 def pct(t):
@@ -30,7 +30,7 @@ def pct(t):
 
 
 @torch.inference_mode()
-def main():
+def main(*, dest=root, load=load, infer=infer):
     m = model()
     args = load()
     val = dataset()
@@ -62,7 +62,7 @@ def main():
         )
 
     allpred = torch.cat([classify(x) for x in images.split(512)], 1)
-    reference, _ = read("A")
+    reference, _ = read("A", dest)
     mirrored = torch.arange(64, device="cuda").view(8, 8).flip(1).flatten()
     outputs = {}
     rows = []
@@ -77,7 +77,7 @@ def main():
     for k in args[-1]:
         if control and k[0] not in "BCS":
             continue
-        z, c = read(k)
+        z, c = read(k, dest)
         flip = [infer(m, b.flip(-1), k, args) for b in images.split(512)]
         f = torch.cat([v for v, _ in flip])
         fc = torch.cat([u for _, u in flip])
@@ -112,8 +112,8 @@ def main():
         )
         rows.append(row)
         print(k, row["routed"], row["cls"], row["visual"], row["flip"], flush=True)
-    torch.save(outputs, root / ("control.pt" if control else "paired.pt"))
-    with (root / ("control.csv" if control else "scores.csv")).open("w") as file:
+    torch.save(outputs, dest / ("control.pt" if control else "paired.pt"))
+    with (dest / ("control.csv" if control else "scores.csv")).open("w") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)

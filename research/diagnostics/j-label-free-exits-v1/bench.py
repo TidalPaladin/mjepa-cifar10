@@ -37,7 +37,7 @@ def compute(z, prev, i, key, heads, scales, sup):
     return y, s, prev
 
 
-def infer(m, x, key, args, align=False):
+def infer(m, x, key, args, align=False, *, compute=compute):
     heads, scales, sup, thresholds = args
     threshold = thresholds[key] * (-1 if key[0] == "S" else 1)
     with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -75,7 +75,7 @@ def infer(m, x, key, args, align=False):
 
 
 @torch.inference_mode()
-def main():
+def main(*, root=root, load=load, infer=infer):
     m = model()
     args = load()
     val = dataset()
