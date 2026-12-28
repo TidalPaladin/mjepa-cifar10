@@ -2329,3 +2329,42 @@ on final and frozen visual accuracy. Check if either finishes within 0.5
 points of A, and report I as the smaller reference. Evaluate frozen EMA
 and online encoders at effective blocks 8 and 12 with the masked-study
 ridge, nearest-centroid and horizontal-flip diagnostics. Retain all artifacts.
+<!-- autoresearch-operation:{"content_sha256":"bf5e9acccfe1075c493650924cc5f560a67487c76d9768f305e791e48baa038e","operation_id":"b734d669fde7ef5986cb57d7e487dcbc"} -->
+
+<!-- study:compass-loop-v6:phase:no-promotion -->
+## compass-loop-v6
+
+- Question: At matched encoder arithmetic, what does sharing cost versus T? Does placing two independent blocks after the core improve on U?
+- Hypothesis: T improves final accuracy over J. V improves final and frozen visual accuracy over U. At least one of U and V finishes within 0.5 points of A.
+- Mechanisms and exact changes:
+  - `d-orthogonal`: Mechanism: Twelve independent blocks. Changes: not recorded.
+  - `u-prefix`: Mechanism: Six prefix blocks followed by a two-block core repeated three times. Changes: Six prefix blocks followed by a two-block core repeated three times.
+  - `v-suffix`: Mechanism: Four prefix blocks, a two-block core repeated three times and two independent output blocks. Changes: Four prefix blocks, a two-block core repeated three times and two independent output blocks.
+  - `t-wide`: Mechanism: Twelve independent blocks with FFN 3584 and predictor FFN 1536. Changes: Twelve independent blocks with FFN 3584 and predictor FFN 1536.
+- Launch code provenance:
+  - `pretrain-t-wide-seed0`: parent=`d86e4b1ec31603c9fd4f34db0918462f5f47fc9c` (`codex/research/compass-loop-v6`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/compass-loop-v6`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+  - `pretrain-u-prefix-seed0`: parent=`d86e4b1ec31603c9fd4f34db0918462f5f47fc9c` (`codex/research/compass-loop-v6`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/compass-loop-v6`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+  - `pretrain-v-suffix-seed0`: parent=`d86e4b1ec31603c9fd4f34db0918462f5f47fc9c` (`codex/research/compass-loop-v6`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/compass-loop-v6`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v6/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-t-wide-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T16:10:46.584955+00:00; finished=2026-12-28T20:03:12.490217+00:00; terminal_event=3d301178-6ae7-4ae7-9345-3a27f0934655; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v6/runs/pretrain-t-wide-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/7b8425e9); checkpoint=retained; metrics=peak_accuracy=0.925400, final_accuracy=0.920200, step_to_90=3915, step_to_95=5655, active_seconds_to_90=3177.449, active_seconds_to_95=4560.964, step_auc=0.859900, active_time_auc=0.835137, active_seconds_at_step_horizon=13924.138, cls_path_latency_median_ms=34.830336, cls_path_latency_p90_ms=35.789825; error=none
+- `pretrain-u-prefix-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T13:20:29.764188+00:00; finished=2026-12-28T16:12:09.960226+00:00; terminal_event=12aa140b-9bcc-4f95-9b3d-d2af501efe48; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v6/runs/pretrain-u-prefix-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/90843e3c); checkpoint=retained; metrics=peak_accuracy=0.918400, final_accuracy=0.917600, step_to_90=4785, step_to_95=7830, active_seconds_to_90=2850.841, active_seconds_to_95=4641.690, step_auc=0.840202, active_time_auc=0.838251, active_seconds_at_step_horizon=10279.550, cls_path_latency_median_ms=35.218927, cls_path_latency_p90_ms=36.009983; error=none
+- `pretrain-v-suffix-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T13:20:29.783750+00:00; finished=2026-12-28T16:10:39.474781+00:00; terminal_event=4d628f6e-f74d-4834-be07-9ee329aa787d; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v6/runs/pretrain-v-suffix-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/d72c2571); checkpoint=retained; metrics=peak_accuracy=0.913800, final_accuracy=0.913800, step_to_90=4350, step_to_95=6960, active_seconds_to_90=2571.702, active_seconds_to_95=4091.575, step_auc=0.839040, active_time_auc=0.837731, active_seconds_at_step_horizon=10189.402, cls_path_latency_median_ms=34.622976, cls_path_latency_p90_ms=35.395584; error=none
+<!-- autoresearch-operation:{"content_sha256":"51b1cfe911387e322b5e2f589e4d202e34164754f8e2cfc65cc3d869b5a7af3d","operation_id":"compass-loop-v6-conclusion"} -->
+
+## compass-loop-v6 interpretation
+
+[Results and paired diagnostics](diagnostics/compass-loop-v6/README.md). Reject all three seed-0 hypotheses.
+T lost 1.36 final points to compute-matched J at essentially equal inference time.
+V gained 0.30 EMA visual points over U but lost 0.38 final points and 12.01 flip retrieval points.
+U and V missed A by 0.80 and 1.18 final points. All three failed the generic promotion rule.
+The layer-12 EMA visual gap between J and A was only 0.04 points, despite a 43.89-point
+flip advantage. Keep A for fast convergence. A future test could check whether J retains
+its correspondence advantage over A on additional seeds with comparable frozen visual accuracy.
+No extension or official test was run. All checkpoints were retained.
