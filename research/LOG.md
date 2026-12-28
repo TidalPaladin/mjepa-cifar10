@@ -2368,3 +2368,10 @@ The layer-12 EMA visual gap between J and A was only 0.04 points, despite a 43.8
 flip advantage. Keep A for fast convergence. A future test could check whether J retains
 its correspondence advantage over A on additional seeds with comparable frozen visual accuracy.
 No extension or official test was run. All checkpoints were retained.
+<!-- autoresearch-operation:{"content_sha256":"e563f463650267d0152125691e862c79ab0ed99e5c13063742506f1e524db74d","operation_id":"j-label-free-exits-v1-conclusion"} -->
+
+## Frozen J label-free exits v1
+
+[Protocol, findings and paired results](diagnostics/j-label-free-exits-v1/README.md). Post-hoc analysis of J seed 0 on 2026-12-28, 21:41–21:47 UTC. Parent base 06fba42, cache 40253e0, fitting a5c3a49, timing f45fb21, evaluation 372c2c6, adapter controls 6a31ea7. Original locked ViT bec2549 and MJEPA fe06959. GPUs 1 and 2 at 250 W. Training read cached features only. No new pretraining, official test or extension. Retain all files under /mnt/data/j-label-free-exits-v1.
+
+All 27 main operating points and eight matched adapter controls completed. Reject the G/H matching hypothesis and promote none. I reached 91.70% versus 93.22% for supervised confidence near 2.29 loops, a paired difference of −1.52 points (approximate 95% interval −2.03 to −1.01). G returned stronger flip correspondence but routed 99.32% of inputs to loops two and three. H did not improve on G. S with identical adapters reached 92.82% fixed CLS, 92.64% visual and 79.80% flip correspondence at 140.34 µs/image. A future test could train a label-free estimator of the marginal reduction in feature error from one additional iteration and compare it with E at matched time.
