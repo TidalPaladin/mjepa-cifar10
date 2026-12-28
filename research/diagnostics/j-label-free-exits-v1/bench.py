@@ -37,7 +37,7 @@ def compute(z, prev, i, key, heads, scales, sup):
     return y, s, prev
 
 
-def infer(m, x, key, args):
+def infer(m, x, key, args, align=False):
     heads, scales, sup, thresholds = args
     threshold = thresholds[key] * (-1 if key[0] == "S" else 1)
     with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -58,6 +58,8 @@ def infer(m, x, key, args):
         y, s, prev = compute(z, prev, i, key, heads, scales, sup)
         if i < 3 and s is None:
             continue
+        if align and i < 3:
+            y = adapt(z, heads[i])
         out.index_copy_(0, active, y)
         counts.index_fill_(0, active, i + 1)
         if i == 3:
@@ -84,6 +86,11 @@ def main():
             continue
         keys = [k for k in args[-1] if primary or k == "A" or k.endswith("2.29")]
         path = root / f"time-{grid}-{batch}.json"
+        align = "control" in sys.argv
+        if align:
+            assert primary
+            keys = [k for k in keys if k[0] in "ABCS"]
+            path = root / "aligned-timing.json"
         x = (
             images
             if primary
@@ -95,11 +102,14 @@ def main():
         for k in keys:
             work = []
             with m.blocks[4].register_forward_pre_hook(lambda _, a: work.append(len(a[0]))):
-                pairs = [infer(m, b, k, args) for b in batches]
+                pairs = [infer(m, b, k, args, align) for b in batches]
             counts = torch.cat([c for _, c in pairs])
             assert sum(work) == counts.sum().item() and all(torch.isfinite(z).all() for z, c in pairs)
             expected[k] = counts
-            if primary:
+            if align:
+                original = json.loads((root / "time-8-512.json").read_text())
+                assert counts.bincount(minlength=5)[1:].tolist() == original[k]["hist"]
+            elif primary:
                 torch.save((torch.cat([z for z, _ in pairs]).cpu(), counts.cpu()), root / f"val-{k}.pt")
             rows[k] = dict(
                 grid=grid,
@@ -116,7 +126,7 @@ def main():
             for k in keys:
                 torch.cuda.synchronize()
                 start = time.perf_counter()
-                c = [infer(m, b, k, args)[1] for b in batches]
+                c = [infer(m, b, k, args, align)[1] for b in batches]
                 torch.cuda.synchronize()
                 ts = rows[k]["sweeps"]
                 ts.append((time.perf_counter() - start) * 1e6 / len(x))

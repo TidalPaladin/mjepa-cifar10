@@ -9,3 +9,5 @@ Primary screen at 8x8, BF16 batch 512. Track three synchronized validation sweep
 ## Post-hoc control
 
 After the first validation results showed weak transfer for raw S outputs, apply the already locked adapters to B, C and S outputs for semantic and spatial metrics only. Keep routing, thresholds and original timing unchanged. Use this control to separate representation alignment from the routing decision. No fitting or selection on validation labels.
+
+Time the alignment control separately for B, C, S and A on GPU 2, verify the same exit histograms, and preserve the original runs for all primary comparisons.
