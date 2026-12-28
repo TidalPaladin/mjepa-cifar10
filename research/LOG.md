@@ -2222,3 +2222,32 @@ Run the eight single-image seed-0 screens in research/MASKED.md in two linked
 groups of four after eight one-epoch checks. A is a fresh EMA control. E–H use
 the same A curve. Reject candidates that miss the frozen semantic, spatial,
 stability or cost gates. Retain all artifacts. Stop for review after 40 epochs.
+<!-- autoresearch-operation:{"content_sha256":"df0b89751e39d763c7d79e492cf423f146ced23f5567d3302bbb2d15e9bf529e","operation_id":"92fca576a5ef86e0b5a09791efae8b4e"} -->
+
+<!-- study:masked-jepa-v1:phase:no-promotion -->
+## masked-jepa-v1
+
+- Question: Can a shared encoder preserve global and dense semantics without EMA or additional crops?
+- Hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+- Mechanisms and exact changes:
+  - `a-ema`: Mechanism: EMA and partitioned prediction. Changes: EMA and partitioned prediction.
+  - `b-shared`: Mechanism: Stopped online targets and partitioned prediction. Changes: Stopped online targets and partitioned prediction.
+  - `c-align`: Mechanism: Align full and masked CLS instead of predicting from CLS. Changes: Align full and masked CLS instead of predicting from CLS.
+  - `d-residual`: Mechanism: Center full visual targets. Changes: Center full visual targets.
+- Launch code provenance:
+  - `pretrain-a-ema-seed0`: parent=`b6774fd69e15370054a80af267d9ec4ddbaea01a` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+  - `pretrain-b-shared-seed0`: parent=`b6774fd69e15370054a80af267d9ec4ddbaea01a` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+  - `pretrain-c-align-seed0`: parent=`b6774fd69e15370054a80af267d9ec4ddbaea01a` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+  - `pretrain-d-residual-seed0`: parent=`b6774fd69e15370054a80af267d9ec4ddbaea01a` (`codex/research/masked-jepa-v1`), mjepa=`fe069592f62e95932ec665436895f33eb53a52d5` (`codex/research/masked-jepa-v1`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/masked-jepa-v1`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-a-ema-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-28T10:34:54.346622+00:00; finished=2026-12-28T10:52:59.034523+00:00; terminal_event=06750006-e2bf-495d-94e4-f2885a773046; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-a-ema-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/a960bed1); checkpoint=retained; metrics=peak_accuracy=0.689400, final_accuracy=0.689400, step_to_90=1305, step_to_95=1740, active_seconds_to_90=812.422, active_seconds_to_95=1069.542, step_auc=0.574600, active_time_auc=0.552500, active_seconds_at_step_horizon=1069.542, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+- `pretrain-b-shared-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T10:34:54.364118+00:00; finished=2026-12-28T10:52:41.155597+00:00; terminal_event=c709844f-3e00-45d6-8847-a9aee677eeb0; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-b-shared-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/dd2edc23); checkpoint=retained; metrics=peak_accuracy=0.484400, final_accuracy=0.484400, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.400550, active_time_auc=0.386286, active_seconds_at_step_horizon=1051.887, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+- `pretrain-c-align-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T10:52:47.909761+00:00; finished=2026-12-28T11:08:00.637686+00:00; terminal_event=8c239db6-37cc-4f3b-a097-5ff96cfe8285; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-c-align-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/862272c5); checkpoint=retained; metrics=peak_accuracy=0.216000, final_accuracy=0.100000, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.172425, active_time_auc=0.174469, active_seconds_at_step_horizon=898.029, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none
+- `pretrain-d-residual-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T10:53:06.708607+00:00; finished=2026-12-28T11:08:28.191676+00:00; terminal_event=3fa32354-c450-4fe3-b9ae-177c5b1c25ab; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/masked-jepa-v1/runs/pretrain-d-residual-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/be00addb); checkpoint=retained; metrics=peak_accuracy=0.141600, final_accuracy=0.100000, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.112800, active_time_auc=0.112654, active_seconds_at_step_horizon=906.446, cls_path_latency_median_ms=censored, cls_path_latency_p90_ms=censored; error=none

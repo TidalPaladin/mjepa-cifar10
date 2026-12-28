@@ -1,0 +1,95 @@
+id: masked-jepa-v1-pair
+question: Can a shared encoder preserve global and dense semantics without EMA or additional crops?
+hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+rejection_condition: Reject on collapse, instability or failure of the semantic and resource criteria.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: a-ema
+  config: config/pretrain/masked-jepa-v1-a.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: EMA and partitioned prediction
+  changes:
+  - EMA and partitioned prediction
+variants:
+- id: e-pair
+  config: config/pretrain/masked-jepa-v1-e.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Align disjoint views with stopped targets
+  changes:
+  - Align disjoint views with stopped targets
+- id: f-centered
+  config: config/pretrain/masked-jepa-v1-f.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Center opposite-view targets
+  changes:
+  - Center opposite-view targets
+- id: g-grad
+  config: config/pretrain/masked-jepa-v1-g.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Differentiate both sides of prediction
+  changes:
+  - Differentiate both sides of prediction
+- id: h-fixed
+  config: config/pretrain/masked-jepa-v1-h.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Predict fixed local signed gradients
+  changes:
+  - Predict fixed local signed gradients
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: masked-jepa-v1-pair
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: b019e6529bd7548e88871975739da5e3a792e1fc
+  mjepa: fe069592f62e95932ec665436895f33eb53a52d5
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 4
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Use the 45000/5000 stratified split and seed 0. A-D and E-H form a linked eight-run screen. Retain
+    all artifacts. No official test or automatic extension.
+  design: See research/MASKED.md. Use 12 independent blocks, orthogonal patch initialization, Compass and NorMuon.
+  horizon: 40
+baseline_reference:
+  study_id: masked-jepa-v1
+  run_id: pretrain-a-ema-seed0
+  metrics: research/baselines/masked-jepa-v1-a-ema-seed0.metrics.jsonl
+  metrics_sha256: 5d853e8e400be1138c1c3c1c8da0d5a75a40d683c26898dc7c30d07f1e442c5f
