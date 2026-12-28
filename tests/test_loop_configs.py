@@ -19,3 +19,15 @@ def test_matched_configs(recipe):
         assert cfg["trainer"] == baseline["trainer"]
         assert block.attention_init == baseline["backbone"].attention_init
         assert cfg["jepa"].predictor_depth == baseline["jepa"].predictor_depth
+
+
+@pytest.mark.parametrize("kind,weight", [("cls", 0.0), ("dense", 0.1)])
+def test_exit_config_matches_j(kind, weight):
+    from dataclasses import replace
+    from pathlib import Path
+
+    root = Path("config/pretrain")
+    reference = yaml.full_load((root / "vit-small-compass-loop-v3-j.yaml").read_text())
+    candidate = yaml.full_load((root / f"vit-small-compass-exits-v1-{kind}.yaml").read_text())
+    reference["jepa"] = replace(reference["jepa"], exit_cls_weight=0.1, exit_patch_weight=weight)
+    assert reference == candidate

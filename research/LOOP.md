@@ -81,3 +81,17 @@ accuracy on trained checkpoints.
   and two independent output blocks.
 
 These are separate from the unlooped masked JEPA screen.
+
+## Direct exit alignment (compass-exits-v1)
+
+Keep J's four-pass student, full EMA teacher, predictor and final losses.
+Use the same masked forward pass for all exits. For exits one through three,
+average the cosine distance to the detached fourth exit after output normalization.
+The CLS run uses weight 0.1 for CLS. The dense run adds weight 0.1 for
+corresponding visible patches, averaged over positions. Exclude registers.
+The extra loss has no predictor or inference parameters. Log its weighted
+contribution as pretrain/loss_exit. Both weights default to zero.
+
+Compare all four exits with saved J using independent frozen probes.
+Keep labels out of alignment, feature adaptation and stopping calibration.
+See [the study](studies/compass-exits-v1.yaml) for rejection criteria.

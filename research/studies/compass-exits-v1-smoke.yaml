@@ -1,0 +1,82 @@
+id: compass-exits-v1-smoke
+question: Does direct same-view alignment improve the first two exits without harming the fourth?
+hypothesis: Both variants complete a finite cycle with positive alignment loss and restorable checkpoints.
+rejection_condition: Reject on failure of any smoke check.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: cls
+  config: config/pretrain/vit-small-compass-exits-v1-cls-smoke.yaml
+  mechanism: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and
+    patch weight 0.0.
+  hypothesis: Both variants complete a finite cycle with positive alignment loss and restorable checkpoints.
+  changes:
+  - Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight
+    0.0.
+variants:
+- id: dense
+  config: config/pretrain/vit-small-compass-exits-v1-dense-smoke.yaml
+  mechanism: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and
+    patch weight 0.1.
+  hypothesis: Both variants complete a finite cycle with positive alignment loss and restorable checkpoints.
+  changes:
+  - Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight
+    0.1.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-exits-v1-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: bec2549c8c0f9f43fbf257623b9e8b0ce631d173
+  mjepa: 5326fe60da4e91df4ba3ca47cf572e7cfda29b42
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Seed 0, 400 epochs. Compare final EMA checkpoints with saved J using identical frozen per-exit probes
+    on the 45000/5000 split. Measure mean visual accuracy and mirrored patch retrieval with unrelated-image controls.
+    Reserve labels for probes and evaluation. No official test.
+  initialization: Use J from scratch with initialization D, NorMuon and the unchanged predictor.
+  cost: Measure training throughput, peak memory, time to 87.685%, and compacted inference latency against supervised
+    confidence at matched mean loops. Keep adapters and refit them per checkpoint without labels.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.

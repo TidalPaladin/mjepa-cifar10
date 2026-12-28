@@ -766,6 +766,7 @@ def train(
     train_loss_gram = tm.RunningMean(window=WINDOW).cuda()
     has_jepa_loss_cls = False
     has_sigreg_loss = False
+    train_loss_exit = None
     has_gram_loss = False
     train_acc = Running(tm.Accuracy(task="multiclass", num_classes=NUM_CLASSES), window=WINDOW).cuda()
     train_grad_clip_trigger_pct = tm.MeanMetric().cuda() if max_grad_norm is not None else None
@@ -833,6 +834,12 @@ def train(
                 if gram_loss is not None:
                     train_loss_gram.update(gram_loss)
                     has_gram_loss = True
+
+                exit_loss = getattr(ssl_losses, "exit_loss", None)
+                if exit_loss is not None:
+                    if train_loss_exit is None:
+                        train_loss_exit = tm.RunningMean(window=WINDOW).cuda()
+                    train_loss_exit.update(exit_loss.detach())
 
                 ssl_loss = ssl_losses.reduce()
                 if cls_global_target_loss_weight > 0 or cls_global_pool_consistency_loss_weight > 0:
@@ -932,6 +939,8 @@ def train(
                     )
                 if has_sigreg_loss:
                     log_dict["pretrain/loss_sigreg"] = train_loss_sigreg.compute().item()
+                if train_loss_exit is not None:
+                    log_dict["pretrain/loss_exit"] = train_loss_exit.compute().item()
                 if has_gram_loss:
                     log_dict["pretrain/loss_gram"] = train_loss_gram.compute().item()
                 if train_cpa is not None:
