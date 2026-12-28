@@ -2172,3 +2172,45 @@ Keep SIGReg and the online probe at pass two. Verify gradient coverage before op
 Compare final two-pass validation against P (91.04%) and report the separate 92.58% target and training cost.
 Use J as a four-pass reference. The extra objective precludes isolating normalization alone.
 Run a one-epoch smoke check then 400 epochs at seed 0, one GPU at 250 W. Retain all artifacts. No official test.
+<!-- autoresearch-operation:{"content_sha256":"24b30bb5ccdead5f443cb0e18e7377af5635fa1bdc368da556881ffe51178aeb","operation_id":"cad11320279e14d560f8a48c4c56b686"} -->
+
+<!-- study:compass-loop-v5:phase:no-promotion -->
+## compass-loop-v5
+
+- Question: Can independently normalized passes with full-depth supervision improve the two-pass probe over P?
+- Hypothesis: S improves final two-pass validation above P (91.04%). Track the 92.58% target separately.
+- Mechanisms and exact changes:
+  - `p-hybrid`: Mechanism: Predict T2 from S1 and T4 from S2. Changes: Predict T2 from S1 and T4 from S2.
+  - `s-norms`: Mechanism: Give each recurrent pass independent norms and LayerScale. S4 trains S3 through the shared core. Changes: Use J normalization and LayerScale on four passes.; Average S1 to T2, S2 to T4 and S4 to T4. Keep the probe and SIGReg on pass two.
+- Launch code provenance:
+  - `pretrain-s-norms-seed0`: parent=`7b71610250b02f830a2d698451dcbe113eb425ae` (`codex/research/compass-loop-v5`), mjepa=`1231af45586417275e0668f2fa256ee740c81229` (`codex/research/compass-loop-v5`), vit=`b019e6529bd7548e88871975739da5e3a792e1fc` (`codex/research/compass-loop-v5`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v5/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-s-norms-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T01:37:33.179333+00:00; finished=2026-12-28T07:33:18.372060+00:00; terminal_event=280c2193-6173-4480-9e86-737c09676018; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-loop-v5/runs/pretrain-s-norms-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/fce16896); checkpoint=retained; metrics=peak_accuracy=0.901400, final_accuracy=0.892800, step_to_90=4350, step_to_95=7395, active_seconds_to_90=5366.056, active_seconds_to_95=9089.661, step_auc=0.833000, active_time_auc=0.809366, active_seconds_at_step_horizon=21324.423, cls_path_latency_median_ms=35.244032, cls_path_latency_p90_ms=36.239361; error=none
+<!-- autoresearch-operation:{"content_sha256":"5317226d437d6978b0d53bb0ab530f99efb9ba82c193ad205936437a08953319","operation_id":"compass-loop-v5-conclusion"} -->
+
+## S interpretation
+
+Reject S at seed 0. The two-pass online probe peaked at 90.14% at epoch 280
+and finished at 89.28%, below P by 1.76 points. J finished at 93.38% at four passes.
+S reached 87.685% at 169.22 active minutes versus 110.37 for P. It took 355.41
+minutes versus 258.50 and used 18.94 GiB versus 13.22. No sampled JEPA spikes
+met the specified threshold. Maximum validation drawdown was 1.56 points.
+All 194 student and 40 predictor normalization and LayerScale tensors had finite
+nonzero gradient norms in the synthetic check and all 349 sampled updates.
+The checkpoint restored at update 17400. Retain all artifacts. No official test.
+
+Separate frozen EMA ridge probes trained on 45000 training images scored
+88.42%, 89.36%, 89.70% and 89.86% on 5000 validation images. P scored
+90.64% at two passes and J scored 93.00% at four. S took 125.3 and 186.6
+microseconds per image at two and four passes on GPU 1 with BF16 and batch 512.
+The extra passes recover only 0.50 points with separate readouts. Both the
+extra S4 loss and independent norms changed. A matched shared-norm control
+with the same three losses could test whether the training objective alone
+reduces two-pass accuracy below P. No further run started.
