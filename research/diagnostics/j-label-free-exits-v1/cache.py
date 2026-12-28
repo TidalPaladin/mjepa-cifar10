@@ -1,11 +1,14 @@
 """Freeze the existing training partition, strip labels, and cache the EMA exits."""
 
-from pathlib import Path
 import json
-import torch
+from pathlib import Path
+
 import mjepa  # noqa: F401
+import torch
 import yaml
+
 from mjepa_cifar10.data import get_val_dataloader
+
 
 root = Path("/mnt/data/j-label-free-exits-v1")
 old = Path("/mnt/data/j-exits/probes")
