@@ -72,3 +72,12 @@ accuracy on trained checkpoints.
 | F | 8×8 | 12.43 | 11.34 |
 | F | 14×14 | 23.62 | 18.37 |
 | F | 16×16 | 31.02 | 24.29 |
+
+## Deferred after S
+
+- T compares J against a compute-matched independent encoder.
+- U uses eight unique blocks and ten or twelve effective blocks.
+- V uses four independent prefix blocks, three passes of a shared two-block core
+  and two independent output blocks.
+
+These are separate from the unlooped masked JEPA screen.

@@ -525,6 +525,7 @@ def test_instantiate_jepa_forwards_predictor_configuration(mocker, mode, width) 
     backbone = object()
     backbone_config = SimpleNamespace(instantiate=mocker.Mock(return_value=backbone))
     jepa_config = SimpleNamespace(
+        masked_objective=None,
         predictor_depth=3,
         predictor_attention_mode=mode,
         cls_prediction_mode="legacy_cross_attention",

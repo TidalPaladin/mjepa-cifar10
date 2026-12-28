@@ -1248,3 +1248,11 @@ def test_norm_gradient_metrics():
     }
     module.layer_scale.grad = torch.zeros(4)
     assert norm_gradient_metrics(module)["diagnostics/norm_nonzero"] == 2
+
+
+def test_two_views_are_one_example_for_throughput():
+    from mjepa_cifar10.context_counts import ContextCounts
+
+    counts = ContextCounts(_length=32)
+    counts.record(torch.zeros(8, 32, 16), views=2)
+    assert counts.examples == 4 and counts.encoded == 256 and counts.visible == 256

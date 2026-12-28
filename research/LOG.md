@@ -2214,3 +2214,11 @@ The extra passes recover only 0.50 points with separate readouts. Both the
 extra S4 loss and independent norms changed. A matched shared-norm control
 with the same three losses could test whether the training objective alone
 reduces two-pass accuracy below P. No further run started.
+<!-- autoresearch-operation:{"content_sha256":"9b5f114b47622b51fd76a69f88c2b9a795a0d07359e107afcf00c051bb9e623a","operation_id":"masked-jepa-v1-plan"} -->
+
+## masked-jepa-v1 plan
+
+Run the eight single-image seed-0 screens in research/MASKED.md in two linked
+groups of four after eight one-epoch checks. A is a fresh EMA control. E–H use
+the same A curve. Reject candidates that miss the frozen semantic, spatial,
+stability or cost gates. Retain all artifacts. Stop for review after 40 epochs.

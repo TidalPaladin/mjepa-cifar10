@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
-from typing import Final, NamedTuple
+from typing import Any, Final, NamedTuple
 
 import torch
 import torch.distributed as dist
@@ -23,6 +23,7 @@ from mjepa.jepa import (
     CrossAttentionPredictor,
     JEPAConfig,
 )
+from mjepa.masked import descriptor_dim
 from mjepa.optimizer import OptimizerConfig, OptimizerLike, SchedulerLike
 from mjepa.trainer import (
     CheckpointMetadata,
@@ -136,6 +137,9 @@ def instantiate_jepa(
     cls_global_target_pooling: str = RAW_MEAN_CLS_GLOBAL_TARGET_POOLING,
 ) -> CIFAR10MJEPA:
     backbone = backbone_config.instantiate(device=device)
+    extra: dict[str, Any] = {}
+    if jepa_config.masked_objective == "descriptor":
+        extra["out_dim"] = descriptor_dim(backbone_config.in_channels, backbone_config.patch_size)
     predictor = CrossAttentionPredictor(
         backbone,
         jepa_config.predictor_depth,
@@ -147,6 +151,7 @@ def instantiate_jepa(
         residual_init=jepa_config.predictor_residual_init,
         layer_scale_init=jepa_config.predictor_layer_scale,
         ffn_hidden_size=jepa_config.predictor_ffn_hidden_size,
+        **extra,
     )
     return CIFAR10MJEPA(
         jepa_config,
@@ -350,6 +355,7 @@ def main(args: Namespace) -> None:
         num_workers=trainer_config.num_workers,
         local_rank=local_rank,
         world_size=world_size,
+        order_seed=args.seed if jepa_config.masked_objective else None,
     )
     val_dataloader_fn = partial(
         get_val_dataloader,
@@ -442,7 +448,7 @@ def main(args: Namespace) -> None:
                 "cls_global_pool_consistency_loss_weight": cls_global_pool_consistency_loss_weight,
             },
         )
-        if should_benchmark_cls_prediction_path(args.checkpoint):
+        if not jepa_config.masked_objective and should_benchmark_cls_prediction_path(args.checkpoint):
             cls_path_benchmark = benchmark_cls_prediction_path(unwrapped_jepa)
             cls_path_metrics = cls_path_benchmark.to_metrics()
             wandb.config.update({"cls_path_benchmark": cls_path_benchmark.to_dict()})

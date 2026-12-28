@@ -156,6 +156,7 @@ def get_train_dataloader(
     world_size: int,
     shots_per_class: int | None = None,
     subset_seed: int = SPLIT_SEED,
+    order_seed: int | None = None,
 ) -> DataLoader:
     transforms = get_train_transforms(size)
     persistent_workers = num_workers > 0
@@ -191,12 +192,16 @@ def get_train_dataloader(
             sampler=sampler,
         )
     else:
+        options: dict[str, Any] = {}
+        if order_seed is not None:
+            options["generator"] = torch.Generator().manual_seed(order_seed)
         return DataLoader(
             dataset,
             batch_size=batch_size,
             num_workers=num_workers,
             pin_memory=PIN_MEMORY,
             shuffle=True,
+            **options,
             drop_last=drop_last,
             persistent_workers=persistent_workers,
         )

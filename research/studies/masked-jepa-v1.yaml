@@ -1,0 +1,84 @@
+id: masked-jepa-v1
+question: Can a shared encoder preserve global and dense semantics without EMA or additional crops?
+hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+rejection_condition: Reject on collapse, instability or failure of the semantic and resource criteria.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: a-ema
+  config: config/pretrain/masked-jepa-v1-a.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: EMA and partitioned prediction
+  changes:
+  - EMA and partitioned prediction
+variants:
+- id: b-shared
+  config: config/pretrain/masked-jepa-v1-b.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Stopped online targets and partitioned prediction
+  changes:
+  - Stopped online targets and partitioned prediction
+- id: c-align
+  config: config/pretrain/masked-jepa-v1-c.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Align full and masked CLS instead of predicting from CLS
+  changes:
+  - Align full and masked CLS instead of predicting from CLS
+- id: d-residual
+  config: config/pretrain/masked-jepa-v1-d.yaml
+  hypothesis: A teacher-free method meets the registered semantic and resource criteria in research/MASKED.md.
+  mechanism: Center full visual targets
+  changes:
+  - Center full visual targets
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: masked-jepa-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: b019e6529bd7548e88871975739da5e3a792e1fc
+  mjepa: fe069592f62e95932ec665436895f33eb53a52d5
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 4
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Use the 45000/5000 stratified split and seed 0. A-D and E-H form a linked eight-run screen. Retain
+    all artifacts. No official test or automatic extension.
+  design: See research/MASKED.md. Use 12 independent blocks, orthogonal patch initialization, Compass and NorMuon.
+  horizon: 40

@@ -44,11 +44,11 @@ class ContextCounts:
             else:
                 yield
 
-    def record(self, restored: Tensor) -> None:
+    def record(self, restored: Tensor, views: int = 1) -> None:
         batch, fine, _ = restored.shape
         if self._length is None or not 0 < self._length <= fine:
             raise RuntimeError("Missing or invalid student context length")
-        self.examples += batch
+        self.examples += batch // views
         self.visible += batch * fine
         self.encoded += batch * self._length
         self.merged_examples += batch * int(self._length < fine)

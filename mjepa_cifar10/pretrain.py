@@ -26,6 +26,7 @@ from mjepa.jepa import (
 from mjepa.jepa import (
     update_teacher as update_ema_teacher,
 )
+from mjepa.masked import PAIRED
 from mjepa.metrics import CLSPatchAlignmentMetric
 from mjepa.model import MJEPA, MJEPAPredictions
 from mjepa.optimizer import OptimizerLike, SchedulerLike
@@ -51,6 +52,7 @@ from vit import ViT, ViTFeatures
 from .classification import forward_classifier
 from .context_counts import ContextCounts
 from .experiment import append_metric_record, save_safetensors_atomic
+from .masked_diagnostics import target_metrics
 from .train_utils import (
     OptimizerStepResult,
     clip_optimizer_grad_norm_,
@@ -773,6 +775,9 @@ def train(
 
     img: Tensor
     label: Tensor
+    mode = unwrapped_jepa.config.masked_objective
+    previous_target = None
+    ema_acc = tm.Accuracy(task="multiclass", num_classes=NUM_CLASSES).cuda() if mode == "ema_control" else None
     for epoch in range(last_epoch + 1, trainer_config.num_epochs):
         # Update training resolution / batch_size / accumulate_grad_batches if necessary
         if trainer_config.is_size_change_epoch(epoch):
@@ -810,7 +815,7 @@ def train(
                 with counts.observe(unwrapped_jepa.student):
                     output = jepa(img, jepa_scale, epoch)
                 assert isinstance(output, MJEPAPredictions)
-                counts.record(output.student_output.visual_tokens)
+                counts.record(output.student_output.visual_tokens, views=2 if mode in PAIRED else 1)
                 ssl_losses = unwrapped_jepa.compute_losses(output, step, epoch)
                 train_loss_jepa.update(ssl_losses.jepa_loss)
 
@@ -947,6 +952,8 @@ def train(
                 progress_callback("validation", epoch, step, active_seconds())
             jepa.eval()
             val_acc.reset()
+            if ema_acc is not None:
+                ema_acc.reset()
             if val_cpa is not None:
                 val_cpa.reset()
 
@@ -959,7 +966,21 @@ def train(
                 img = img.cuda()
                 label = label.cuda()
                 with torch.inference_mode(), torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-                    if batch_index == 0:
+                    if mode:
+                        output = unwrapped_jepa.student(img)
+                        probe_pred = unwrapped_jepa.forward_probe(output)["cls"].view(B, -1)
+                        if ema_acc is not None:
+                            ema_output = unwrapped_jepa.forward_teacher(img)
+                            ema_acc.update(unwrapped_jepa.forward_probe(ema_output)["cls"], label)
+                        if batch_index == 0:
+                            with torch.random.fork_rng(devices=[img.device]):
+                                torch.manual_seed(VALIDATION_DIAGNOSTIC_SEED)
+                                diag = unwrapped_jepa(img, jepa_scale, epoch)
+                                cls_aux_diagnostics, previous_target = target_metrics(
+                                    unwrapped_jepa, diag, previous_target
+                                )
+                                del diag
+                    elif batch_index == 0:
                         with torch.random.fork_rng(devices=[img.device]):
                             torch.manual_seed(VALIDATION_DIAGNOSTIC_SEED)
                             diagnostic_output = unwrapped_jepa(img, jepa_scale, epoch)
@@ -997,6 +1018,14 @@ def train(
                 log_dict["context/iteration_gain"] = unwrapped_jepa.iteration_gain
             if val_cpa is not None:
                 log_dict.update(compute_and_reset_cpa_metrics(val_cpa, prefix="pretrain/validation"))
+            if ema_acc is not None:
+                log_dict["probe/ema_validation_accuracy"] = ema_acc.compute().item()
+            if mode:
+                log_dict["context/total_visual_tokens_per_image"] = counts.encoded / counts.examples + (
+                    0
+                    if mode in PAIRED
+                    else math.prod(unwrapped_jepa.student.stem.tokenized_size(unwrapped_jepa.img_size))
+                )
             log_dict.update(cls_aux_diagnostics)
             log_dict.update(cls_global_target_diagnostics)
 
