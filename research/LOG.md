@@ -2430,3 +2430,7 @@ All 27 main operating points and eight matched adapter controls completed. Rejec
 ## Direct exit alignment conclusion
 
 [Matched frozen probes, spatial controls and inference timings](diagnostics/compass-exits-v1/README.md). Both candidates improved mean early CLS accuracy but failed the fourth-exit and spatial criteria. Dense at one pass reached 90.08% in 94.7 µs versus J at two passes with 90.10% in 125.3 µs. The corresponding flip scores were 29.71% and 76.52%. Keep J. Retain checkpoints and stop at seed 0. Future work could isolate alignment gradients in an exit readout.
+<!-- autoresearch-operation:{"content_sha256":"a1ed6bb407fd7ac253ba562d1aff3e8b2bb1c4b6566272d85a06a2cbdda5037b","operation_id":"j-readout-v1-conclusion"} -->
+## Frozen J exit readouts
+
+[Plan, implementation and results](diagnostics/j-readout-v1/README.md). On 2026-12-29 the seed-0 frozen J study compared nonlinear readouts with locked prototype entropy and supervised confidence. At 2.336 loops the pooled adapter reached 92.12% with label-free routing versus 91.50% for linear. No candidate met all transfer and overhead criteria. A post-hoc 768-wide CLS plus patch mean probe reached 92.70% versus 93.08% with supervised confidence. Repeat that comparison before adoption. No backbone changes or official test use. Retain results under /mnt/data/j-readout-v1.
