@@ -2402,3 +2402,31 @@ All 27 main operating points and eight matched adapter controls completed. Rejec
 
 - `pretrain-cls-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-28T22:50:42.064965+00:00; finished=2026-12-28T22:52:01.498742+00:00; terminal_event=94298cce-80b1-406b-b6ac-4d47a4270175; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1-smoke/runs/pretrain-cls-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/628b3624); checkpoint=retained; metrics=peak_accuracy=0.245600, final_accuracy=0.245600, step_to_90=43, step_to_95=43, active_seconds_to_90=59.525, active_seconds_to_95=59.525, step_auc=0.245600, active_time_auc=0.245600, active_seconds_at_step_horizon=59.525, cls_path_latency_median_ms=35.214336, cls_path_latency_p90_ms=35.970047; error=none
 - `pretrain-dense-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T22:50:42.087619+00:00; finished=2026-12-28T22:52:02.198468+00:00; terminal_event=24012706-d38e-45fb-8f57-526d6e088cf8; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1-smoke/runs/pretrain-dense-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/8ba2cffe); checkpoint=retained; metrics=peak_accuracy=0.253400, final_accuracy=0.253400, step_to_90=43, step_to_95=43, active_seconds_to_90=59.912, active_seconds_to_95=59.912, step_auc=0.253400, active_time_auc=0.253400, active_seconds_at_step_horizon=59.912, cls_path_latency_median_ms=34.567680, cls_path_latency_p90_ms=35.787777; error=none
+<!-- autoresearch-operation:{"content_sha256":"1c7c00de311542cc8e4e1a38890c4195b1bdce16238983fc6e58058db82c86b7","operation_id":"1eb5a9830884b4f436e589d2020c3a05"} -->
+
+<!-- study:compass-exits-v1:phase:no-promotion -->
+## compass-exits-v1
+
+- Question: Does direct same-view alignment improve the first two exits without harming the fourth?
+- Hypothesis: Mean frozen linear accuracy over exits one and two improves by at least one percentage point versus J. Exit four loses at most 0.5 points.
+- Mechanisms and exact changes:
+  - `j-norms`: Mechanism: H with separate pass norms and LayerScale at fixed depth. Changes: H with separate pass norms and LayerScale at fixed depth.
+  - `cls`: Mechanism: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.0. Changes: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.0.
+  - `dense`: Mechanism: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.1. Changes: Average cosine distance from exits 1-3 to detached exit 4 on the same context. CLS weight 0.1 and patch weight 0.1.
+- Launch code provenance:
+  - `pretrain-cls-seed0`: parent=`40c6d4736539e1ff0b9b4049ca62def47cee0861` (`codex/research/compass-exits-v1`), mjepa=`5326fe60da4e91df4ba3ca47cf572e7cfda29b42` (`codex/research/compass-exits-v1`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+  - `pretrain-dense-seed0`: parent=`40c6d4736539e1ff0b9b4049ca62def47cee0861` (`codex/research/compass-exits-v1`), mjepa=`5326fe60da4e91df4ba3ca47cf572e7cfda29b42` (`codex/research/compass-exits-v1`), vit=`bec2549c8c0f9f43fbf257623b9e8b0ce631d173` (`codex/research/compass-loop-v6`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-cls-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T22:52:51.225848+00:00; finished=2026-12-29T02:43:40.854350+00:00; terminal_event=8c738993-5cb3-4be4-9704-19faef9a2e4d; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1/runs/pretrain-cls-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/62232730); checkpoint=retained; metrics=peak_accuracy=0.929200, final_accuracy=0.924400, step_to_90=3915, step_to_95=5655, active_seconds_to_90=3140.923, active_seconds_to_95=4517.474, step_auc=0.857708, active_time_auc=0.856113, active_seconds_at_step_horizon=13828.586, cls_path_latency_median_ms=35.087358, cls_path_latency_p90_ms=36.201473; error=none
+- `pretrain-dense-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-28T22:52:51.254634+00:00; finished=2026-12-29T02:44:41.527071+00:00; terminal_event=00429869-756b-4049-81ca-b5f1ee3eeb58; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-exits-v1/runs/pretrain-dense-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/81e9a7bb); checkpoint=retained; metrics=peak_accuracy=0.922000, final_accuracy=0.919600, step_to_90=3480, step_to_95=6090, active_seconds_to_90=2812.840, active_seconds_to_95=4890.908, step_auc=0.858307, active_time_auc=0.856422, active_seconds_at_step_horizon=13889.855, cls_path_latency_median_ms=34.681856, cls_path_latency_p90_ms=35.395584; error=none
+<!-- autoresearch-operation:{"content_sha256":"f809acea327abf0d65c5681686562d815c13130f59f971cbc0e5047e3e2dda78","operation_id":"compass-exits-v1-frozen-conclusion"} -->
+## Direct exit alignment conclusion
+
+[Matched frozen probes, spatial controls and inference timings](diagnostics/compass-exits-v1/README.md). Both candidates improved mean early CLS accuracy but failed the fourth-exit and spatial criteria. Dense at one pass reached 90.08% in 94.7 µs versus J at two passes with 90.10% in 125.3 µs. The corresponding flip scores were 29.71% and 76.52%. Keep J. Retain checkpoints and stop at seed 0. Future work could isolate alignment gradients in an exit readout.

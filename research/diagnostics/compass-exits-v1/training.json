@@ -1,0 +1,50 @@
+{
+  "reference": {
+    "peak": 93.4000015258789,
+    "final": 93.37999820709229,
+    "peak_epoch": 360,
+    "active_minutes": 228.83878811239848,
+    "target_minutes": 80.53663587574847,
+    "target_epoch": 140,
+    "throughput": 1300.7137871678624,
+    "peak_gib": 11.342287540435791,
+    "grad_max": 2.167527914047241,
+    "grad_p99": 1.5129281282424927,
+    "spikes": 0,
+    "drawdown": 0.5200028419494629,
+    "optimizer_ms": 16.547008514404297,
+    "exit_loss_final": null
+  },
+  "cls": {
+    "peak": 92.91999936103821,
+    "final": 92.43999719619751,
+    "peak_epoch": 390,
+    "active_minutes": 230.47644016776684,
+    "target_minutes": 69.55834781101657,
+    "target_epoch": 120,
+    "throughput": 1293.6403964100327,
+    "peak_gib": 11.520615577697754,
+    "grad_max": 2.651343822479248,
+    "grad_p99": 1.4997403025627136,
+    "spikes": 0,
+    "drawdown": 0.6599962711334229,
+    "optimizer_ms": 16.521631240844727,
+    "exit_loss_final": 0.010065513662993908
+  },
+  "dense": {
+    "peak": 92.1999990940094,
+    "final": 91.96000099182129,
+    "peak_epoch": 340,
+    "active_minutes": 231.49757637785007,
+    "target_minutes": 69.98036166055002,
+    "target_epoch": 120,
+    "throughput": 1289.0100045225215,
+    "peak_gib": 11.591234683990479,
+    "grad_max": 3.0360519886016846,
+    "grad_p99": 1.5406937003135681,
+    "spikes": 0,
+    "drawdown": 0.55999755859375,
+    "optimizer_ms": 16.288799285888672,
+    "exit_loss_final": 0.013920729048550129
+  }
+}
