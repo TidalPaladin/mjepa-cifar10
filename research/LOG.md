@@ -2442,3 +2442,7 @@ All 27 main operating points and eight matched adapter controls completed. Rejec
 ## compass-loop-v7 and compass-loop-v7-core plan
 
 Compare W and X (asymmetric FFNs) and Y, Z and AA (visual injection, Q/V adapters and reordered execution) with the retained J checkpoint. Use the linked study specifications for thresholds. Each variant gets one smoke cycle and one 400-epoch seed-0 trial on GPUs 1 and 2 at 250 W. Measure exits after 6, 8, 10 and 12 blocks, including AA. Separate the label-free policy from supervised reference calibration. Keep all checkpoints for analysis.
+<!-- autoresearch-operation:{"content_sha256":"91dbc341db47fb8e4bb5947fd0d89a20e99c29cf1c16950d4a86b630855636bf","operation_id":"compass-loop-v7-smoke-results"} -->
+## compass-loop-v7 smoke results
+
+All five one-epoch jobs completed 43 updates and restored the model, EMA, optimizer and schedule. Y changed all three gains. Z changed all 16 output factors. Smoke validation was W 24.80%, X 26.18%, Y 25.62%, Z 26.26% and AA 25.70%. These are mechanical checks only. Retain all five. J re-evaluation reproduced 92.50% at 2.336 passes with label-free routing and the averaged readout.
