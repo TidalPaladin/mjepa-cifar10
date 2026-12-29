@@ -2446,3 +2446,7 @@ Compare W and X (asymmetric FFNs) and Y, Z and AA (visual injection, Q/V adapter
 ## compass-loop-v7 smoke results
 
 All five one-epoch jobs completed 43 updates and restored the model, EMA, optimizer and schedule. Y changed all three gains. Z changed all 16 output factors. Smoke validation was W 24.80%, X 26.18%, Y 25.62%, Z 26.26% and AA 25.70%. These are mechanical checks only. Retain all five. J re-evaluation reproduced 92.50% at 2.336 passes with label-free routing and the averaged readout.
+<!-- autoresearch-operation:{"content_sha256":"e5486816cfe06d5c2cffed957a06e7881974390653edd39830a73666ee4ab690","operation_id":"compass-loop-v8-plan"} -->
+## compass-loop-v8 host replication plan
+
+Reserve one fresh J and Y pair per host as specified in [the assignment record](WORKERS-v8.md). No training on SCP079 for this phase. Screen each host separately without official test data. Launch requires destination verification, local notification ownership and authorization of actual power settings.

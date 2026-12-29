@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import fcntl
 import hashlib
 import json
@@ -18,7 +19,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import IO, Any, Final, Mapping, Self, Sequence
 
-from .models import WANDB_LOCAL_MODES, RunSpec, RunState, StudySpec, StudyState
+from .models import DEFAULT_MAX_CONCURRENT, WANDB_LOCAL_MODES, RunSpec, RunState, StudySpec, StudyState
 from .wake_context import WakeContext
 
 
@@ -330,6 +331,29 @@ class StateStore(AbstractContextManager["StateStore"]):
         return state
 
 
+def gpu_inventory() -> list[dict[str, str]]:
+    fields = ("index", "uuid", "name", "memory.total", "power.limit", "driver_version", "pci.bus_id")
+    result = subprocess.run(
+        ("nvidia-smi", "--query-gpu=" + ",".join(fields), "--format=csv,noheader,nounits"),
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    inventory = []
+    for row in csv.reader(result.stdout.splitlines(), skipinitialspace=True):
+        gpu: dict[str, str] = dict(zip(fields, row, strict=True))
+        gpu["memory_mib"] = gpu.pop("memory.total")
+        if (
+            not gpu["index"].isdigit()
+            or not gpu["uuid"].startswith("GPU-")
+            or any(other["index"] == gpu["index"] or other["uuid"] == gpu["uuid"] for other in inventory)
+        ):
+            raise ValueError("Invalid or duplicate physical GPU inventory")
+        inventory.append(gpu)
+    return inventory
+
+
 class GPULock(AbstractContextManager["GPULock"]):
     def __init__(self, physical_gpu: int, lock_root: Path = Path("/tmp/mjepa-cifar10-research")):
         self.physical_gpu = physical_gpu
@@ -338,6 +362,14 @@ class GPULock(AbstractContextManager["GPULock"]):
 
     def acquire(self, *, blocking: bool = False) -> bool:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        # Serialize admission across distinct study directories and GPU allowlists.
+        with (self.path.parent / "admission.lock").open("a+") as gate:
+            fcntl.flock(gate.fileno(), fcntl.LOCK_EX)
+            if _occupied_gpus(self.path.parent) >= DEFAULT_MAX_CONCURRENT:
+                return False
+            return self._acquire_gpu(blocking)
+
+    def _acquire_gpu(self, blocking: bool) -> bool:
         self._file = self.path.open("a+")
         operation = fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB
         try:
@@ -362,6 +394,24 @@ class GPULock(AbstractContextManager["GPULock"]):
             fcntl.flock(self._file.fileno(), fcntl.LOCK_UN)
             self._file.close()
             self._file = None
+
+
+def _occupied_gpus(lock_root: Path) -> int:
+    """Count live kernel locks, including workers started before host admission was added."""
+    count = 0
+    for path in lock_root.glob("gpu-*.lock"):
+        with path.open("r") as handle:
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                count += 1
+    return count
+
+
+def _pinned_gpus(spec: StudySpec) -> dict[str, int]:
+    if not spec.resources.pin_variant_gpus:
+        return {}
+    return dict(zip((v.id for v in (spec.baseline, *spec.variants)), spec.resources.physical_gpus, strict=True))
 
 
 def available_physical_gpus(
@@ -602,6 +652,7 @@ def build_worker_environment(base: Mapping[str, str], physical_gpu: int, repo_ro
     environment.pop(WANDB_SERVICE_ENVIRONMENT_VARIABLE, None)
     environment.update(
         {
+            "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
             "CUDA_VISIBLE_DEVICES": str(physical_gpu),
             "MJEPA_RESEARCH_REPO_ROOT": str(repo_root),
             "PYTHONUNBUFFERED": "1",
@@ -674,6 +725,12 @@ def run_worker(
     with StateStore(study_dir) as store:
         state = store.load()
         run_state = state.runs[run_id]
+    if (
+        physical_gpu not in spec.resources.physical_gpus
+        or run_state.physical_gpu != physical_gpu
+        or _pinned_gpus(spec).get(run_state.spec.variant, physical_gpu) != physical_gpu
+    ):
+        raise ValueError("Worker GPU does not match the managed assignment")
     run_dir = Path(run_state.run_dir or study_dir / "runs" / run_id).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
     terminal_path = run_dir / TERMINAL_FILENAME
@@ -683,6 +740,9 @@ def run_worker(
     started_at = utc_now()
     try:
         with GPULock(physical_gpu, lock_root):
+            device = next((g for g in gpu_inventory() if int(g["index"]) == physical_gpu), None)
+            if device is None:
+                raise RuntimeError("Assigned GPU no longer present")
 
             def write_heartbeat() -> None:
                 heartbeat_at = utc_now()
@@ -716,6 +776,8 @@ def run_worker(
             )
             tracker_decision = spec.wandb_operation_decision("launch", os.environ.get("WANDB_MODE", "online"))
             environment = build_managed_worker_environment(os.environ, physical_gpu, repo_root, spec)
+            # Bind the exact nvidia-smi device even if CUDA enumeration differs.
+            environment["CUDA_VISIBLE_DEVICES"] = device["uuid"]
             environment = configure_lifecycle_environment(
                 environment,
                 study_id=spec.id,
@@ -727,6 +789,12 @@ def run_worker(
                 {
                     "physical_gpu": physical_gpu,
                     "hostname": socket.gethostname(),
+                    "gpu_inventory_entry": device,
+                    "physical_gpus": spec.resources.physical_gpus,
+                    "max_concurrent_jobs": spec.resources.max_concurrent_jobs,
+                    "cpu_count": os.cpu_count(),
+                    "log_device": run_dir.stat().st_dev,
+                    "data_device": (repo_root / spec.data).stat().st_dev,
                     "command": command,
                     "config": str(run_state.spec.config),
                     "local_weight_disposition": "retained",
@@ -938,11 +1006,17 @@ def launch_available_runs(
         capacity = max(0, spec.resources.max_concurrent_jobs - len(active))
         reserved = [run.physical_gpu for run in active if run.physical_gpu is not None]
         available = available_physical_gpus(spec.resources.physical_gpus, reserved=reserved, lock_root=lock_root)
-        for run, physical_gpu in zip(
-            _pending_runs_in_study_order(state, spec),
-            available[:capacity],
-            strict=False,
-        ):
+        capacity = min(capacity, max(0, DEFAULT_MAX_CONCURRENT - _occupied_gpus(lock_root)))
+        pins = _pinned_gpus(spec)
+        free = list(available)
+        for run in _pending_runs_in_study_order(state, spec):
+            if not free or not capacity:
+                break
+            physical_gpu = pins.get(run.spec.variant, free[0])
+            if physical_gpu not in free:
+                continue
+            free.remove(physical_gpu)
+            capacity -= 1
             assert_storage_available(spec, repo_root)
             run_dir = (study_dir / "runs" / run.spec.id).resolve()
             run_dir.mkdir(parents=True, exist_ok=True)

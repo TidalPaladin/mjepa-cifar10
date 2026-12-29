@@ -1724,3 +1724,80 @@ def test_pretrain_retry_checkpoint(tmp_path: Path, attempt: int, saved: bool) ->
         assert command[command.index("--checkpoint") + 1] == str(checkpoint)
     else:
         assert "--checkpoint" not in command
+
+
+def test_zero_based_study_gpus(tmp_path, mocker):
+    assert ResourceLimits.from_mapping({}).physical_gpus == (1, 2)
+    limits = ResourceLimits.from_mapping({"physical_gpus": [0, 1]})
+    spec = replace(make_spec(tmp_path, 1), resources=limits)
+    spec.validate(require_files=False)
+    assert build_worker_environment({}, 0, tmp_path)["CUDA_VISIBLE_DEVICES"] == "0"
+    mocker.patch("mjepa_cifar10.research.runtime.assert_storage_available")
+    mocker.patch("mjepa_cifar10.research.runtime.subprocess.Popen", return_value=SimpleNamespace(pid=1234))
+    state = launch_available_runs(
+        spec, tmp_path / "spec.yaml", tmp_path, lock_root=tmp_path / "locks", development=True
+    )
+    assert [r.physical_gpu for r in state.runs.values()] == [0, 1]
+
+
+@pytest.mark.parametrize("values", [[], [0, 0], [-1, 1], [False, 1], ["0", 1], [0.2, 1], "01", None])
+def test_bad_gpu_list(values):
+    with pytest.raises(ValueError, match="physical_gpus"):
+        ResourceLimits.from_mapping({"physical_gpus": values})
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 1.5, 3])
+def test_bad_gpu_capacity(limit):
+    with pytest.raises(ValueError, match="max_concurrent_jobs"):
+        ResourceLimits.from_mapping({"physical_gpus": [0, 1, 2], "max_concurrent_jobs": limit})
+
+
+def test_host_capacity_across_studies(tmp_path):
+    with GPULock(0, tmp_path), GPULock(2, tmp_path):
+        assert available_physical_gpus((1, 3), lock_root=tmp_path) == ()
+        with pytest.raises(RuntimeError):
+            with GPULock(1, tmp_path):
+                pytest.fail("third GPU admitted")
+    assert available_physical_gpus((0, 1), lock_root=tmp_path) == (0, 1)
+
+
+def test_inventory_preflight(tmp_path, mocker):
+    from mjepa_cifar10.research import cli
+
+    mocker.patch.object(cli, "storage_report", return_value={"sufficient": True})
+    mocker.patch.object(cli, "collect_provenance", return_value=SimpleNamespace(errors=[], to_dict=lambda: {}))
+    mocker.patch.object(cli, "_wandb_viewer", return_value={})
+    mocker.patch.object(cli, "wandb_preflight_errors", return_value=[])
+    mocker.patch.object(cli, "_gpu_inventory", return_value=[{"index": "0"}, {"index": "1"}])
+    spec = make_spec(tmp_path)
+    with pytest.raises(RuntimeError, match="unavailable.*2"):
+        cli.preflight_payload(spec, tmp_path, development=False)
+    spec = replace(spec, resources=ResourceLimits(physical_gpus=(0, 1)))
+    assert cli.preflight_payload(spec, tmp_path, development=False)["ok"]
+    mocker.patch.object(cli.socket, "gethostname", return_value="scp079")
+    with pytest.raises(RuntimeError, match="requires host onyx"):
+        cli.preflight_payload(
+            replace(spec, resources=replace(spec.resources, hostname="onyx")), tmp_path, development=False
+        )
+
+
+def test_pinned_gpu_busy(tmp_path, mocker):
+    spec = replace(make_spec(tmp_path, 1), resources=ResourceLimits(physical_gpus=(0, 1), pin_variant_gpus=True))
+    mocker.patch("mjepa_cifar10.research.runtime.assert_storage_available")
+    mocker.patch("mjepa_cifar10.research.runtime.subprocess.Popen", return_value=SimpleNamespace(pid=1234))
+    with GPULock(0, tmp_path / "locks"):
+        state = launch_available_runs(
+            spec, tmp_path / "spec.yaml", tmp_path, lock_root=tmp_path / "locks", development=True
+        )
+    assert [(r.spec.variant, r.physical_gpu) for r in state.runs.values()] == [("baseline", None), ("variant-0", 1)]
+
+
+def test_gpu_inventory_identity(mocker):
+    from mjepa_cifar10.research.runtime import gpu_inventory
+
+    row = "0, GPU-abc, NVIDIA RTX, 24000, 250.00, 600.0, 0000:01:00.0\n"
+    query = mocker.patch("mjepa_cifar10.research.runtime.subprocess.run", return_value=SimpleNamespace(stdout=row))
+    assert gpu_inventory()[0]["uuid"] == "GPU-abc"
+    query.return_value.stdout = row + row
+    with pytest.raises(ValueError, match="duplicate"):
+        gpu_inventory()

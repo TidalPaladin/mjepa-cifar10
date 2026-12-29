@@ -12,7 +12,7 @@ import yaml
 
 
 DEFAULT_SEEDS: Final[tuple[int, ...]] = (0, 1, 2)
-ALLOWED_PHYSICAL_GPUS: Final[tuple[int, ...]] = (1, 2)
+DEFAULT_PHYSICAL_GPUS: Final[tuple[int, ...]] = (1, 2)
 DEFAULT_MAX_CONCURRENT: Final[int] = 2
 DEFAULT_TIMEOUT_SECONDS: Final[int] = 24 * 60 * 60
 DEFAULT_MAX_PRETRAIN_TRIALS: Final[int] = 8
@@ -81,19 +81,41 @@ class BaselineReference:
 
 @dataclass(frozen=True)
 class ResourceLimits:
-    physical_gpus: tuple[int, ...] = ALLOWED_PHYSICAL_GPUS
+    physical_gpus: tuple[int, ...] = DEFAULT_PHYSICAL_GPUS
     max_concurrent_jobs: int = DEFAULT_MAX_CONCURRENT
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
     max_pretraining_trials: int = DEFAULT_MAX_PRETRAIN_TRIALS
     minimum_free_gib: int = DEFAULT_MIN_FREE_GIB
     fallback_checkpoint_gib: int = DEFAULT_CHECKPOINT_ESTIMATE_GIB
 
+    hostname: str | None = None
+    pin_variant_gpus: bool = False
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.timeout_seconds <= DEFAULT_TIMEOUT_SECONDS:
+            raise ValueError("timeout_seconds must be between 1 and 86400")
+        gpus = self.physical_gpus
+        if not gpus or any(type(i) is not int or i < 0 for i in gpus) or len(set(gpus)) != len(gpus):
+            raise ValueError("physical_gpus must contain distinct nonnegative integer indices")
+        limit = self.max_concurrent_jobs
+        if type(limit) is not int or not 1 <= limit <= min(DEFAULT_MAX_CONCURRENT, len(gpus)):
+            raise ValueError("max_concurrent_jobs must be positive and cannot exceed two or the GPU count")
+        if self.hostname is not None and (not isinstance(self.hostname, str) or not self.hostname.strip()):
+            raise ValueError("hostname must be a nonempty string")
+        if type(self.pin_variant_gpus) is not bool:
+            raise ValueError("pin_variant_gpus must be boolean")
+
     @classmethod
     def from_mapping(cls, value: Mapping[str, Any] | None) -> Self:
         value = value or {}
+        gpus = value.get("physical_gpus", DEFAULT_PHYSICAL_GPUS)
+        if not isinstance(gpus, (list, tuple)):
+            raise ValueError("physical_gpus must be a sequence of integer indices")
         return cls(
-            physical_gpus=tuple(int(gpu) for gpu in value.get("physical_gpus", ALLOWED_PHYSICAL_GPUS)),
-            max_concurrent_jobs=int(value.get("max_concurrent_jobs", DEFAULT_MAX_CONCURRENT)),
+            physical_gpus=tuple(gpus),
+            hostname=value.get("hostname"),
+            pin_variant_gpus=value.get("pin_variant_gpus", False),
+            max_concurrent_jobs=value.get("max_concurrent_jobs", min(DEFAULT_MAX_CONCURRENT, len(gpus))),
             timeout_seconds=int(value.get("timeout_seconds", DEFAULT_TIMEOUT_SECONDS)),
             max_pretraining_trials=int(value.get("max_pretraining_trials", DEFAULT_MAX_PRETRAIN_TRIALS)),
             minimum_free_gib=int(value.get("minimum_free_gib", DEFAULT_MIN_FREE_GIB)),
@@ -302,10 +324,8 @@ class StudySpec:
     def validate(self, relative_to: Path | None = None, *, require_files: bool = True) -> None:
         if not STUDY_ID_PATTERN.fullmatch(self.id):
             raise ValueError(f"invalid study ID {self.id!r}; use lowercase letters, digits, and hyphens")
-        if self.resources.physical_gpus != ALLOWED_PHYSICAL_GPUS:
-            raise ValueError(f"managed studies must use physical GPUs {ALLOWED_PHYSICAL_GPUS}")
-        if self.resources.max_concurrent_jobs > len(ALLOWED_PHYSICAL_GPUS):
-            raise ValueError("max_concurrent_jobs exceeds the managed GPU count")
+        if self.resources.pin_variant_gpus and len(self.variants) + 1 != len(self.resources.physical_gpus):
+            raise ValueError("pin_variant_gpus requires one GPU per variant including the baseline")
         if self.resources.max_pretraining_trials > DEFAULT_MAX_PRETRAIN_TRIALS:
             raise ValueError(f"pretraining trial limit cannot exceed {DEFAULT_MAX_PRETRAIN_TRIALS}")
         if self.promotion.loop_parameter_reduction is not None and not (

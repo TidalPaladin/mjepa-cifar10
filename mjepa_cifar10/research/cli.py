@@ -7,7 +7,7 @@ import json
 import logging
 import os
 import re
-import subprocess
+import socket
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -42,6 +42,9 @@ from .runtime import (
     study_directory,
     validate_managed_paths,
 )
+from .runtime import (
+    gpu_inventory as _gpu_inventory,
+)
 from .summary import append_research_log, apply_rejected_retention, summarize_study
 from .wake_context import (
     CODEX_PERMISSION_PROFILE_ENVIRONMENT_VARIABLE,
@@ -67,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report provenance problems without failing",
     )
 
-    launch_parser = subparsers.add_parser("launch", help="Launch pending managed runs on physical GPUs 1 and 2")
+    launch_parser = subparsers.add_parser("launch", help="Launch pending runs on the configured physical GPUs")
     _add_common_arguments(launch_parser)
     launch_parser.add_argument("--dry-run", action="store_true", help="Create recoverable state without starting jobs")
     launch_parser.add_argument("--retry-failed", action="store_true", help="Retry terminal runs marked retryable")
@@ -223,22 +226,6 @@ def _load_spec(args: argparse.Namespace, *, require_data: bool = True) -> tuple[
     return spec, repo_root
 
 
-def _gpu_inventory() -> list[dict[str, str]]:
-    result = subprocess.run(
-        ("nvidia-smi", "--query-gpu=index,name,memory.total", "--format=csv,noheader,nounits"),
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or "nvidia-smi failed")
-    inventory = []
-    for line in result.stdout.splitlines():
-        index, name, memory_mib = (part.strip() for part in line.split(",", maxsplit=2))
-        inventory.append({"index": index, "name": name, "memory_mib": memory_mib})
-    return inventory
-
-
 def _wandb_viewer() -> dict[str, Any]:
     import wandb
 
@@ -286,6 +273,8 @@ def preflight_payload(spec: StudySpec, repo_root: Path, *, development: bool) ->
     present_gpu_indices = {int(gpu["index"]) for gpu in gpu_inventory}
     missing_gpus = set(spec.resources.physical_gpus) - present_gpu_indices
     errors = list(provenance.errors)
+    if spec.resources.hostname and spec.resources.hostname.casefold() != socket.gethostname().split(".")[0].casefold():
+        errors.append(f"study requires host {spec.resources.hostname}")
     if missing_gpus:
         errors.append(f"configured physical GPUs are unavailable: {sorted(missing_gpus)}")
     if not storage["sufficient"]:

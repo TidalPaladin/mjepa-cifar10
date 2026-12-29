@@ -1,0 +1,81 @@
+id: compass-loop-v8-onyx-smoke
+question: How does visual prefix injection change accuracy and resource costs relative to fresh J on this host?
+hypothesis: Both workers produce a restorable checkpoint after 43 updates.
+rejection_condition: Stop before the scientific pair if either job fails, misses an artifact, or maps to the wrong
+  GPU.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: onyx-j-smoke
+  config: config/pretrain/vit-small-compass-loop-v3-j-smoke.yaml
+  hypothesis: Fresh host-local J control.
+  mechanism: H with separate pass norms and LayerScale at fixed depth.
+  changes:
+  - H with separate pass norms and LayerScale at fixed depth.
+variants:
+- id: onyx-y-smoke
+  config: config/pretrain/vit-small-compass-loop-v7-y-anchor-smoke.yaml
+  mechanism: Add normalized prefix visual tokens before passes 2-4 with separate zero-initialized scalar gains.
+  hypothesis: Both workers produce a restorable checkpoint after 43 updates.
+  changes:
+  - Add normalized prefix visual tokens before passes 2-4 with separate zero-initialized scalar gains.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-loop-v8-onyx-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 5326fe60da4e91df4ba3ca47cf572e7cfda29b42
+resources:
+  physical_gpus:
+  - 0
+  - 1
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  hostname: onyx
+  pin_variant_gpus: true
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Matched seed 0 and equal optimizer steps. One epoch per smoke or 400 per scientific pair. Compare
+    only host-local final and peak validation and report active seconds Y/J. Same 45000/5000 split. No official
+    test.
+  initialization: Use J from scratch with initialization D, NorMuon and the unchanged predictor.
+  cost: Record actual GPU, driver, watts, concurrency, CPU and storage. No power changes. Onyx 3090 expected 390
+    and 350 W, Obsidian 5090 expected 575 W. Do not pool timing or memory across hardware.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+  allocation: Two hosts, each with one unique smoke pair and one fresh J/Y pair. No SCP079 jobs or confirmation.

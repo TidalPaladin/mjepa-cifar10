@@ -293,7 +293,7 @@ Before publishing a result:
 1. Validate the skill with `quick_validate.py`.
 2. Exercise `launch --dry-run` for the study.
 3. Run `make check` and `make test-ci` in both repositories.
-4. Run the one-epoch GPU smoke study on physical GPU 1 or 2, including W&B tracking, progress, first-cycle notification, checkpoint, resume, status, summary, and retention behavior. Use offline mode only when the smoke explicitly targets the local fallback path.
+4. Run the one-epoch GPU smoke study on an allowed physical GPU, including W&B tracking, progress, first-cycle notification, checkpoint, resume, status, summary, and retention behavior. Use offline mode only when the smoke explicitly targets the local fallback path.
 5. Confirm the study ID recovers its copied config, local metrics, provenance, state, W&B identity, research-log entry, and retained checkpoint.
 6. Commit and push the result update. Do not open a pull request unless requested.
 7. If pull-request publication is authorized and the branch contains terminal comparative results, create or refresh a `## Findings` section after the result commit is pushed. Generate its table from `summary.json`; include every evaluated variant, key optimizer hyperparameters, peak and final validation accuracy, convergence metrics, per-run wall time, decision, total study span, and summed run time. Mark censored values and distinguish active from wall time and nominal from effective Muon learning rates. Omit the section for smoke-only, protocol-only, and active studies.

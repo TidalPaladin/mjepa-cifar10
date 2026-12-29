@@ -27,7 +27,7 @@
 - `make test`: run tests that do not carry the `ci_skip` marker.
 - `make test-ci`: run CI-safe tests and write `coverage.xml`.
 - `uv run python scripts/research.py preflight <study.yaml>`: verify code, environment, GPUs, data, and storage.
-- `uv run python scripts/research.py launch <study.yaml>`: launch pending managed jobs on physical GPUs 1 and 2.
+- `uv run python scripts/research.py launch <study.yaml>`: launch pending managed jobs on the configured physical GPUs (default 1 and 2).
 - `uv run python scripts/research.py monitor <study.yaml>`: recover terminal state and launch the next eligible jobs.
 - `uv run python scripts/research.py monitor <study.yaml> --no-launch`: strictly read-only monitoring for delegated agents.
 - `uv run python scripts/research.py notify <study.yaml> <run-id> [--requeue]`: reconstruct or explicitly requeue one terminal notification.
@@ -76,7 +76,7 @@
 - Keep experiment adapters here and reusable JEPA primitives in the sibling `mjepa` repository.
 - Preserve the online probe invariant: classifier-head gradients are allowed, while teacher features remain detached under `torch.inference_mode()`.
 - Use the fixed 45,000/5,000 stratified training split. Reserve the official test set for the confirmed baseline and winner.
-- Do not exceed eight pretraining trials per managed study, two concurrent jobs, physical GPUs 1 and 2, or 24 hours per job.
+- Do not exceed eight pretraining trials per managed study, two concurrent jobs per host, the study GPU allowlist, or 24 hours per job.
 - The user-authorized SReLU MLP program may use at most 16 scientific pretraining runs across linked study specifications, with no more than eight runs in any one study. Its one-epoch mechanical smoke run is excluded. Reuse a committed, hash-verified seed-0 baseline only for the width and directional-tuning screens; paired confirmation must launch fresh baseline and winner runs at seeds 0, 1, and 2.
 - A Muon-only follow-up may reuse a completed seed-0 baseline only through `baseline_reference`: commit the exact metric curve under `research/baselines/`, record its SHA-256 in the study YAML, run all configured candidates at seed 0, and label a qualifying result `reference-promotion`. This does not authorize paired confirmation or supervised evaluation.
 - A study may opt into the cost promotion route with `promotion.cost_gain`. Require the configured common-step active-time gain, lower isolated path latency, and no more than 0.005 peak-accuracy loss. Confirmation requires the same three-seed mean gate and at least two paired seeds with both lower active time and lower isolated latency.

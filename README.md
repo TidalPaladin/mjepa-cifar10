@@ -88,7 +88,15 @@ uv run python scripts/research.py storage-report research/studies/<study-id>.yam
 uv run python scripts/research.py inventory --wandb-entity <entity>
 ```
 
-`launch --dry-run` creates the atomic study state without starting training. A real launch uses physical GPUs 1 and 2, exposes one GPU to each process, runs at most two jobs, and enforces a 24-hour job timeout. Before each launch, the harness checks for at least `50 GiB + 2 * concurrent_jobs * estimated_checkpoint_size` free.
+Set `resources.physical_gpus` in the study YAML to select distinct, nonnegative physical indices from
+`nvidia-smi`. For a two-card worker, use `physical_gpus: [0, 1]` and `max_concurrent_jobs: 2`.
+Set `resources.hostname` to the short host name to prevent an accidental launch elsewhere.
+With `pin_variant_gpus: true`, list one GPU per variant in baseline-first order. A busy device delays
+its assigned variant. All studies on a host must share the default GPU lock directory.
+Preflight checks the inventory. The worker checks it again under the lock, binds the device by UUID,
+and records the physical index, driver, memory, PCI address and power limit. It does not change power limits.
+
+`launch --dry-run` creates the atomic study state without starting training. A real launch uses physical GPUs 1 and 2 by default, exposes one GPU to each process, runs at most two jobs, and enforces a 24-hour job timeout. Before each launch, the harness checks for at least `50 GiB + 2 * concurrent_jobs * estimated_checkpoint_size` free.
 
 The primary study repository must be clean and pushed at its recorded SHA.
 Tandem repositories such as `mjepa` and `vit` may remain local: a clean commit
