@@ -1,0 +1,81 @@
+id: compass-loop-v7-smoke
+question: Can changes to the shared core improve adaptive quality or efficiency at matched depth against J?
+hypothesis: All candidates complete one finite train-validation cycle with restorable checkpoints.
+rejection_condition: Reject on nonfinite results, failed restoration or incorrect architecture.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: w-moderate
+  config: config/pretrain/vit-small-compass-loop-v7-w-moderate-smoke.yaml
+  mechanism: Prefix 4096, core 2560.
+  hypothesis: All candidates complete one finite train-validation cycle with restorable checkpoints.
+  changes:
+  - Prefix 4096, core 2560.
+variants:
+- id: x-strong
+  config: config/pretrain/vit-small-compass-loop-v7-x-strong-smoke.yaml
+  mechanism: Prefix 4608, core 1536.
+  hypothesis: All candidates complete one finite train-validation cycle with restorable checkpoints.
+  changes:
+  - Prefix 4608, core 1536.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-loop-v7-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 5326fe60da4e91df4ba3ca47cf572e7cfda29b42
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Seed 0, 400 epochs. Compare final EMA checkpoints with saved J using identical frozen per-exit probes
+    on the 45000/5000 split. Measure mean visual accuracy and mirrored patch retrieval with unrelated-image controls.
+    Reserve labels for probes and evaluation. No official test.
+  initialization: Use J from scratch with initialization D, NorMuon and the unchanged predictor.
+  cost: Record throughput, memory, time to 87.685%, BF16 latency at grids 8,14,16, compacted inference on CIFAR-10
+    at target 2.29 passes with label-free prototype entropy and averaged CLS and patch mean. Compare supervised
+    confidence separately. Use the same linear patch adapter protocol as J.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+  allocation: Five 400-epoch seed-0 trials across compass-loop-v7 (W,X) and compass-loop-v7-core (Y,Z,AA), plus
+    matching one-epoch mechanical smoke checks. No further trials.

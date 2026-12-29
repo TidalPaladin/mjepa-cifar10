@@ -2438,3 +2438,7 @@ All 27 main operating points and eight matched adapter controls completed. Rejec
 ## Frozen J global compression
 
 [Methods and results](diagnostics/j-compress-v1/README.md). Seed 0, 2026-12-29. At 2.336 loops averaging CLS and the patch mean gave 92.50% against 92.70% for concatenation and 92.90% for supervised confidence with averaging. A frozen final CLS probe instead favored ridge to final CLS at 92.14%. All projections used unlabeled cached features. Retain results locally. No extension or default changes.
+<!-- autoresearch-operation:{"content_sha256":"c3a50bb6106e5ee7189935304059d59b49eece705c216b6725999f57427371ca","operation_id":"compass-loop-v7-plan"} -->
+## compass-loop-v7 and compass-loop-v7-core plan
+
+Compare W and X (asymmetric FFNs) and Y, Z and AA (visual injection, Q/V adapters and reordered execution) with the retained J checkpoint. Use the linked study specifications for thresholds. Each variant gets one smoke cycle and one 400-epoch seed-0 trial on GPUs 1 and 2 at 250 W. Measure exits after 6, 8, 10 and 12 blocks, including AA. Separate the label-free policy from supervised reference calibration. Keep all checkpoints for analysis.
