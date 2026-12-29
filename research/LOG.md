@@ -2446,3 +2446,7 @@ Compare W and X (asymmetric FFNs) and Y, Z and AA (visual injection, Q/V adapter
 ## compass-loop-v7 smoke results
 
 All five one-epoch jobs completed 43 updates and restored the model, EMA, optimizer and schedule. Y changed all three gains. Z changed all 16 output factors. Smoke validation was W 24.80%, X 26.18%, Y 25.62%, Z 26.26% and AA 25.70%. These are mechanical checks only. Retain all five. J re-evaluation reproduced 92.50% at 2.336 passes with label-free routing and the averaged readout.
+<!-- autoresearch-operation:{"content_sha256":"bb0b3f3789dee6ce94a9c4de81ed15e2fbc124aa46e267d167da01ed1641b0f1","operation_id":"compass-loop-v7-conclusion"} -->
+## compass-loop-v7 and compass-loop-v7-core conclusions
+
+[Results and diagnostics](diagnostics/compass-loop-v7/README.md). Five seed-0 candidates completed 400 epochs. Keep J. X finished 13% sooner but lost 1.22 final points. Y reached 93.50% frozen full-depth accuracy but lost 9.26 points of adaptive mirrored patch retrieval. W, Z and AA missed the quality thresholds. No promotion, official test, further trials or deletion. Retain all checkpoints.
