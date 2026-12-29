@@ -2434,3 +2434,7 @@ All 27 main operating points and eight matched adapter controls completed. Rejec
 ## Frozen J exit readouts
 
 [Plan, implementation and results](diagnostics/j-readout-v1/README.md). On 2026-12-29 the seed-0 frozen J study compared nonlinear readouts with locked prototype entropy and supervised confidence. At 2.336 loops the pooled adapter reached 92.12% with label-free routing versus 91.50% for linear. No candidate met all transfer and overhead criteria. A post-hoc 768-wide CLS plus patch mean probe reached 92.70% versus 93.08% with supervised confidence. Repeat that comparison before adoption. No backbone changes or official test use. Retain results under /mnt/data/j-readout-v1.
+<!-- autoresearch-operation:{"content_sha256":"9288c032a86ec981e4a1306bcee16f5ffecd7861bf61ccb17e54eeb5bf0c1a63","operation_id":"j-compress-v1-conclusion"} -->
+## Frozen J global compression
+
+[Methods and results](diagnostics/j-compress-v1/README.md). Seed 0, 2026-12-29. At 2.336 loops averaging CLS and the patch mean gave 92.50% against 92.70% for concatenation and 92.90% for supervised confidence with averaging. A frozen final CLS probe instead favored ridge to final CLS at 92.14%. All projections used unlabeled cached features. Retain results locally. No extension or default changes.
