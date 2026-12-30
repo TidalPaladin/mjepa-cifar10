@@ -53,6 +53,7 @@ from .classification import forward_classifier
 from .context_counts import ContextCounts
 from .experiment import append_metric_record, save_safetensors_atomic
 from .masked_diagnostics import target_metrics
+from .refinement import RefineA, set_gain
 from .train_utils import (
     OptimizerStepResult,
     clip_optimizer_grad_norm_,
@@ -800,6 +801,7 @@ def train(
         if isinstance(train_dataloader.sampler, DistributedSampler):
             train_dataloader.sampler.set_epoch(epoch)
 
+        set_gain(unwrapped_jepa, epoch)
         jepa.train()
         unwrapped_jepa.update_gram_teacher(epoch, resolution_changed=trainer_config.is_size_change_epoch(epoch))
         if unwrapped_jepa.config.progressive_stage_epochs is not None:
@@ -1024,6 +1026,9 @@ def train(
                 "context/examples_per_active_second": counts.examples / (perf_counter() - interval_start),
                 "convergence/active_seconds": elapsed_seconds_offset + perf_counter() - training_started_at,
             }
+            if isinstance(unwrapped_jepa.student, RefineA):
+                log_dict["context/iteration_gain"] = unwrapped_jepa.student.gain
+                log_dict["convergence/lifetime_step"] = 17400 + step
             if unwrapped_jepa.config.progressive_stage_epochs is not None:
                 log_dict["context/iteration_gain"] = unwrapped_jepa.iteration_gain
             if val_cpa is not None:

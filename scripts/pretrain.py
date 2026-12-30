@@ -52,6 +52,7 @@ from mjepa_cifar10.pretrain import (
     FirstCycleCallback,
     train,
 )
+from mjepa_cifar10.refinement import SHA, RefineA, prepare
 from mjepa_cifar10.research.cls_path_benchmark import benchmark_cls_prediction_path, write_cls_path_benchmark
 from mjepa_cifar10.research.lifecycle_events import RunLifecycleReporter
 from mjepa_cifar10.research.runtime import (
@@ -135,8 +136,10 @@ def instantiate_jepa(
     jepa_config: JEPAConfig,
     device: torch.device,
     cls_global_target_pooling: str = RAW_MEAN_CLS_GLOBAL_TARGET_POOLING,
+    *,
+    refinement: bool = False,
 ) -> CIFAR10MJEPA:
-    backbone = backbone_config.instantiate(device=device)
+    backbone = RefineA(backbone_config, device=device) if refinement else backbone_config.instantiate(device=device)
     extra: dict[str, Any] = {}
     if jepa_config.masked_objective == "descriptor":
         extra["out_dim"] = descriptor_dim(backbone_config.in_channels, backbone_config.patch_size)
@@ -334,11 +337,15 @@ def main(args: Namespace) -> None:
 
     # Instantiate other model elements and move to device
     device = torch.device("cuda", local_rank)
+    refinement = config.get("refinement")
+    if refinement is not None and (world_size != 1 or refinement["source_sha256"] != SHA):
+        raise ValueError("Refinement requires one device and verified A")
     jepa = instantiate_jepa(
         backbone_config,
         jepa_config,
         device,
         cls_global_target_pooling,
+        refinement=refinement is not None,
     )
 
     # Wrap in DDP for distributed training
@@ -374,7 +381,12 @@ def main(args: Namespace) -> None:
     total_steps = calculate_total_steps(
         train_dataloader, trainer_config.num_epochs, trainer_config.accumulate_grad_batches
     )
-    optimizer, scheduler = optimizer_config.instantiate(jepa, total_steps=total_steps)
+    if refinement is not None:
+        optimizer, scheduler = prepare(
+            unwrapped_jepa, optimizer_config, total_steps, refinement["case"], resume=args.checkpoint is not None
+        )
+    else:
+        optimizer, scheduler = optimizer_config.instantiate(jepa, total_steps=total_steps)
 
     initial_step = 0
     last_epoch = -1
@@ -429,6 +441,7 @@ def main(args: Namespace) -> None:
                 "cls_global_target_loss_weight": cls_global_target_loss_weight,
                 "cls_global_target_pooling": cls_global_target_pooling,
                 "cls_global_pool_consistency_loss_weight": cls_global_pool_consistency_loss_weight,
+                **({"refinement": refinement} if refinement is not None else {}),
                 **provenance_config,
             },
             tags=("pretrain", wandb_config_tag(config_path)),

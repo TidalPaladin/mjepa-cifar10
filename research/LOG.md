@@ -2628,3 +2628,12 @@ study specs. Retain all checkpoints. Stop on instability or recovery faults. No 
 ## Gram anchoring on J, final decision
 
 Retain J. No AB–AH run met all registered gates. AG improved synthetic AUROC by 7.10 points and localization by 10.16 at 1.2% extra active time, with losses of 3.02 global and 2.78 visual points. AB lost 1.02 global points and cost 13.5% extra. All seven final states restored. These are paired validation results at seed 0. See the [report and measurements](diagnostics/compass-gram-v1/README.md).
+<!-- autoresearch-operation:{"content_sha256":"5b46176297dcfb05fb2cdd5571bc387b1d3f061262c7f712c150f5071ac8631e","operation_id":"refine-v1-plan"} -->
+
+## compass-refine-v1 plan
+
+Authorize nine scientific seed-0 trials. The P0–P3 and P4–P6 screens run 20 epochs with frozen encoder projections. Compare all six AN configurations to P0. P4 is the second group's scheduling reference only. The matched R0/R3 study runs 50 epochs with all weights trainable. No extensions or test data. Retain all checkpoints. Use separate one-epoch mechanical studies before scientific execution.
+
+Load A student, EMA and predictor at step 17400, remove inactive Gram, retain active optimizer moments and restart only the schedule. Compare 5% and 10% of A's rates on conventional R0 for one epoch. Use the higher rate if finite and within 0.3 points of 92.56%, otherwise the lower if stable. Revisit before launch if neither qualifies. Use 5% warmup then cosine to 1% of peak. Fix schedule and data ordering across each comparison. Ramp whole-pass gain in ten equal increments from zero before training. P5 learns initially closed gates instead. P6 uses open gates and absolute Fourier features. Only one additional pass is present, so P6 cannot establish generalization across pass indices.
+
+Seek +0.3 points final online accuracy, original budget loss at most 0.3 points, visual loss at most 0.5 points, no instability, and inspect spatial signals. Compare frozen probes and localization at both budgets. Report paired validation uncertainty separately from seed uncertainty. Use common step and time AUC and recovery time. Separate harness promotion from this decision.
