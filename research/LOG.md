@@ -3054,3 +3054,26 @@ All six 50-epoch seed-0 continuations and six smoke runs restored successfully. 
 At seed 0, G continues J for 50 epochs against A, E and F. H applies G from initialization for 400 epochs against saved J. No Gram loss. Keep 5% branch drop and split the remaining skip budget evenly between prefix truncations and middle skips, without visit rescaling. In 512 rows, nine each stop after one, two or three visits. From the remaining 485 rows independently omit 27 per middle visit. All 485 execute visit four. No extra trainable backbone parameters. Keep all checkpoints.
 
 Require at least one point mean gain at natural exits one and two with the fixed four-visit ridge head, at most 0.5 points full loss versus A or J. Compare one supervised all-depth head separately. Fit a single unlabeled residual ridge map from balanced visits 1–3 to full pooled features, with identity at four. Use the first 40k training images, no validation tuning. Compare on 5k validation images against raw, exit-specific and shared supervised probes. Aim for at least half the mixed-head early gain with full accuracy unchanged. Check mirror correspondence and training costs. Online probe isolated from the encoder. No official test.
+<!-- autoresearch-operation:{"content_sha256":"49bf99be9f2e9693573b4458c6faf849077ed8795b075553066a72285b45f1e6","operation_id":"1cb5294461587c856edc97de4a3a02da"} -->
+
+<!-- study:compass-drop-v2-smoke:phase:no-promotion -->
+## compass-drop-v2-smoke
+
+- Question: Does a mixture of prefix and middle skips improve downward flexibility at fixed expected compute?
+- Hypothesis: Both configurations train, validate and restore.
+- Mechanisms and exact changes:
+  - `g`: Mechanism: Hybrid G on a continuation of J. Changes: Hybrid G on a continuation of J.
+  - `h`: Mechanism: Hybrid G on a fresh J initialization. Changes: Hybrid G on a fresh J initialization.
+- Launch code provenance:
+  - `pretrain-g-seed0`: parent=`73bd8cbd17fdc2291ec3753e0fd2ae20605aa7be` (`codex/research/compass-drop-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-h-seed0`: parent=`73bd8cbd17fdc2291ec3753e0fd2ae20605aa7be` (`codex/research/compass-drop-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-smoke/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-g-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T22:42:36.925579+00:00; finished=2026-12-30T22:44:13.193814+00:00; terminal_event=2d758eca-6710-48da-a300-b7034627b668; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-smoke/runs/pretrain-g-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/c507f92a); checkpoint=retained; metrics=peak_accuracy=0.931800, final_accuracy=0.931800, step_to_90=43, step_to_95=43, active_seconds_to_90=75.073, active_seconds_to_95=75.073, step_auc=0.931800, active_time_auc=0.931800, active_seconds_at_step_horizon=75.073, cls_path_latency_median_ms=35.682304, cls_path_latency_p90_ms=36.612095; error=none
+- `pretrain-h-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T22:42:36.966447+00:00; finished=2026-12-30T22:44:11.974441+00:00; terminal_event=6edbe999-5839-4d42-a575-32b025b0e0bc; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-smoke/runs/pretrain-h-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/7150164d); checkpoint=retained; metrics=peak_accuracy=0.262200, final_accuracy=0.262200, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.262200, active_time_auc=0.262200, active_seconds_at_step_horizon=74.708, cls_path_latency_median_ms=34.656736, cls_path_latency_p90_ms=35.628033; error=none
