@@ -575,7 +575,7 @@ def test_pretrain_checkpoint_argument_is_forwarded_to_full_state_restore(mocker,
         elapsed_seconds=91.25,
         wandb_run_id="wandb-123",
     )
-    jepa = SimpleNamespace(student=object(), predictor=object(), teacher=object())
+    jepa = SimpleNamespace(student=object(), predictor=object(), teacher=object(), gram_teacher=object())
     optimizer = object()
     scheduler = object()
     load_checkpoint = mocker.patch.object(pretrain_script, "load_checkpoint", return_value=(17, 4))
@@ -596,6 +596,7 @@ def test_pretrain_checkpoint_argument_is_forwarded_to_full_state_restore(mocker,
         jepa.teacher,
         optimizer,
         scheduler,
+        gram_teacher=jepa.gram_teacher,
     )
     assert resume == (17, 4, 91.25, "wandb-123")
 

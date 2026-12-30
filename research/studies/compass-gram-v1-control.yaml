@@ -1,0 +1,94 @@
+id: compass-gram-v1-control
+question: Can patch geometry constraints retain localized information in J with minimal overhead?
+hypothesis: At least one objective improves localized signal AUROC by 2 points without degrading frozen global
+  accuracy by more than 0.3 points.
+rejection_condition: Reject for deployment unless all frozen quality, localized task and lightweight cost criteria
+  in the study log pass. Reference only, no automatic confirmation.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: j-norms
+  config: config/pretrain/vit-small-compass-loop-v3-j.yaml
+  hypothesis: Saved J provides four independent probe reference points.
+  mechanism: H with separate pass norms and LayerScale at fixed depth.
+  changes:
+  - H with separate pass norms and LayerScale at fixed depth.
+variants:
+- id: ab-snapshot
+  config: config/pretrain/vit-small-compass-gram-v1-ab-snapshot.yaml
+  mechanism: Freeze the EMA at index 100, activate at 200 and refresh at 300.
+  hypothesis: At least one objective improves localized signal AUROC by 2 points without degrading frozen global
+    accuracy by more than 0.3 points.
+  changes:
+  - Freeze the EMA at index 100, activate at 200 and refresh at 300.
+- id: ac-final
+  config: config/pretrain/vit-small-compass-gram-v1-ac-final.yaml
+  mechanism: Use the existing full-depth EMA features.
+  hypothesis: At least one objective improves localized signal AUROC by 2 points without degrading frozen global
+    accuracy by more than 0.3 points.
+  changes:
+  - Use the existing full-depth EMA features.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-gram-v1-control
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 400 epochs. Frozen deploy-v1 probes and paired signal tests on EMA checkpoints vs J. No official
+    test.
+  initialization: Use J from scratch with initialization D, NorMuon and the unchanged predictor.
+  cost: Use 87.685% as an additional fixed target. Record active time, throughput, memory, reference storage and
+    loss latency. No inference changes.
+  stability: Count nonfinite metrics and checkpoint tensors, recorded maximum and p99 gradient norms, JEPA loss
+    spikes above twice the preceding 20-sample median, and maximum validation drawdown. Sample every 50 updates,
+    validate every 10 epochs.
+  accumulation: Use zero-based microbatch indices, log step 10 for the smoke check and every 50 updates.
+  allocation: Seven seed-0 screens AD AE AF AB AC AG AH across compass-gram-v1, -control and -spatial with matching
+    mechanical checks. No additional trials.
+baseline_reference:
+  study_id: compass-loop-v3
+  run_id: pretrain-j-norms-seed0
+  metrics: research/baselines/compass-loop-v3-j-norms-seed0.metrics.jsonl
+  metrics_sha256: da4e2036e5856da916124fa4f8b72717d4bb816e29fa292a394f923644e0d144

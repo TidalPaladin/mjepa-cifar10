@@ -801,6 +801,7 @@ def train(
             train_dataloader.sampler.set_epoch(epoch)
 
         jepa.train()
+        unwrapped_jepa.update_gram_teacher(epoch, resolution_changed=trainer_config.is_size_change_epoch(epoch))
         if unwrapped_jepa.config.progressive_stage_epochs is not None:
             if isinstance(jepa, DDP):
                 raise ValueError("Progressive depth requires single-device training")
@@ -1055,6 +1056,7 @@ def train(
                 backbone=unwrapped_jepa.student,
                 predictor=unwrapped_jepa.predictor,
                 teacher=unwrapped_jepa.teacher,
+                gram_teacher=unwrapped_jepa.gram_teacher,
                 optimizer=optimizer,
                 scheduler=scheduler,
                 step=step,

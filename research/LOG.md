@@ -2454,3 +2454,25 @@ All five one-epoch jobs completed 43 updates and restored the model, EMA, optimi
 ## deploy-v1 frozen A/J/T, shared heads and localized signal screen
 
 [Report and evidence](diagnostics/deploy-v1/README.md). J3 reached 92.88% versus 92.92% for full A. Batch-32 fixed graph replay took 179 versus 135 µs/image. Only J H4 at exits 2–4 met both shared-head point margins. Localized sensitivity and localization bounds missed the safeguards. Retain A as the deployment baseline. Defer scaling and automatic exit. No new pretraining or fine-tuning.
+<!-- autoresearch-operation:{"content_sha256":"2ea93e5b554ce8a7aa57d2f3852b972e7b45f447c5121a222c01c664415e33da","operation_id":"compass-gram-v1-plan"} -->
+
+## compass-gram-v1, -control and -spatial
+
+Test whether depth or time anchors improve J's local feature retention. Keep all J settings except Gram.
+Seven 400-epoch seed-0 comparisons with saved J, no confirmation or official test. AD, AE and AF first,
+then AB and AC, then AG and AH. Use corresponding -smoke studies before scientific execution.
+AB freezes EMA at zero-based epoch 100, starts at 200 and refreshes at 300. Its two-epoch smoke
+synchronizes and activates at index 1. Other smoke runs use one epoch. AC uses final EMA. AD uses
+first EMA. AE uses first student. AF centers before normalization. AG uses the eight-connected visible
+neighborhood. AH uses CKA. AF–AH use first EMA. Match final student context tokens only, detach targets,
+unit weight throughout, no extra reference on AC–AH. No changes based on validation accuracy.
+Use the saved deploy-v1 40k fit and 5k calibration order and disjoint 5k validation. Repeat independent
+frozen CLS, mean and average probes, mirrored retrieval and H0 signal tests including weak and boundary
+strata, matched sham negatives, sensitivity at calibrated 95% specificity, localization and perturbation
+energy in mask. Use paired source-image intervals conditional on one seed. Seek at least +2 AUROC,
++3 sensitivity, +3 localization and +5 response concentration points at final exit with global loss at
+most 0.3 points and visual loss at most 0.5. Require at most 5% active time overhead for lightweight
+deployment candidates. Report harness reference promotion separately. Track time to 87.685%, active
+time, memory and instability. J retained an inactive snapshot. Compare isolated overhead against a
+disabled snapshot too. Protocol, dependencies, GPU 1/2 limits of 250 W and W&B manifests in linked
+study specs. Retain all checkpoints. Stop on instability or recovery faults. No clinical inference.

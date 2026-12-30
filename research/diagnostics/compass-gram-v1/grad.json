@@ -1,0 +1,58 @@
+{
+  "vit-small-compass-gram-v1-ab-snapshot": {
+    "gram": 5.6925138778751716e-05,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.09621419757604599,
+    "alignment": -0.006920533254742622,
+    "target_std": 0.9992042183876038,
+    "extra_bytes": 120847912
+  },
+  "vit-small-compass-gram-v1-ac-final": {
+    "gram": 5.6925138778751716e-05,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.09621419757604599,
+    "alignment": -0.006920533254742622,
+    "target_std": 0.9992042183876038,
+    "extra_bytes": 0
+  },
+  "vit-small-compass-gram-v1-ad-early": {
+    "gram": 0.0002788259880617261,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.352633535861969,
+    "alignment": -0.037300147116184235,
+    "target_std": 0.9991515278816223,
+    "extra_bytes": 0
+  },
+  "vit-small-compass-gram-v1-ae-student": {
+    "gram": 0.00019740519928745925,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.30097079277038574,
+    "alignment": -0.04114188998937607,
+    "target_std": 0.9991627931594849,
+    "extra_bytes": 0
+  },
+  "vit-small-compass-gram-v1-af-centered": {
+    "gram": 0.0008270423277281225,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.42066827416419983,
+    "alignment": -0.02987280860543251,
+    "target_std": 0.9991515278816223,
+    "extra_bytes": 0
+  },
+  "vit-small-compass-gram-v1-ag-local": {
+    "gram": 0.000182243442395702,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.2093108594417572,
+    "alignment": -0.0391676127910614,
+    "target_std": 0.9991515278816223,
+    "extra_bytes": 0
+  },
+  "vit-small-compass-gram-v1-ah-cka": {
+    "gram": 0.00028443336486816406,
+    "base": 2.0007030963897705,
+    "grad_ratio": 0.2453615367412567,
+    "alignment": -0.041581541299819946,
+    "target_std": 0.9991515278816223,
+    "extra_bytes": 0
+  }
+}

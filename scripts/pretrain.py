@@ -210,6 +210,7 @@ def restore_pretraining_checkpoint(
         jepa.teacher,
         optimizer,
         scheduler,
+        gram_teacher=jepa.gram_teacher,
     )
     return ResumeState(
         step,
