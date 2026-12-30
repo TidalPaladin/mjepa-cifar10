@@ -2665,3 +2665,26 @@ Seek +0.3 points final online accuracy, original budget loss at most 0.3 points,
 ## Refinement control-only rate check
 
 The 10% and 5% rate controls finished at 92.10% and 92.22%, both below 92.26%. Test 2.5% and 1% on the conventional control only, using the same one-epoch procedure. Prefer the largest rate within 0.3 points of A. If neither qualifies, inspect the zero-rate EMA drift before setting the schedule. No candidate results enter the choice.
+<!-- autoresearch-operation:{"content_sha256":"0f3349eda65a1f8983f209bbc7b80564462e0a9c560c4dec02402b233df72c1e","operation_id":"0d4a95cf9167874fe31d07c76c83c756"} -->
+
+<!-- study:compass-refine-v1-rate2-smoke:phase:no-promotion -->
+## compass-refine-v1-rate2-smoke
+
+- Question: Can pretrained A gain useful depth by reusing blocks five through eight without changing its original path at conversion?
+- Hypothesis: All weights restore and gradients stay finite.
+- Mechanisms and exact changes:
+  - `low`: Mechanism: Continue all pretrained A parameters. Peak rate fraction 0.01. Changes: Continue all pretrained A parameters. Peak rate fraction 0.01.
+  - `high`: Mechanism: Continue all pretrained A parameters. Peak rate fraction 0.025. Changes: Continue all pretrained A parameters. Peak rate fraction 0.025.
+- Launch code provenance:
+  - `pretrain-high-seed0`: parent=`045974b1c2437eeed2a696bf1c27478ee53bad72` (`codex/research/compass-refine-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-low-seed0`: parent=`045974b1c2437eeed2a696bf1c27478ee53bad72` (`codex/research/compass-refine-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v1-rate2-smoke/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-high-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T16:50:53.006940+00:00; finished=2026-12-30T16:52:23.057655+00:00; terminal_event=fe96d771-3693-4a7a-960d-20f10ff974e7; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v1-rate2-smoke/runs/pretrain-high-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/db4d377f); checkpoint=retained; metrics=peak_accuracy=0.921600, final_accuracy=0.921600, step_to_90=43, step_to_95=43, active_seconds_to_90=66.329, active_seconds_to_95=66.329, step_auc=0.921600, active_time_auc=0.921600, active_seconds_at_step_horizon=66.329, cls_path_latency_median_ms=34.992640, cls_path_latency_p90_ms=36.362240; error=none
+- `pretrain-low-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T16:50:52.970328+00:00; finished=2026-12-30T16:52:22.136961+00:00; terminal_event=dd991d3f-4906-489e-a42c-710924a23fbf; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v1-rate2-smoke/runs/pretrain-low-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/5a46fb20); checkpoint=retained; metrics=peak_accuracy=0.920600, final_accuracy=0.920600, step_to_90=43, step_to_95=43, active_seconds_to_90=66.488, active_seconds_to_95=66.488, step_auc=0.920600, active_time_auc=0.920600, active_seconds_at_step_horizon=66.488, cls_path_latency_median_ms=35.631104, cls_path_latency_p90_ms=36.601856; error=none
