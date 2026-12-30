@@ -1,0 +1,77 @@
+id: compass-refine-v1-full-smoke
+question: Can pretrained A gain useful depth by reusing blocks five through eight without changing its original
+  path at conversion?
+hypothesis: All weights restore and gradients stay finite.
+rejection_condition: Reject nonfinite or unrestorable runs.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: r0
+  config: config/pretrain/vit-small-compass-refine-v1-full-smoke-r0.yaml
+  mechanism: Continue all pretrained A parameters. Peak rate fraction 0.05.
+  hypothesis: All weights restore and gradients stay finite.
+  changes:
+  - Continue all pretrained A parameters. Peak rate fraction 0.05.
+variants:
+- id: r3
+  config: config/pretrain/vit-small-compass-refine-v1-full-smoke-r3.yaml
+  mechanism: Continue all AN parameters including cloned extra norms and scales. Peak rate fraction 0.05.
+  hypothesis: All weights restore and gradients stay finite.
+  changes:
+  - Continue all AN parameters including cloned extra norms and scales. Peak rate fraction 0.05.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-refine-v1-full-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 1 epochs. Local continuation counters start at zero after step 17400. Fresh 5 percent warmup and
+    cosine decay to one percent. No Gram.
+  initialization: Verified A step 17400. Preserve predictor and both encoder states, migrate active moments by
+    parameter identity.
+  allocation: Nine seed-zero trials across P0-P3, P4-P6 and R0/R3. One-epoch checks separate. No automatic confirmation.
+  cost: Measure active time, GPU memory, throughput, optimizer state and recovery to 92.56 percent.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after training.
+  accumulation: Batch 512, two microbatches per optimizer update.

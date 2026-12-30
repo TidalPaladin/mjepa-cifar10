@@ -1,0 +1,89 @@
+id: compass-refine-v1-mod
+question: Can pretrained A gain useful depth by reusing blocks five through eight without changing its original
+  path at conversion?
+hypothesis: Conditioned recurrence improves the final validation probe by at least 0.3 points versus matched conventional
+  continuation.
+rejection_condition: Require 0.3 points improvement, no more than 0.3 points original budget degradation and no
+  more than 0.5 visual points lost. Inspect localized diagnostics.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: p4
+  config: config/pretrain/vit-small-compass-refine-v1-mod-p4.yaml
+  mechanism: Train an additive pass embedding at the second core input. Peak rate fraction 0.05.
+  hypothesis: Conditioned recurrence improves the final validation probe by at least 0.3 points versus matched
+    conventional continuation.
+  changes:
+  - Train an additive pass embedding at the second core input. Peak rate fraction 0.05.
+variants:
+- id: p5
+  config: config/pretrain/vit-small-compass-refine-v1-mod-p5.yaml
+  mechanism: Train scale shift and initially closed residual gates. Peak rate fraction 0.05.
+  hypothesis: Conditioned recurrence improves the final validation probe by at least 0.3 points versus matched
+    conventional continuation.
+  changes:
+  - Train scale shift and initially closed residual gates. Peak rate fraction 0.05.
+- id: p6
+  config: config/pretrain/vit-small-compass-refine-v1-mod-p6.yaml
+  mechanism: Train modulation from absolute pass Fourier features with initially open gates. Peak rate fraction
+    0.05.
+  hypothesis: Conditioned recurrence improves the final validation probe by at least 0.3 points versus matched
+    conventional continuation.
+  changes:
+  - Train modulation from absolute pass Fourier features with initially open gates. Peak rate fraction 0.05.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-refine-v1-mod
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 3
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 20 epochs. Local continuation counters start at zero after step 17400. Fresh 5 percent warmup and
+    cosine decay to one percent. No Gram.
+  initialization: Verified A step 17400. Preserve predictor and both encoder states, migrate active moments by
+    parameter identity.
+  allocation: Nine seed-zero trials across P0-P3, P4-P6 and R0/R3. One-epoch checks separate. No automatic confirmation.
+  cost: Measure active time, GPU memory, throughput, optimizer state and recovery to 92.56 percent.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after training.
+  accumulation: Batch 512, two microbatches per optimizer update.
