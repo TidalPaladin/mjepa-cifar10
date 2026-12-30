@@ -1,4 +1,4 @@
-"""Pretrained CIFAR A to AN conversion. The original blocks retain their physical depth."""
+"""Pretrained CIFAR A recurrent conversion. The original blocks retain their physical depth."""
 
 import hashlib
 import math
@@ -18,17 +18,21 @@ SOURCE = (
     / "cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-d-orthogonal-seed0/checkpoint.pt"
 )
 SHA = "3691138860c1e49cc241e5592384028f54923581c2e73e41dadd157022597c11"
-CASES = {"p0", "p1", "p2", "p3", "p4", "p5", "p6", "r0", "r3"}
+CASES = {"p0", "p1", "p2", "p3", "p4", "p5", "p6", "r0", "r2", "r3", "r4"}
 
 
 class RefineA(ViT):
     case = ""
     gain = 1.0
+    start = 4
+    passes = 1
 
     def convert(self, case: str) -> None:
         if case not in CASES or self.case or self.config.depth != 12 or self.config.recurrent_blocks:
             raise ValueError("Expected one conversion from conventional A")
         self.case = case
+        self.start = 8 if case == "r2" else 4
+        self.passes = 1 if case in {"p0", "r0"} else 3 if case == "r4" else 2
         self.extra = nn.ParameterDict()
         template = next(self.blocks[4].parameters())
         width = self.config.hidden_size
@@ -42,10 +46,17 @@ class RefineA(ViT):
                             template.new_zeros(width * (4 if case == "p6" else 1))
                         )
         elif case not in {"r0", "p0"}:
-            for i in range(4, 8):
-                for key, p in self.blocks[i].named_parameters():
-                    if ("norm" in key and case != "p2") or (key.startswith("layer_scale_") and case != "p1"):
-                        self.extra[f"b{i}__" + key.replace(".", "__")] = nn.Parameter(p.detach().clone())
+            for visit in range(1, self.passes):
+                for i in range(self.start, self.start + 4):
+                    prefix = self.slot(i, visit)
+                    for key, p in self.blocks[i].named_parameters():
+                        if ("norm" in key and case != "p2") or (key.startswith("layer_scale_") and case != "p1"):
+                            self.extra[prefix + key.replace(".", "__")] = nn.Parameter(p.detach().clone())
+
+    @staticmethod
+    def slot(i: int, visit: int) -> str:
+        # Preserve original R3 checkpoint keys for the first repeat.
+        return f"b{i}__" if visit == 1 else f"repeat{visit}_b{i}__"
 
     def modulation(self, i: int, branch: str, term: str) -> Tensor:
         v = self.extra[f"b{i}_{branch}_{term}"]
@@ -55,8 +66,8 @@ class RefineA(ViT):
         a, b, c, d = v.chunk(4)
         return (math.sin(2) * a + math.cos(2) * b + math.sin(0.2) * c + math.cos(0.2) * d) / math.sqrt(2)
 
-    def overrides(self, i: int) -> dict[str, Tensor]:
-        prefix = f"b{i}__"
+    def overrides(self, i: int, visit: int) -> dict[str, Tensor]:
+        prefix = self.slot(i, visit)
         if self.case not in {"p5", "p6"}:
             return {n[len(prefix) :].replace("__", "."): v for n, v in self.extra.items() if n.startswith(prefix)}
         params = dict(self.blocks[i].named_parameters())
@@ -86,15 +97,15 @@ class RefineA(ViT):
         conditioning: Tensor | None = None,
         patch_indices: Tensor | None = None,
     ) -> tuple[ViTFeatures, ...]:
-        extended = self.case not in {"", "p0", "r0"}
-        n = iterations if iterations is not None else (2 if extended else 1)
-        if n not in (1, 2) or (n == 2 and not extended) or not 0 <= last_iteration_gain <= 1:
+        n = self.passes if iterations is None else iterations
+        if type(n) is not int or not 1 <= n <= self.passes or not 0 <= last_iteration_gain <= 1:
             raise ValueError("Unsupported refinement budget")
         h, size, r = self._prepare_encoder(x, mask, rope_seed, conditioning, patch_indices=patch_indices)
-        h = self._run_blocks(h, r, 0, 8, 0, conditioning)
+        end = self.start + 4
+        h = self._run_blocks(h, r, 0, end, 0, conditioning)
 
         def finish(v: Tensor) -> ViTFeatures:
-            v = self._run_blocks(v, r, 8, 12, 0, conditioning)
+            v = self._run_blocks(v, r, end, 12, 0, conditioning)
             return ViTFeatures(
                 self.output_norm(v) if output_norm else v,
                 self.config.num_register_tokens,
@@ -102,14 +113,17 @@ class RefineA(ViT):
                 size,
             )
 
-        if n == 1:
-            return (finish(h),)
-        exits = (finish(h),) if collect_all else ()
-        z = h + self.extra["time"] if self.case == "p4" else h
-        for i in range(4, 8):
-            z = torch.func.functional_call(self.blocks[i], self.overrides(i), (z, r[i], conditioning))
+        exits: tuple[ViTFeatures, ...] = ()
+        # The conversion ramp applies once to each extra whole pass, never to the suffix.
         g = self.gain * last_iteration_gain
-        return (*exits, finish(z if g == 1.0 else h + g * (z - h)))
+        for visit in range(1, n):
+            if collect_all:
+                exits = (*exits, finish(h))
+            z = h + self.extra["time"] if self.case == "p4" else h
+            for i in range(self.start, end):
+                z = torch.func.functional_call(self.blocks[i], self.overrides(i, visit), (z, r[i], conditioning))
+            h = z if g == 1.0 else h + g * (z - h)
+        return (*exits, finish(h))
 
 
 def set_gain(m: Any, epoch: int) -> None:

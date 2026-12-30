@@ -2854,3 +2854,10 @@ The 2.5% and 1% controls reached 92.16% and 92.06%. Holding the student and head
 ## Pretrained A refinement decision
 
 Keep R0. The seven 20-epoch frozen-projection trials and two 50-epoch full continuations completed at seed 0. All checkpoints restored. R3 improved its own original path by 0.54 online points, but finished at 92.46% versus 92.82% for R0 and took 15.0% longer. Its original budget fell to 91.92%. No candidate met the registered gates. Frozen-projection EMA drift limits interpretation. No additional trials, official test evaluation or deletion. See [methods, timing, paired results and diagnostics](diagnostics/compass-refine-v1/README.md).
+<!-- autoresearch-operation:{"content_sha256":"ffce2b1bd2c9f8aafbcda196abdff5e98b1349424eef9751060aee31bf310c6e","operation_id":"refine-v2-plan"} -->
+
+## compass-refine-v2
+
+Only R2 and R4 are authorized for Phase 2 wave 2. Reuse verified R0 and R3 checkpoints and the exact R0 metrics. Compare R2 terminal repetition to R3 at 16 blocks, and R4 middle repetition at depths 12, 16 and 20 to R3 and R0. Retain the locked 50-epoch schedule, seed 0, no Gram, independent norm and scale parameters per additional visit, whole-pass ramp and untouched suffix scaling. Before training, run one-epoch smoke checks for each. Retain artifacts. Stop for review.
+
+Require a 0.30 point final online gain over R0 without more than 0.30 points of original-path loss or 0.50 visual points of loss. Report baseline time-matched accuracy by interpolation over common active time only. Refit all probes and use the same localized signals with paired intervals. No extrapolation, new control training, additional seeds or test set use.

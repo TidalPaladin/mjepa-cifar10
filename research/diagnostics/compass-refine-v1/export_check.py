@@ -39,7 +39,7 @@ for k in sys.argv[1:]:
     m = RefineA(cfg).eval()
     m.convert(k)
     x = torch.rand(2, 3, 8, 8)
-    for n in [1, 2] if k == "p3" else [2]:
+    for n in range(1, m.passes + 1):
         w = Wrapper(m, n)
         with torch.no_grad():
             a = w(x)
