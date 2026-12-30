@@ -2884,3 +2884,34 @@ Require a 0.30 point final online gain over R0 without more than 0.30 points of 
 
 - `pretrain-r2-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T18:23:33.840984+00:00; finished=2026-12-30T18:25:09.521057+00:00; terminal_event=9fe63238-e82f-4b58-b00f-b9ac1d797ae1; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2-smoke/runs/pretrain-r2-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/cd0dc19a); checkpoint=retained; metrics=peak_accuracy=0.922400, final_accuracy=0.922400, step_to_90=43, step_to_95=43, active_seconds_to_90=72.236, active_seconds_to_95=72.236, step_auc=0.922400, active_time_auc=0.922400, active_seconds_at_step_horizon=72.236, cls_path_latency_median_ms=35.744768, cls_path_latency_p90_ms=36.513790; error=none
 - `pretrain-r4-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T18:23:33.911126+00:00; finished=2026-12-30T18:25:14.830592+00:00; terminal_event=5bc33910-2acf-4d1a-91c2-971e37975c24; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2-smoke/runs/pretrain-r4-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/08fe1292); checkpoint=retained; metrics=peak_accuracy=0.922200, final_accuracy=0.922200, step_to_90=43, step_to_95=43, active_seconds_to_90=77.590, active_seconds_to_95=77.590, step_auc=0.922200, active_time_auc=0.922200, active_seconds_at_step_horizon=77.590, cls_path_latency_median_ms=35.127296, cls_path_latency_p90_ms=36.124672; error=none
+<!-- autoresearch-operation:{"content_sha256":"736d75f89d8b1f24df20d6f1ea26f06a8f65c5466b45fd4a8423885ff5aad7eb","operation_id":"6e93ecc8d0c3c60afe8d6635b237d2d9"} -->
+
+<!-- study:compass-refine-v2:phase:no-promotion -->
+## compass-refine-v2
+
+- Question: Does repeating the terminal four blocks or adding a third middle pass outperform matched 12-block continuation?
+- Hypothesis: Conditioned recurrence improves the final validation probe by at least 0.3 points versus matched conventional continuation.
+- Mechanisms and exact changes:
+  - `r0`: Mechanism: Continue all pretrained A parameters. Peak rate fraction 0.05. Changes: Continue all pretrained A parameters. Peak rate fraction 0.05.
+  - `r2`: Mechanism: Repeat blocks 9 through 12 twice total, giving depth 16. Changes: Repeat blocks 9 through 12 twice total, giving depth 16.
+  - `r4`: Mechanism: Execute blocks 5 through 8 three times total before the original suffix, giving depth 20. Changes: Execute blocks 5 through 8 three times total before the original suffix, giving depth 20.
+- Launch code provenance:
+  - `pretrain-r2-seed0`: parent=`cb4b97649c284806d515aff1b1372a3ff7e7b653` (`codex/research/compass-refine-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-r4-seed0`: parent=`cb4b97649c284806d515aff1b1372a3ff7e7b653` (`codex/research/compass-refine-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-r2-seed0`: attempt=2; status=completed; decision=rejected; started=2026-12-30T18:49:36.387512+00:00; finished=2026-12-30T18:59:22.277578+00:00; terminal_event=c7908efe-aaf2-4185-92f7-35fc73f62f5d; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2/runs/pretrain-r2-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/cab8f191); checkpoint=retained; metrics=peak_accuracy=0.930600, final_accuracy=0.928400, step_to_90=43, step_to_95=43, active_seconds_to_90=72.307, active_seconds_to_95=72.307, step_auc=0.927421, active_time_auc=0.926962, active_seconds_at_step_horizon=1743.570, cls_path_latency_median_ms=35.727360, cls_path_latency_p90_ms=36.447231; error=none
+- `pretrain-r4-seed0`: attempt=2; status=completed; decision=rejected; started=2026-12-30T18:49:36.420912+00:00; finished=2026-12-30T19:02:43.630807+00:00; terminal_event=fc85f9bd-e068-49f7-9354-885614a2b30b; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2/runs/pretrain-r4-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/7d254089); checkpoint=retained; metrics=peak_accuracy=0.921400, final_accuracy=0.921400, step_to_90=43, step_to_95=43, active_seconds_to_90=78.116, active_seconds_to_95=78.116, step_auc=0.918882, active_time_auc=0.918361, active_seconds_at_step_horizon=1950.495, cls_path_latency_median_ms=35.173855, cls_path_latency_p90_ms=36.264961; error=none
+<!-- autoresearch-operation:{"content_sha256":"0a02c1e1d7f1d67b02d72289dc0038d86474f0fc37dff98df9ba3f1317908276","operation_id":"compass-refine-v2-and-token-depth-interpretation"} -->
+
+## Recurrent refinement wave 2 and frozen J token routing
+
+[Refinement data and interpretation](diagnostics/compass-refine-v2/README.md). Stop for review. R2 reached 92.84% versus 92.82% for R0. R4 reached 92.14%. Both missed the required gain. Each resumed after a host restart with one incomplete accumulation window. See the restart sensitivity estimates. R2's 12-block exit localized 47.42% of synthetic signals versus 44.04% at depth 16. A future test could isolate an early dense readout from the final global readout.
+
+[Per-patch routing on frozen J](diagnostics/token-depth-v1/README.md). The affine 64/32/16/8 schedule gave 92.86% combined accuracy, versus 92.02% random, 92.88% uniform three and 93.02% uniform four. All eight global tokens remained active. Only batch 512 showed a latency advantage over three passes among tested batches. Mirror retrieval fell to 66.38% versus 79.90% for three uniform passes. A future test could align features across exit depths before dense prediction. No further training authorized by this study. Retain checkpoints and omit the official test.
