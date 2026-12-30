@@ -2861,3 +2861,26 @@ Keep R0. The seven 20-epoch frozen-projection trials and two 50-epoch full conti
 Only R2 and R4 are authorized for Phase 2 wave 2. Reuse verified R0 and R3 checkpoints and the exact R0 metrics. Compare R2 terminal repetition to R3 at 16 blocks, and R4 middle repetition at depths 12, 16 and 20 to R3 and R0. Retain the locked 50-epoch schedule, seed 0, no Gram, independent norm and scale parameters per additional visit, whole-pass ramp and untouched suffix scaling. Before training, run one-epoch smoke checks for each. Retain artifacts. Stop for review.
 
 Require a 0.30 point final online gain over R0 without more than 0.30 points of original-path loss or 0.50 visual points of loss. Report baseline time-matched accuracy by interpolation over common active time only. Refit all probes and use the same localized signals with paired intervals. No extrapolation, new control training, additional seeds or test set use.
+<!-- autoresearch-operation:{"content_sha256":"9f6cd3a77fc9320c725195612bacff4398ce30e0ac237fb4e3da06237e5486ef","operation_id":"6466acda97f447f0a4d021f93e23b022"} -->
+
+<!-- study:compass-refine-v2-smoke:phase:no-promotion -->
+## compass-refine-v2-smoke
+
+- Question: Does repeating the terminal four blocks or adding a third middle pass outperform matched 12-block continuation?
+- Hypothesis: All weights restore and gradients stay finite.
+- Mechanisms and exact changes:
+  - `r2`: Mechanism: Repeat blocks 9 through 12 twice total, giving depth 16. Changes: Repeat blocks 9 through 12 twice total, giving depth 16.
+  - `r4`: Mechanism: Execute blocks 5 through 8 three times total before the original suffix, giving depth 20. Changes: Execute blocks 5 through 8 three times total before the original suffix, giving depth 20.
+- Launch code provenance:
+  - `pretrain-r2-seed0`: parent=`dab0a1e14dfcbf234670bcf83bc6369b0ad46bb1` (`codex/research/compass-refine-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-r4-seed0`: parent=`dab0a1e14dfcbf234670bcf83bc6369b0ad46bb1` (`codex/research/compass-refine-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2-smoke/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-r2-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T18:23:33.840984+00:00; finished=2026-12-30T18:25:09.521057+00:00; terminal_event=9fe63238-e82f-4b58-b00f-b9ac1d797ae1; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2-smoke/runs/pretrain-r2-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/cd0dc19a); checkpoint=retained; metrics=peak_accuracy=0.922400, final_accuracy=0.922400, step_to_90=43, step_to_95=43, active_seconds_to_90=72.236, active_seconds_to_95=72.236, step_auc=0.922400, active_time_auc=0.922400, active_seconds_at_step_horizon=72.236, cls_path_latency_median_ms=35.744768, cls_path_latency_p90_ms=36.513790; error=none
+- `pretrain-r4-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T18:23:33.911126+00:00; finished=2026-12-30T18:25:14.830592+00:00; terminal_event=5bc33910-2acf-4d1a-91c2-971e37975c24; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-refine-v2-smoke/runs/pretrain-r4-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/08fe1292); checkpoint=retained; metrics=peak_accuracy=0.922200, final_accuracy=0.922200, step_to_90=43, step_to_95=43, active_seconds_to_90=77.590, active_seconds_to_95=77.590, step_auc=0.922200, active_time_auc=0.922200, active_seconds_at_step_horizon=77.590, cls_path_latency_median_ms=35.127296, cls_path_latency_p90_ms=36.124672; error=none
