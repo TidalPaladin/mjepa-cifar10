@@ -2450,3 +2450,7 @@ All five one-epoch jobs completed 43 updates and restored the model, EMA, optimi
 ## compass-loop-v7 and compass-loop-v7-core conclusions
 
 [Results and diagnostics](diagnostics/compass-loop-v7/README.md). Five seed-0 candidates completed 400 epochs. Keep J. X finished 13% sooner but lost 1.22 final points. Y reached 93.50% frozen full-depth accuracy but lost 9.26 points of adaptive mirrored patch retrieval. W, Z and AA missed the quality thresholds. No promotion, official test, further trials or deletion. Retain all checkpoints.
+<!-- autoresearch-operation:{"content_sha256":"e2c8371e210992b75a247caf190f0998ad8a0b4e1da26c70e9ef2df749646286","operation_id":"deploy-v1-conclusion"} -->
+## deploy-v1 frozen A/J/T, shared heads and localized signal screen
+
+[Report and evidence](diagnostics/deploy-v1/README.md). J3 reached 92.88% versus 92.92% for full A. Batch-32 fixed graph replay took 179 versus 135 µs/image. Only J H4 at exits 2–4 met both shared-head point margins. Localized sensitivity and localization bounds missed the safeguards. Retain A as the deployment baseline. Defer scaling and automatic exit. No new pretraining or fine-tuning.
