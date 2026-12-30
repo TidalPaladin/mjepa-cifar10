@@ -2599,3 +2599,27 @@ study specs. Retain all checkpoints. Stop on instability or recovery faults. No 
 
 - `pretrain-ab-snapshot-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T05:03:41.922382+00:00; finished=2026-12-30T09:23:40.977303+00:00; terminal_event=4df6a259-f820-43dc-ab6e-f3c50a04cee5; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-gram-v1-control/runs/pretrain-ab-snapshot-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/c982111b); checkpoint=retained; metrics=peak_accuracy=0.923800, final_accuracy=0.923800, step_to_90=4785, step_to_95=6525, active_seconds_to_90=3841.700, active_seconds_to_95=5225.261, step_auc=0.851312, active_time_auc=0.848871, active_seconds_at_step_horizon=15577.636, cls_path_latency_median_ms=35.523582, cls_path_latency_p90_ms=36.383743; error=none
 - `pretrain-ac-final-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T08:52:41.868323+00:00; finished=2026-12-30T12:43:44.153100+00:00; terminal_event=cb2b50ad-e8d5-46fc-a4be-dc722aaf5597; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-gram-v1-control/runs/pretrain-ac-final-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/c67a54e1); checkpoint=retained; metrics=peak_accuracy=0.735200, final_accuracy=0.735200, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.615195, active_time_auc=0.613689, active_seconds_at_step_horizon=13841.457, cls_path_latency_median_ms=34.872831, cls_path_latency_p90_ms=35.913727; error=none
+<!-- autoresearch-operation:{"content_sha256":"4f16881bc423fd48c8ed78dfcf93ef4d5a6e1e91533026634c2971888bdc8bde","operation_id":"c270e210ecea6bf56fa492c51bb49771"} -->
+
+<!-- study:compass-gram-v1-spatial:phase:no-promotion -->
+## compass-gram-v1-spatial
+
+- Question: Can patch geometry constraints retain localized information in J with minimal overhead?
+- Hypothesis: At least one objective improves localized signal AUROC by 2 points without degrading frozen global accuracy by more than 0.3 points.
+- Mechanisms and exact changes:
+  - `j-norms`: Mechanism: H with separate pass norms and LayerScale at fixed depth. Changes: H with separate pass norms and LayerScale at fixed depth.
+  - `ag-local`: Mechanism: Match first EMA pass on visible eight-neighbor edges. Changes: Match first EMA pass on visible eight-neighbor edges.
+  - `ah-cka`: Mechanism: Match centered normalized Gram matrices by cosine against the first EMA pass. Changes: Match centered normalized Gram matrices by cosine against the first EMA pass.
+- Launch code provenance:
+  - `pretrain-ag-local-seed0`: parent=`94b0eb825d7acbdb9553ff1ce7ea1f2b378add1b` (`codex/research/compass-gram-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-ah-cka-seed0`: parent=`12c5a1ded01ba7be0de23a1a71680afe2cfd42d8` (`codex/research/compass-gram-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-gram-v1-spatial/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-ag-local-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T09:24:52.029790+00:00; finished=2026-12-30T13:16:48.713161+00:00; terminal_event=4ec27ed6-27d1-469f-9cc4-42822c2a4fdc; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-gram-v1-spatial/runs/pretrain-ag-local-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/cd5a168d); checkpoint=retained; metrics=peak_accuracy=0.899400, final_accuracy=0.899400, step_to_90=8700, step_to_95=13050, active_seconds_to_90=6966.255, active_seconds_to_95=10429.368, step_auc=0.799803, active_time_auc=0.797475, active_seconds_at_step_horizon=13896.173, cls_path_latency_median_ms=35.536896, cls_path_latency_p90_ms=36.363262; error=none
+- `pretrain-ah-cka-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T12:44:59.537097+00:00; finished=2026-12-30T16:35:24.426929+00:00; terminal_event=41b578e3-fac3-4fb8-bd78-05fcb6ab2c83; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-gram-v1-spatial/runs/pretrain-ah-cka-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/ce29c4c6); checkpoint=retained; metrics=peak_accuracy=0.597600, final_accuracy=0.534200, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.545365, active_time_auc=0.545134, active_seconds_at_step_horizon=13803.933, cls_path_latency_median_ms=34.919937, cls_path_latency_p90_ms=35.806210; error=none
