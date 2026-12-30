@@ -2990,3 +2990,60 @@ Fit one four-visit ridge readout per checkpoint on 40k training examples. Freeze
 
 - `pretrain-e-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T20:49:21.114964+00:00; finished=2026-12-30T20:51:05.902895+00:00; terminal_event=8b9e6372-4e97-4b7c-85ad-a3934e1ecc5f; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1-mixed-smoke/runs/pretrain-e-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/acfd7e39); checkpoint=retained; metrics=peak_accuracy=0.932400, final_accuracy=0.932400, step_to_90=43, step_to_95=43, active_seconds_to_90=83.030, active_seconds_to_95=83.030, step_auc=0.932400, active_time_auc=0.932400, active_seconds_at_step_horizon=83.030, cls_path_latency_median_ms=35.722240, cls_path_latency_p90_ms=36.423679; error=none
 - `pretrain-f-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T20:49:21.151034+00:00; finished=2026-12-30T20:51:00.919735+00:00; terminal_event=8faa345d-7e0f-4957-a995-9b945d748dd8; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1-mixed-smoke/runs/pretrain-f-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/7b1f191e); checkpoint=retained; metrics=peak_accuracy=0.931200, final_accuracy=0.931200, step_to_90=43, step_to_95=43, active_seconds_to_90=78.918, active_seconds_to_95=78.918, step_auc=0.931200, active_time_auc=0.931200, active_seconds_at_step_horizon=78.918, cls_path_latency_median_ms=35.146240, cls_path_latency_p90_ms=36.453377; error=none
+<!-- autoresearch-operation:{"content_sha256":"2264796ce1d1d5881b8028238dabc773eca1e733de4dd4001964ef42d07f9689","operation_id":"b4c0d40a3cd6031a6ffb53e811e89e6c"} -->
+
+<!-- study:compass-drop-v1:phase:no-promotion -->
+## compass-drop-v1
+
+- Question: Can structured residual skipping improve short-prefix accuracy at similar cost after continuation of J?
+- Hypothesis: Improve average fixed-readout accuracy at one and two visits by at least one point against A.
+- Mechanisms and exact changes:
+  - `a`: Mechanism: Independent 10 percent residual drop as in J. Changes: Independent 10 percent residual drop as in J.
+  - `b`: Mechanism: Drop 10 percent of whole blocks with inverse keep scaling. Changes: Drop 10 percent of whole blocks with inverse keep scaling.
+  - `c`: Mechanism: Skip 10 percent of iterations independently with no scaling. Changes: Skip 10 percent of iterations independently with no scaling.
+  - `d`: Mechanism: Skip 20 percent independently on visits two and three only without scaling. Changes: Skip 20 percent independently on visits two and three only without scaling.
+- Launch code provenance:
+  - `pretrain-a-seed0`: parent=`8e7c08f6217b122d552f5d8b12579641a6f35b04` (`codex/research/compass-drop-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-b-seed0`: parent=`8e7c08f6217b122d552f5d8b12579641a6f35b04` (`codex/research/compass-drop-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-c-seed0`: parent=`8e7c08f6217b122d552f5d8b12579641a6f35b04` (`codex/research/compass-drop-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-d-seed0`: parent=`8e7c08f6217b122d552f5d8b12579641a6f35b04` (`codex/research/compass-drop-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-a-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T20:53:10.735208+00:00; finished=2026-12-30T21:23:43.823811+00:00; terminal_event=d1a38f4e-0365-47f9-b036-a693b7422221; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1/runs/pretrain-a-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/2e4e6013); checkpoint=retained; metrics=peak_accuracy=0.936600, final_accuracy=0.936200, step_to_90=43, step_to_95=43, active_seconds_to_90=74.946, active_seconds_to_95=74.946, step_auc=0.934349, active_time_auc=0.934274, active_seconds_at_step_horizon=1811.706, cls_path_latency_median_ms=35.813887, cls_path_latency_p90_ms=36.576256; error=none
+- `pretrain-b-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T20:53:10.772253+00:00; finished=2026-12-30T21:24:34.953194+00:00; terminal_event=ed4f8f3c-85ec-43e3-81c0-da976de6aac5; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1/runs/pretrain-b-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/91680730); checkpoint=retained; metrics=peak_accuracy=0.937400, final_accuracy=0.936000, step_to_90=43, step_to_95=43, active_seconds_to_90=78.280, active_seconds_to_95=78.280, step_auc=0.935169, active_time_auc=0.935052, active_seconds_at_step_horizon=1862.119, cls_path_latency_median_ms=35.096577, cls_path_latency_p90_ms=36.084736; error=none
+- `pretrain-c-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T21:25:24.765671+00:00; finished=2026-12-30T21:56:30.397178+00:00; terminal_event=11a5ee1b-c263-4646-942a-57e3a1357d6c; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1/runs/pretrain-c-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/87459130); checkpoint=retained; metrics=peak_accuracy=0.933600, final_accuracy=0.931200, step_to_90=43, step_to_95=43, active_seconds_to_90=77.817, active_seconds_to_95=77.817, step_auc=0.931412, active_time_auc=0.931410, active_seconds_at_step_horizon=1844.091, cls_path_latency_median_ms=35.864574, cls_path_latency_p90_ms=36.582401; error=none
+- `pretrain-d-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T21:25:24.803910+00:00; finished=2026-12-30T21:56:12.229044+00:00; terminal_event=6b7fdc57-42f6-4893-800b-2043c6599b97; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1/runs/pretrain-d-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/8d033f41); checkpoint=retained; metrics=peak_accuracy=0.935000, final_accuracy=0.934200, step_to_90=43, step_to_95=43, active_seconds_to_90=80.447, active_seconds_to_95=80.447, step_auc=0.932920, active_time_auc=0.932840, active_seconds_at_step_horizon=1825.951, cls_path_latency_median_ms=35.184128, cls_path_latency_p90_ms=35.844097; error=none
+<!-- autoresearch-operation:{"content_sha256":"70f173f5761466221162523550542dd67fc922782d7b28e666688d3ba1d46019","operation_id":"96d56cce011743da79816dad98e1a982"} -->
+
+<!-- study:compass-drop-v1-mixed:phase:no-promotion -->
+## compass-drop-v1-mixed
+
+- Question: Can structured residual skipping improve short-prefix accuracy at similar cost after continuation of J?
+- Hypothesis: Improve average fixed-readout accuracy at one and two visits by at least one point against A.
+- Mechanisms and exact changes:
+  - `e`: Mechanism: Nested prefix truncation with 1/15 each for one through three visits and 80 percent full depth, no scaling. Changes: Nested prefix truncation with 1/15 each for one through three visits and 80 percent full depth, no scaling.
+  - `f`: Mechanism: Drop 5 percent of residuals plus unscaled middle iteration skips at 2/19 each. Changes: Drop 5 percent of residuals plus unscaled middle iteration skips at 2/19 each.
+- Launch code provenance:
+  - `pretrain-e-seed0`: parent=`8e7c08f6217b122d552f5d8b12579641a6f35b04` (`codex/research/compass-drop-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-f-seed0`: parent=`8e7c08f6217b122d552f5d8b12579641a6f35b04` (`codex/research/compass-drop-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1-mixed/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-e-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T21:58:50.093631+00:00; finished=2026-12-30T22:29:55.240745+00:00; terminal_event=cb49240c-a988-4d25-963f-beb497f28715; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1-mixed/runs/pretrain-e-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/38134546); checkpoint=retained; metrics=peak_accuracy=0.931400, final_accuracy=0.926000, step_to_90=43, step_to_95=43, active_seconds_to_90=82.614, active_seconds_to_95=82.614, step_auc=0.928097, active_time_auc=0.928215, active_seconds_at_step_horizon=1843.663, cls_path_latency_median_ms=35.878912, cls_path_latency_p90_ms=36.579327; error=none
+- `pretrain-f-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T21:58:50.134944+00:00; finished=2026-12-30T22:29:16.342979+00:00; terminal_event=148c37a3-7ab8-40ac-8ffd-4ea516fc02fc; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v1-mixed/runs/pretrain-f-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/acf21a2a); checkpoint=retained; metrics=peak_accuracy=0.937800, final_accuracy=0.935200, step_to_90=43, step_to_95=43, active_seconds_to_90=75.252, active_seconds_to_95=75.252, step_auc=0.935135, active_time_auc=0.935035, active_seconds_at_step_horizon=1804.938, cls_path_latency_median_ms=35.225088, cls_path_latency_p90_ms=36.378624; error=none
+<!-- autoresearch-operation:{"content_sha256":"f5bf51e1e32ea1a90d1eb2b49048c40a04f70ce1f7a71e9e00d0512988d3f73a","operation_id":"compass-drop-v1-analysis"} -->
+
+## Structured depth comparison across both groups
+
+All six 50-epoch seed-0 continuations and six smoke runs restored successfully. Relative to A, C/D/E/F pass the fixed four-visit ridge screen on point estimates. E improves one visit by 22.44 points but loses 0.44 at four, with uncertainty extending beyond the loss threshold. F improves the early mean by 2.54 points, gains 0.16 at four and retains 11 of 17 paths within one point of full A. The exploratory single all-depth readout already gives A 82.88% at one visit and 93.04% at four. Prioritize this downstream control before changing pretraining. See research/diagnostics/compass-drop-v1 for validation intervals, timings, spatial diagnostics and caveats. Keep all checkpoints. No automatic promotion.
