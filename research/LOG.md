@@ -2920,3 +2920,8 @@ Require a 0.30 point final online gain over R0 without more than 0.30 points of 
 ## Frozen J inference budgets A–E
 
 [Results, methods and timing frontiers](diagnostics/token-depth-v2/README.md). Retained the frozen affine router. Tested 21 learned policies and matched random selections plus four uniform controls. Use uniform three for single images. Four visits at 50% retention cut 16×16 batch-32 latency by 24.0% versus uniform four. It scored 92.90% versus 93.02% on the 8×8 combined probe but reduced mirror retrieval by 13.64 points. The larger grids measure latency only. Before deployment, test whether native higher-resolution inputs preserve the classification tradeoff and whether aligning exit features improves spatial retrieval. No pretraining or official test use. GPU 1 evaluated quality and GPU 2 measured latency, each at 250 W.
+<!-- autoresearch-operation:{"content_sha256":"7ff5910fe597339b9152f3ea24c8f6c4ea3bcf56914863769e89a032572d81ea","operation_id":"token-depth-v3-screen"} -->
+
+## Frozen J budget transfer
+
+[Results and methods](diagnostics/token-depth-v3/README.md). Tested 53 paths with one fixed downstream head, lightweight alternatives, and two dense extrapolation strategies through 32 visits. Three visits using slots 1, 2 and 4 reached 92.76% versus 93.04% at four. Preserving the ending stayed within 0.50 points through 13 visits by point estimate but spatial quality fell. Last-slot maps fitted on dense traces raised routed coverage from 6/39 to 12/39 at the same limit. Recommended next study isolates depth and retention sampling in one student forward. No new pretraining, official test use or default changes. GPUs 1 and 2 ran at 250 W. High-resolution timings measure cost only.
