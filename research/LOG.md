@@ -2925,3 +2925,16 @@ Require a 0.30 point final online gain over R0 without more than 0.30 points of 
 ## Frozen J budget transfer
 
 [Results and methods](diagnostics/token-depth-v3/README.md). Tested 53 paths with one fixed downstream head, lightweight alternatives, and two dense extrapolation strategies through 32 visits. Three visits using slots 1, 2 and 4 reached 92.76% versus 93.04% at four. Preserving the ending stayed within 0.50 points through 13 visits by point estimate but spatial quality fell. Last-slot maps fitted on dense traces raised routed coverage from 6/39 to 12/39 at the same limit. Recommended next study isolates depth and retention sampling in one student forward. No new pretraining, official test use or default changes. GPUs 1 and 2 ran at 250 W. High-resolution timings measure cost only.
+<!-- autoresearch-operation:{"content_sha256":"80c6e109efd34d8c86ceecfbbafd70c1dbf451f8d88590a827827f7a3c3428b0","operation_id":"compass-drop-v1-plan"} -->
+
+## Structured depth on J, compass-drop-v1 and linked mixed group
+
+Run six matched seed-0 continuations from J for 50 epochs after one-epoch restore checks. Retain every checkpoint. The teacher always runs four iterations. Only student core stochastic depth changes. Keep expected core branch work near 90 percent.
+- A uses Independent 10 percent residual drop as in J.
+- B uses Drop 10 percent of whole blocks with inverse keep scaling.
+- C uses Skip 10 percent of iterations independently with no scaling.
+- D uses Skip 20 percent independently on visits two and three only without scaling.
+- E uses Nested prefix truncation with 1/15 each for one through three visits and 80 percent full depth, no scaling.
+- F uses Drop 5 percent of residuals plus unscaled middle iteration skips at 2/19 each.
+
+Fit one four-visit ridge readout per checkpoint on 40k training examples. Freeze it across all budgets. Require at least one point gain over A in mean validation accuracy for natural prefixes 1 and 12, with at most half a point lost at 1234. Inspect 123, alternate visits, extra iterations, token budgets, mirror correspondence, throughput and peak memory. Report coverage within 0.25, 0.5 and 1 point of A at full depth. No automatic promotion from online metrics. No official test evaluation.

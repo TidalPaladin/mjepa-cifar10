@@ -52,7 +52,7 @@ from mjepa_cifar10.pretrain import (
     FirstCycleCallback,
     train,
 )
-from mjepa_cifar10.refinement import SHA, RefineA, prepare
+from mjepa_cifar10.refinement import J_SHA, SHA, RefineA, prepare
 from mjepa_cifar10.research.cls_path_benchmark import benchmark_cls_prediction_path, write_cls_path_benchmark
 from mjepa_cifar10.research.lifecycle_events import RunLifecycleReporter
 from mjepa_cifar10.research.runtime import (
@@ -61,6 +61,7 @@ from mjepa_cifar10.research.runtime import (
     LIFECYCLE_STUDY_ENVIRONMENT_VARIABLE,
     LIFECYCLE_THREAD_ENVIRONMENT_VARIABLE,
 )
+from mjepa_cifar10.structured_depth import StructuredJ
 
 
 SEED: Final = 0
@@ -138,8 +139,15 @@ def instantiate_jepa(
     cls_global_target_pooling: str = RAW_MEAN_CLS_GLOBAL_TARGET_POOLING,
     *,
     refinement: bool = False,
+    structured_depth: bool = False,
 ) -> CIFAR10MJEPA:
-    backbone = RefineA(backbone_config, device=device) if refinement else backbone_config.instantiate(device=device)
+    backbone = (
+        StructuredJ(backbone_config, device=device)
+        if structured_depth
+        else RefineA(backbone_config, device=device)
+        if refinement
+        else backbone_config.instantiate(device=device)
+    )
     extra: dict[str, Any] = {}
     if jepa_config.masked_objective == "descriptor":
         extra["out_dim"] = descriptor_dim(backbone_config.in_channels, backbone_config.patch_size)
@@ -338,7 +346,8 @@ def main(args: Namespace) -> None:
     # Instantiate other model elements and move to device
     device = torch.device("cuda", local_rank)
     refinement = config.get("refinement")
-    if refinement is not None and (world_size != 1 or refinement["source_sha256"] != SHA):
+    structured = bool(refinement and refinement.get("structured_depth"))
+    if refinement is not None and (world_size != 1 or refinement["source_sha256"] != (J_SHA if structured else SHA)):
         raise ValueError("Refinement requires one device and verified A")
     jepa = instantiate_jepa(
         backbone_config,
@@ -346,6 +355,7 @@ def main(args: Namespace) -> None:
         device,
         cls_global_target_pooling,
         refinement=refinement is not None,
+        structured_depth=structured,
     )
 
     # Wrap in DDP for distributed training

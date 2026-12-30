@@ -54,6 +54,7 @@ from .context_counts import ContextCounts
 from .experiment import append_metric_record, save_safetensors_atomic
 from .masked_diagnostics import target_metrics
 from .refinement import RefineA, set_gain
+from .structured_depth import StructuredJ
 from .train_utils import (
     OptimizerStepResult,
     clip_optimizer_grad_norm_,
@@ -1028,6 +1029,7 @@ def train(
             }
             if isinstance(unwrapped_jepa.student, RefineA):
                 log_dict["context/iteration_gain"] = unwrapped_jepa.student.gain
+            if isinstance(unwrapped_jepa.student, (RefineA, StructuredJ)):
                 log_dict["convergence/lifetime_step"] = 17400 + step
             if unwrapped_jepa.config.progressive_stage_epochs is not None:
                 log_dict["context/iteration_gain"] = unwrapped_jepa.iteration_gain

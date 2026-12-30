@@ -12,7 +12,13 @@ from torch import Tensor, nn
 from torch.optim.lr_scheduler import LambdaLR
 from vit import ViT, ViTFeatures
 
+from .structured_depth import StructuredJ
 
+
+J_SOURCE = (
+    Path(__file__).resolve().parents[1] / "logs/research/compass-loop-v3/runs/pretrain-j-norms-seed0/checkpoint.pt"
+)
+J_SHA = "56ed08a67acf73c85281c92c26903ecf702b72becefe0662400f395e2240b75a"
 SOURCE = (
     Path(__file__).resolve().parents[3]
     / "cifar-rotary-study/mjepa-cifar10/logs/research/compass-init-v1/runs/pretrain-d-orthogonal-seed0/checkpoint.pt"
@@ -138,23 +144,27 @@ def prepare(
         m.gram_teacher is not None
         or m.teacher is None
         or config.kind != "hybrid_normuon"
-        or not isinstance(m.student, RefineA)
+        or not isinstance(m.student, (RefineA, StructuredJ))
     ):
-        raise ValueError("Refinement requires A with EMA, NorMuon and no Gram")
+        raise ValueError("Refinement requires A or J with EMA, NorMuon and no Gram")
+    path, digest = (J_SOURCE, J_SHA) if isinstance(m.student, StructuredJ) else (SOURCE, SHA)
     source = None
     if not resume:
-        with SOURCE.open("rb") as f:
-            if hashlib.file_digest(f, "sha256").hexdigest() != SHA:
-                raise ValueError("Unexpected source A")
+        with path.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != digest:
+                raise ValueError("Unexpected source checkpoint")
         source, old_schedule = config.instantiate(m, 17400)
-        step, epoch = load_checkpoint(SOURCE, m.student, m.predictor, m.teacher, source, old_schedule)
+        step, epoch = load_checkpoint(path, m.student, m.predictor, m.teacher, source, old_schedule)
         if (step, epoch) != (17400, 399):
             raise ValueError("Unexpected source horizon")
     if case.startswith("p"):
         for name, p in m.student.named_parameters():
             p.requires_grad_(name.startswith("heads.") or (case == "p0" and ("norm" in name or "layer_scale_" in name)))
-    m.student.convert(case)
-    m.teacher.convert(case)
+    if isinstance(m.student, StructuredJ):
+        m.student.configure(case)
+    else:
+        m.student.convert(case)
+        m.teacher.convert(case)
     m.teacher.requires_grad_(False)
     opt, _ = config.instantiate(m, steps)
     assert isinstance(opt, CompositeOptimizer)
