@@ -162,6 +162,7 @@ def prepare(
             p.requires_grad_(name.startswith("heads.") or (case == "p0" and ("norm" in name or "layer_scale_" in name)))
     if isinstance(m.student, StructuredJ):
         m.student.configure(case)
+        m.student.step_offset = 17400
     else:
         m.student.convert(case)
         m.teacher.convert(case)

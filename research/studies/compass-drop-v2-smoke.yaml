@@ -1,0 +1,74 @@
+id: compass-drop-v2-smoke
+question: Does a mixture of prefix and middle skips improve downward flexibility at fixed expected compute?
+hypothesis: Both configurations train, validate and restore.
+rejection_condition: Nonfinite or failed restore.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: g
+  config: config/pretrain/vit-small-compass-drop-v2-smoke-g.yaml
+  mechanism: Hybrid G on a continuation of J.
+  hypothesis: Combined skips improve short exits while preserving the full-depth probe.
+  changes:
+  - Hybrid G on a continuation of J.
+variants:
+- id: h
+  config: config/pretrain/vit-small-compass-drop-v2-smoke-h.yaml
+  mechanism: Hybrid G on a fresh J initialization.
+  hypothesis: Combined skips improve short exits while preserving the full-depth probe.
+  changes:
+  - Hybrid G on a fresh J initialization.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-drop-v2-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: One epoch for mechanics only.
+  initialization: One J continuation and one fresh initialization.
+  allocation: Continue G against saved A, E, F. Train H from scratch against saved J. Same G schedule.
+  cost: Compare time, throughput, optimizer bytes and peak memory.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after training.
+  accumulation: Batch 512, two microbatches per optimizer update.

@@ -1030,7 +1030,7 @@ def train(
             if isinstance(unwrapped_jepa.student, RefineA):
                 log_dict["context/iteration_gain"] = unwrapped_jepa.student.gain
             if isinstance(unwrapped_jepa.student, (RefineA, StructuredJ)):
-                log_dict["convergence/lifetime_step"] = 17400 + step
+                log_dict["convergence/lifetime_step"] = step + getattr(unwrapped_jepa.student, "step_offset", 17400)
             if unwrapped_jepa.config.progressive_stage_epochs is not None:
                 log_dict["context/iteration_gain"] = unwrapped_jepa.iteration_gain
             if val_cpa is not None:

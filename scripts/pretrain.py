@@ -346,7 +346,10 @@ def main(args: Namespace) -> None:
     # Instantiate other model elements and move to device
     device = torch.device("cuda", local_rank)
     refinement = config.get("refinement")
-    structured = bool(refinement and refinement.get("structured_depth"))
+    scratch = config.get("structured_scratch")
+    if scratch is not None and (scratch != "g" or refinement is not None or world_size != 1):
+        raise ValueError("Structured scratch training requires standalone G on one device")
+    structured = scratch is not None or bool(refinement and refinement.get("structured_depth"))
     if refinement is not None and (world_size != 1 or refinement["source_sha256"] != (J_SHA if structured else SHA)):
         raise ValueError("Refinement requires one device and verified A")
     jepa = instantiate_jepa(
@@ -357,6 +360,10 @@ def main(args: Namespace) -> None:
         refinement=refinement is not None,
         structured_depth=structured,
     )
+
+    if scratch is not None:
+        assert isinstance(jepa.student, StructuredJ)
+        jepa.student.configure(scratch)
 
     # Wrap in DDP for distributed training
     if world_size > 1:

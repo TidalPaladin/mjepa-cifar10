@@ -1,0 +1,80 @@
+id: compass-drop-v2
+question: Does a mixture of prefix and middle skips improve downward flexibility at fixed expected compute?
+hypothesis: Improve average fixed readout at one and two visits by one point, with at most half a point full loss.
+rejection_condition: Reject on instability or either missed margin. Evaluate shared mixed and unlabeled mappings
+  separately.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: a
+  config: config/pretrain/vit-small-compass-drop-v1-a.yaml
+  mechanism: Saved A continuation.
+  hypothesis: Combined skips improve short exits while preserving the full-depth probe.
+  changes:
+  - Saved A continuation.
+variants:
+- id: g
+  config: config/pretrain/vit-small-compass-drop-v2-g.yaml
+  mechanism: Hybrid G on a continuation of J.
+  hypothesis: Combined skips improve short exits while preserving the full-depth probe.
+  changes:
+  - Hybrid G on a continuation of J.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-drop-v2
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 1
+  timeout_seconds: 86400
+  max_pretraining_trials: 1
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 50 epochs from J. Five percent warmup then cosine to one percent. No Gram.
+  initialization: J step 17400, preserve online, EMA, predictor and optimizer moments.
+  allocation: Continue G against saved A, E, F. Train H from scratch against saved J. Same G schedule.
+  cost: Compare time, throughput, optimizer bytes and peak memory.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after training.
+  accumulation: Batch 512, two microbatches per optimizer update.
+baseline_reference:
+  study_id: compass-drop-v1
+  run_id: pretrain-a-seed0
+  metrics: research/baselines/compass-drop-v1-a-seed0.metrics.jsonl
+  metrics_sha256: 74792547d009922a3724da79392b68a5d18d4208fabb3a95f0e5e72f90a74fa5

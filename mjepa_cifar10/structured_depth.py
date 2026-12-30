@@ -15,6 +15,18 @@ def selections(case: str, n: int, device: torch.device) -> list[Tensor | None]:
 
     if case in ("b", "c"):
         return [draw(0.9) for _ in range(8 if case == "b" else 4)]
+    if case == "g":
+        # Split F's budget equally between truncated prefixes and middle skips.
+        order = draw(1.0)
+        unit = round(n / 57)
+        last = order[3 * unit :]
+
+        def middle(k: int) -> Tensor:
+            keep = max(1, len(last) - round(n / 19))
+            active = last[torch.randperm(len(last), device=device)[:keep]]
+            return torch.cat((order[k * unit : 3 * unit], active))
+
+        return [None, middle(1), middle(2), last]
     if case == "e":
         order = draw(1.0)
         return [None] + [order[: max(1, round(n * k / 15))] for k in (14, 13, 12)]
@@ -33,11 +45,12 @@ def merge(x: Tensor, idx: Tensor, y: Tensor, scaled: bool) -> Tensor:
 
 class StructuredJ(ViT):
     case = "a"
+    step_offset = 0
 
     def configure(self, case: str) -> None:
         c = self.config
         if (
-            case not in tuple("abcdef")
+            case not in tuple("abcdefg")
             or (c.depth, c.recurrent_blocks, c.recurrent_iterations) != (6, 2, 4)
             or not c.separate_iteration_norms
             or c.residual_init != "depth_scaled"
@@ -50,7 +63,7 @@ class StructuredJ(ViT):
         self.case = case
         for block in self.blocks[4:]:
             assert isinstance(block, TransformerEncoderLayer)
-            block.drop_path_rate = {"a": 0.1, "f": 0.05}.get(case, 0.0)
+            block.drop_path_rate = {"a": 0.1, "f": 0.05, "g": 0.05}.get(case, 0.0)
 
     def forward_iterations(
         self,
