@@ -3077,3 +3077,50 @@ Require at least one point mean gain at natural exits one and two with the fixed
 
 - `pretrain-g-seed0`: attempt=1; status=completed; decision=baseline; started=2026-12-30T22:42:36.925579+00:00; finished=2026-12-30T22:44:13.193814+00:00; terminal_event=2d758eca-6710-48da-a300-b7034627b668; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-smoke/runs/pretrain-g-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/c507f92a); checkpoint=retained; metrics=peak_accuracy=0.931800, final_accuracy=0.931800, step_to_90=43, step_to_95=43, active_seconds_to_90=75.073, active_seconds_to_95=75.073, step_auc=0.931800, active_time_auc=0.931800, active_seconds_at_step_horizon=75.073, cls_path_latency_median_ms=35.682304, cls_path_latency_p90_ms=36.612095; error=none
 - `pretrain-h-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T22:42:36.966447+00:00; finished=2026-12-30T22:44:11.974441+00:00; terminal_event=6edbe999-5839-4d42-a575-32b025b0e0bc; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-smoke/runs/pretrain-h-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/7150164d); checkpoint=retained; metrics=peak_accuracy=0.262200, final_accuracy=0.262200, step_to_90=censored, step_to_95=censored, active_seconds_to_90=censored, active_seconds_to_95=censored, step_auc=0.262200, active_time_auc=0.262200, active_seconds_at_step_horizon=74.708, cls_path_latency_median_ms=34.656736, cls_path_latency_p90_ms=35.628033; error=none
+<!-- autoresearch-operation:{"content_sha256":"eced6dea97e003872c22094810ce2b4e2c3e694d895e58b5065882624139d221","operation_id":"14c5683850678d714658e5d6a83112c7"} -->
+
+<!-- study:compass-drop-v2:phase:no-promotion -->
+## compass-drop-v2
+
+- Question: Does a mixture of prefix and middle skips improve downward flexibility at fixed expected compute?
+- Hypothesis: Improve average fixed readout at one and two visits by one point, with at most half a point full loss.
+- Mechanisms and exact changes:
+  - `a`: Mechanism: Saved A continuation. Changes: Saved A continuation.
+  - `g`: Mechanism: Hybrid G on a continuation of J. Changes: Hybrid G on a continuation of J.
+- Launch code provenance:
+  - `pretrain-g-seed0`: parent=`a23a627bdf83c5516b5c0a80fe805ff303d237ff` (`codex/research/compass-drop-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-g-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T22:45:34.825620+00:00; finished=2026-12-30T23:16:02.692958+00:00; terminal_event=0302c77b-8a30-4f87-800c-c301bd518ffd; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2/runs/pretrain-g-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/899e8b9f); checkpoint=retained; metrics=peak_accuracy=0.935600, final_accuracy=0.933200, step_to_90=43, step_to_95=43, active_seconds_to_90=74.400, active_seconds_to_95=74.400, step_auc=0.932804, active_time_auc=0.932764, active_seconds_at_step_horizon=1806.583, cls_path_latency_median_ms=34.963455, cls_path_latency_p90_ms=36.269054; error=none
+<!-- autoresearch-operation:{"content_sha256":"3fa12221833eff1cb378f775c9750b364b9d3e50692d8bd555f4830d8db06890","operation_id":"1dba8d2687266d57aba44059af2431e3"} -->
+
+<!-- study:compass-drop-v2-scratch:phase:no-promotion -->
+## compass-drop-v2-scratch
+
+- Question: Does a mixture of prefix and middle skips improve downward flexibility at fixed expected compute?
+- Hypothesis: Improve average fixed readout at one and two visits by one point, with at most half a point full loss.
+- Mechanisms and exact changes:
+  - `j-norms`: Mechanism: H with separate pass norms and LayerScale at fixed depth. Changes: H with separate pass norms and LayerScale at fixed depth.
+  - `h`: Mechanism: Hybrid G on a fresh J initialization. Changes: Hybrid G on a fresh J initialization.
+- Launch code provenance:
+  - `pretrain-h-seed0`: parent=`a23a627bdf83c5516b5c0a80fe805ff303d237ff` (`codex/research/compass-drop-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-scratch/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-h-seed0`: attempt=1; status=completed; decision=rejected; started=2026-12-30T22:45:27.023421+00:00; finished=2026-12-31T02:36:10.612439+00:00; terminal_event=0dcafc72-b9e5-4ba6-a729-95ba495f46e2; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-drop-v2-scratch/runs/pretrain-h-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/f81af0f3); checkpoint=retained; metrics=peak_accuracy=0.927000, final_accuracy=0.924800, step_to_90=5220, step_to_95=7395, active_seconds_to_90=4176.423, active_seconds_to_95=5900.531, step_auc=0.845130, active_time_auc=0.843602, active_seconds_at_step_horizon=13822.905, cls_path_latency_median_ms=35.393538, cls_path_latency_p90_ms=36.324352; error=none
+<!-- autoresearch-operation:{"content_sha256":"dab2557413d957b23683e3c452dd21796828ad91bc9eecff19d23d9d5d34f58f","operation_id":"compass-drop-v2-outcome"} -->
+
+## Combined depth outcome
+
+G passed the fixed continuation criterion at +9.31 early points and +0.02 full versus A. H missed the full criterion at −0.62 versus J and lost 10.23 points in full mirror correspondence. Shared unlabeled alignment exceeded half-recovery for both and preserved full predictions exactly. Prefer post-hoc alignment on existing weights before changing the training schedule. See research/diagnostics/compass-drop-v2 for all 102 paths, readout controls, paired intervals, cost and limitations. Keep both checkpoints. No extensions or official test.
