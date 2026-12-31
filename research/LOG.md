@@ -3124,3 +3124,8 @@ Require at least one point mean gain at natural exits one and two with the fixed
 ## Combined depth outcome
 
 G passed the fixed continuation criterion at +9.31 early points and +0.02 full versus A. H missed the full criterion at −0.62 versus J and lost 10.23 points in full mirror correspondence. Shared unlabeled alignment exceeded half-recovery for both and preserved full predictions exactly. Prefer post-hoc alignment on existing weights before changing the training schedule. See research/diagnostics/compass-drop-v2 for all 102 paths, readout controls, paired intervals, cost and limitations. Keep both checkpoints. No extensions or official test.
+<!-- autoresearch-operation:{"content_sha256":"013dfbdcd5b2f0b847949df99af83d73c07e588724ea5254cb8264c0980db93c","operation_id":"token-align-v1-complete"} -->
+
+## Frozen token alignment on J and G
+
+See research/diagnostics/token-align-v1. Completed 17 paths per checkpoint and 912 timing trials on GPUs 1 and 2 at 250 W. All token-only maps missed at least one primary criterion. On eight held-out sparse paths rank 32 improved mean visual accuracy by 19.00 points for J and 13.50 for G, and synthetic localization by 10.27 and 7.18 points. Dense extra visits lost localization. Exploratory separate pooled and rank-32 visual outputs with dense bypass at three or more visits preserved the sparse gains at 0.66% median overhead at batch 32. Keep weights in /mnt/data/token-align-v1. Confirm independently at higher resolution before changing defaults.
