@@ -1,0 +1,7 @@
+# Follow-up experiments requested after the prefix study
+
+These experiments are deferred. No training is scheduled.
+
+1. Reuse recurrent routing. Compare with R on D, with two five-expert banks. Select one expert per token per bank at the first execution. Reuse those indices for the next three iterations, keyed by image and original token position. Preserve all global tokens. Cache the permutation and segment offsets where possible. Use the same straight-through gate and normalize the balance penalty per bank. Check stochastic depth explicitly so a skipped first residual never leaves an uninitialized route. Measure routing, permutation, and GEMM time separately. Compare with a fresh assignment at each visit and measure assignment churn in the control.
+2. Expert choice. Start with the same prefix location and expert widths as M3. Each expert selects its highest-scoring tokens. Match the total number of expert-token assignments to M3. Use per-image selection to avoid batch-dependent inference and test a batch-level control separately. Average multiple expert outputs and keep the residual for unselected tokens. Measure coverage, duplication, selection by token type, masked/full agreement, correspondence, and accuracy at matched latency. A shared branch like M6 is a possible control for missed tokens. Account for the difference between the 40-token student and 72-token teacher.
+3. Combine the two only after their independent effects are known. Reuse saves selection work. The core must still process the selected tokens each iteration.
