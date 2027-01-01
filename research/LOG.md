@@ -3129,3 +3129,8 @@ G passed the fixed continuation criterion at +9.31 early points and +0.02 full v
 ## Frozen token alignment on J and G
 
 See research/diagnostics/token-align-v1. Completed 17 paths per checkpoint and 912 timing trials on GPUs 1 and 2 at 250 W. All token-only maps missed at least one primary criterion. On eight held-out sparse paths rank 32 improved mean visual accuracy by 19.00 points for J and 13.50 for G, and synthetic localization by 10.27 and 7.18 points. Dense extra visits lost localization. Exploratory separate pooled and rank-32 visual outputs with dense bypass at three or more visits preserved the sparse gains at 0.66% median overhead at batch 32. Keep weights in /mnt/data/token-align-v1. Confirm independently at higher resolution before changing defaults.
+<!-- autoresearch-operation:{"content_sha256":"58c2c8dbd08671405b8413c79bb9c10bf2956ba5594beeacfb510167f6ecda7c","operation_id":"token-align-v2-completed"} -->
+
+## Frozen age and strength alignment, token-align-v2
+
+J and G completed 17 paths on CIFAR validation and Oxford Pet test at 14 and 16 grids. Across six unseen sparse paths, age improves mean Oxford foreground IoU by 0.25 points and mirror retrieval by 1.81 points over rank 32. None achieves a one-point IoU gain. Weak spot detection is near chance. Median added age readout cost is 3.15% at batch 32 versus 0.83% for rank 32. Keep rank 32 as the general control. All 600 timing trials and corrected unrestricted pointing measurements are recorded in research/diagnostics/token-align-v2. No new backbone training. Preserve local artifacts under /mnt/data/token-align-v2.
