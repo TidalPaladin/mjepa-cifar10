@@ -3213,3 +3213,26 @@ Run two independent 400-epoch seed-0 screens, each after a one-epoch smoke test.
 * Choice versus saved M3. Each of four prefix experts takes the highest quarter of its softmax scores per image. Average duplicate outputs and keep the shortcut when no expert selects a token. Keep unit forward gain with a straight-through gradient. The fixed quota removes the need for a balancing loss. Test batch-level selection separately on frozen weights. Record assignment coverage and duplication by token type, agreement between the masked online and full EMA model, and visual and mirrored feature quality.
 * Reuse versus saved R. Cache a top-one choice per token for each five-expert core bank on its first visit, before stochastic-depth row selection. Average the two balance penalties at 0.01. Use each bank's first gate for all four visits. Rebuild permutations on changing training subsets. Reuse them at inference. Measure fresh versus reused routing on both checkpoints, including churn, selection, permutation, projection and total latency. Historical R used host dispatch. Use the current GPU kernels for both inference controls.
 * The manifest baseline is administrative. Require final accuracy within 0.3 points of each matched reference, stable gradients, and a spatial or latency improvement without a material regression in the other. Compare frozen visual probes, first-to-last exits, 87.685% time, peak memory, and 14×14 and 16×16 latency. No combined run or automatic extension.
+<!-- autoresearch-operation:{"content_sha256":"c69f504cc57228d01b0934a103bb3cc5dd2299cd19049429607b52290e11f640","operation_id":"4f8e3f524e55d02ad8174aba65a0fa15"} -->
+
+<!-- study:moe-routing-v2-smoke:phase:screened -->
+## moe-routing-v2-smoke
+
+- Question: Can per-image expert choice improve on M3, and can first-visit routing reuse improve on R?
+- Hypothesis: Fixed-capacity selection improves dense quality or routing reuse reduces latency without loss of quality.
+- Mechanisms and exact changes:
+  - `choice`: Mechanism: Four prefix experts each choose one quarter of the tokens within each image. Changes: Four prefix experts each choose one quarter of the tokens within each image.
+  - `reuse`: Mechanism: Cache assignments for each of two five-expert D core banks at visit one. Changes: Cache assignments for each of two five-expert D core banks at visit one.
+- Launch code provenance:
+  - `pretrain-choice-seed0`: parent=`2746e9fb3ee396ef9a679459dbbfa5ab0ae2db13` (`codex/research/moe-routing-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-reuse-seed0`: parent=`2746e9fb3ee396ef9a679459dbbfa5ab0ae2db13` (`codex/research/moe-routing-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: screened
+- Winner: reuse
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2-smoke/summary.json`; external_detail=True
+- Conclusion: reuse qualified at seed 0. No replication or supervised evaluation was scheduled.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-choice-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-01T19:59:28.844193+00:00; finished=2027-01-01T20:01:06.001301+00:00; terminal_event=7d989d01-1984-4a44-821d-39a9d9fd81ca; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2-smoke/runs/pretrain-choice-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/1f4bdf35); checkpoint=retained; metrics=peak_accuracy=0.248200, final_accuracy=0.248200, step_to_90=43, step_to_95=43, active_seconds_to_90=76.384, active_seconds_to_95=76.384, step_auc=0.248200, active_time_auc=0.248200, active_seconds_at_step_horizon=76.384, cls_path_latency_median_ms=35.223553, cls_path_latency_p90_ms=36.169727; error=none
+- `pretrain-reuse-seed0`: attempt=1; status=completed; decision=promoted; started=2027-01-01T19:59:28.894714+00:00; finished=2027-01-01T20:00:59.626969+00:00; terminal_event=b04b9f7b-b513-4707-b674-0648ae07ba88; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2-smoke/runs/pretrain-reuse-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/dcaa4311); checkpoint=retained; metrics=peak_accuracy=0.266000, final_accuracy=0.266000, step_to_90=43, step_to_95=43, active_seconds_to_90=70.414, active_seconds_to_95=70.414, step_auc=0.266000, active_time_auc=0.266000, active_seconds_at_step_horizon=70.414, cls_path_latency_median_ms=34.728447, cls_path_latency_p90_ms=35.725311; error=none
