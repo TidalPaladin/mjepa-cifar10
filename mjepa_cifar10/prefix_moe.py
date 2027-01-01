@@ -19,7 +19,7 @@ def split_project(x: Tensor, sizes: list[int], layers: list[Any]) -> Tensor:
 
 
 class PrefixExperts(nn.Module):
-    def __init__(self, base: NormMLP, experts: int, shared: bool = False):
+    def __init__(self, base: NormMLP, experts: int, shared: bool = False, depth: int = 4):
         super().__init__()
         self.base = base
         self.shared = shared
@@ -36,7 +36,7 @@ class PrefixExperts(nn.Module):
             init_linear(layer)
             if down:
                 with torch.no_grad():
-                    layer.weight.mul_(8**-0.5)
+                    layer.weight.mul_((2 * depth) ** -0.5)
             return layer
 
         if shared:
@@ -78,7 +78,22 @@ class PrefixExperts(nn.Module):
             self.balance = self.count * (self.loads * probs.mean(0)).sum()
         order = route.argsort()
         inverse = torch.empty_like(order).scatter_(0, order, torch.arange(order.numel(), device=x.device))
-        dtype = torch.get_autocast_dtype(x.device.type) if torch.is_autocast_enabled(x.device.type) else z.dtype
+        return self.combine(z, x, score, route, counts, order, inverse)
+
+    def combine(
+        self, z: Tensor, x: Tensor, score: Tensor, route: Tensor, counts: Tensor, order: Tensor, inverse: Tensor
+    ) -> Tensor:
+        y = self.expert_outputs(
+            z.index_select(0, order), counts, route.index_select(0, order) if torch.compiler.is_compiling() else None
+        ).index_select(0, inverse)
+        y = y * (1 + (score - score.detach()))[:, None].to(y.dtype)
+        if self.shared:
+            u, g = self.base.fc1(z).chunk(2, -1)
+            y = y + self.base.fc2(self.base.dropout(u * F.silu(g)))
+        return self.base.dropout(y.view_as(x))
+
+    def expert_outputs(self, z: Tensor, counts: Tensor, sorted_ids: Tensor | None) -> Tensor:
+        dtype = torch.get_autocast_dtype(z.device.type) if torch.is_autocast_enabled(z.device.type) else z.dtype
         fast = (
             self.fast
             and z.is_cuda
@@ -101,7 +116,8 @@ class PrefixExperts(nn.Module):
                 )
             if torch.compiler.is_compiling():
                 # Portable inference fallback for devices without the BF16 kernels.
-                ids = route.index_select(0, order)[:, None]
+                assert sorted_ids is not None
+                ids = sorted_ids[:, None]
                 result = layers[0](t)
                 for i, layer in enumerate(layers[1:], 1):
                     result = torch.where(ids == i, layer(t), result)
@@ -116,12 +132,8 @@ class PrefixExperts(nn.Module):
             u, g = v.chunk(2, -1)
             return self.base.dropout(u * F.silu(g))
 
-        hidden = activate(project(z.index_select(0, order).to(dtype), self.up))
-        y = project(hidden, self.down).index_select(0, inverse)
-        y = y * (1 + (score - score.detach()))[:, None].to(y.dtype)
-        if self.shared:
-            y = y + self.base.fc2(activate(self.base.fc1(z)))
-        return self.base.dropout(y.view_as(x))
+        hidden = activate(project(z.to(dtype), self.up))
+        return project(hidden, self.down)
 
 
 def install(backbone: Any, experts: int, shared: bool = False) -> None:

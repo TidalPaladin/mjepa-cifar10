@@ -710,10 +710,10 @@ def train(
     # Module setup
     log_dir = output_dir if output_dir is not None else (Path(wandb.run.dir) if wandb.run is not None else None)
     unwrapped_jepa = jepa.module if isinstance(jepa, DDP) else jepa
-    bank = (
-        next((m for m in unwrapped_jepa.student.modules() if isinstance(m, PrefixExperts)), None)
+    banks = (
+        [m for m in unwrapped_jepa.student.modules() if isinstance(m, PrefixExperts)]
         if isinstance(unwrapped_jepa.student, torch.nn.Module)
-        else None
+        else []
     )
     assert isinstance(unwrapped_jepa, CIFAR10MJEPA)
     if cls_global_target_loss_weight < 0:
@@ -853,8 +853,8 @@ def train(
                     train_loss_exit.update(exit_loss.detach())
 
                 ssl_loss = ssl_losses.reduce()
-                if bank is not None:
-                    ssl_loss = ssl_loss + 0.01 * bank.balance
+                if banks:
+                    ssl_loss = ssl_loss + 0.01 * torch.stack([bank.balance for bank in banks]).mean()
                 if cls_global_target_loss_weight > 0 or cls_global_pool_consistency_loss_weight > 0:
                     global_target_losses = compute_cls_global_target_objective(unwrapped_jepa, output)
                     if cls_global_target_loss_weight > 0:
@@ -892,8 +892,9 @@ def train(
             grad_norm_stats = None
             if should_log_train_metrics and is_rank_zero():
                 grad_norm_stats = get_gradient_norm_stats(unwrapped_jepa.parameters())
-                if bank is not None:
-                    norm_metrics.update(bank.metrics())
+                for idx, bank in enumerate(banks):
+                    prefix = "" if len(banks) == 1 else f"core{idx}/"
+                    norm_metrics.update({prefix + k: v for k, v in bank.metrics().items()})
                 if unwrapped_jepa.config.student_supervised_passes is not None:
                     norm_metrics = norm_gradient_metrics(unwrapped_jepa)
 

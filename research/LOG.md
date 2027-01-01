@@ -3204,3 +3204,12 @@ Use saved A, D, J and recurrent R as references. M1 is the manifest baseline onl
 ## Prefix MoE v1 interpretation
 
 [Results and benchmarks](diagnostics/prefix-moe-v1/README.md). Retain J. M1 recovered 4.04 final points over recurrent R but finished 0.06 below D. M6 led the new arms at 92.96%, 0.42 below J. It matched J's visual probe and lost 2.89 points on mirror retrieval. All four missed their dense controls on time to 87.685%. Keep all checkpoints. Defer expert choice and recurrent assignment reuse. No replication or official test.
+<!-- autoresearch-operation:{"content_sha256":"2b100388ec99f4461a1deea1805c08ef9dc4d3d0a9efe966de0cb7598070105b","operation_id":"moe-routing-v2-plan"} -->
+
+## MoE routing v2 preregistration
+
+Run two independent 400-epoch seed-0 screens, each after a one-epoch smoke test. Use the existing data split and recipe on GPUs 1 and 2 at 250 W. Keep all checkpoints. Do not evaluate the official test split.
+
+* Choice versus saved M3. Each of four prefix experts takes the highest quarter of its softmax scores per image. Average duplicate outputs and keep the shortcut when no expert selects a token. Keep unit forward gain with a straight-through gradient. The fixed quota removes the need for a balancing loss. Test batch-level selection separately on frozen weights. Record assignment coverage and duplication by token type, agreement between the masked online and full EMA model, and visual and mirrored feature quality.
+* Reuse versus saved R. Cache a top-one choice per token for each five-expert core bank on its first visit, before stochastic-depth row selection. Average the two balance penalties at 0.01. Use each bank's first gate for all four visits. Rebuild permutations on changing training subsets. Reuse them at inference. Measure fresh versus reused routing on both checkpoints, including churn, selection, permutation, projection and total latency. Historical R used host dispatch. Use the current GPU kernels for both inference controls.
+* The manifest baseline is administrative. Require final accuracy within 0.3 points of each matched reference, stable gradients, and a spatial or latency improvement without a material regression in the other. Compare frozen visual probes, first-to-last exits, 87.685% time, peak memory, and 14×14 and 16×16 latency. No combined run or automatic extension.

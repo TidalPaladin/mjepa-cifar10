@@ -62,6 +62,7 @@ from mjepa_cifar10.research.runtime import (
     LIFECYCLE_STUDY_ENVIRONMENT_VARIABLE,
     LIFECYCLE_THREAD_ENVIRONMENT_VARIABLE,
 )
+from mjepa_cifar10.routing import ReuseViT, install_choice
 from mjepa_cifar10.structured_depth import StructuredJ
 
 
@@ -142,14 +143,21 @@ def instantiate_jepa(
     refinement: bool = False,
     structured_depth: bool = False,
     prefix_moe: dict[str, Any] | None = None,
+    routing_trial: str | None = None,
 ) -> CIFAR10MJEPA:
     backbone = (
-        StructuredJ(backbone_config, device=device)
+        ReuseViT(backbone_config, device=device)
+        if routing_trial == "reuse"
+        else StructuredJ(backbone_config, device=device)
         if structured_depth
         else RefineA(backbone_config, device=device)
         if refinement
         else backbone_config.instantiate(device=device)
     )
+    if routing_trial == "choice":
+        install_choice(backbone)
+    elif routing_trial not in (None, "reuse"):
+        raise ValueError("Unknown routing experiment")
     if prefix_moe is not None:
         install_prefix(backbone, **prefix_moe)
     extra: dict[str, Any] = {}
@@ -364,6 +372,7 @@ def main(args: Namespace) -> None:
         refinement=refinement is not None,
         structured_depth=structured,
         prefix_moe=config.get("prefix_moe"),
+        routing_trial=config.get("routing_trial"),
     )
 
     if scratch is not None:

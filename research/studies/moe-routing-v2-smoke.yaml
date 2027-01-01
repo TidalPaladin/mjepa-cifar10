@@ -1,0 +1,81 @@
+id: moe-routing-v2-smoke
+question: Can per-image expert choice improve on M3, and can first-visit routing reuse
+  improve on R?
+hypothesis: Fixed-capacity selection improves dense quality or routing reuse reduces
+  latency without loss of quality.
+rejection_condition: Compare each arm only with its own saved control. Require finite
+  stable training and preserved accuracy with a spatial or latency gain.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: choice
+  config: config/pretrain/vit-small-moe-routing-v2-smoke-choice.yaml
+  mechanism: Four prefix experts each choose one quarter of the tokens within each
+    image
+  hypothesis: Fixed-capacity selection improves dense quality or routing reuse reduces
+    latency without loss of quality.
+  changes:
+  - Four prefix experts each choose one quarter of the tokens within each image
+variants:
+- id: reuse
+  config: config/pretrain/vit-small-moe-routing-v2-smoke-reuse.yaml
+  mechanism: Cache assignments for each of two five-expert D core banks at visit one
+  hypothesis: Fixed-capacity selection improves dense quality or routing reuse reduces
+    latency without loss of quality.
+  changes:
+  - Cache assignments for each of two five-expert D core banks at visit one
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: moe-routing-v2-smoke
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Matched against M3 for choice and R for reuse. Seed 0. One epoch smoke.
+  initialization: From scratch, D orthogonal patch and depth-scaled residuals.
+  allocation: GPUs 1 and 2 at 250 W each.
+  cost: Compare time, throughput, optimizer bytes and peak memory.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after
+    training.
+  accumulation: Batch 512, two microbatches per optimizer update.
