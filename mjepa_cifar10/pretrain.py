@@ -49,6 +49,8 @@ from torchmetrics.wrappers import Running
 from tqdm import tqdm
 from vit import ViT, ViTFeatures
 
+from mjepa_cifar10.prefix_moe import PrefixExperts
+
 from .classification import forward_classifier
 from .context_counts import ContextCounts
 from .experiment import append_metric_record, save_safetensors_atomic
@@ -708,6 +710,11 @@ def train(
     # Module setup
     log_dir = output_dir if output_dir is not None else (Path(wandb.run.dir) if wandb.run is not None else None)
     unwrapped_jepa = jepa.module if isinstance(jepa, DDP) else jepa
+    bank = (
+        next((m for m in unwrapped_jepa.student.modules() if isinstance(m, PrefixExperts)), None)
+        if isinstance(unwrapped_jepa.student, torch.nn.Module)
+        else None
+    )
     assert isinstance(unwrapped_jepa, CIFAR10MJEPA)
     if cls_global_target_loss_weight < 0:
         raise ValueError("CLS global-target loss weight must be non-negative")
@@ -846,6 +853,8 @@ def train(
                     train_loss_exit.update(exit_loss.detach())
 
                 ssl_loss = ssl_losses.reduce()
+                if bank is not None:
+                    ssl_loss = ssl_loss + 0.01 * bank.balance
                 if cls_global_target_loss_weight > 0 or cls_global_pool_consistency_loss_weight > 0:
                     global_target_losses = compute_cls_global_target_objective(unwrapped_jepa, output)
                     if cls_global_target_loss_weight > 0:
@@ -883,6 +892,8 @@ def train(
             grad_norm_stats = None
             if should_log_train_metrics and is_rank_zero():
                 grad_norm_stats = get_gradient_norm_stats(unwrapped_jepa.parameters())
+                if bank is not None:
+                    norm_metrics.update(bank.metrics())
                 if unwrapped_jepa.config.student_supervised_passes is not None:
                     norm_metrics = norm_gradient_metrics(unwrapped_jepa)
 

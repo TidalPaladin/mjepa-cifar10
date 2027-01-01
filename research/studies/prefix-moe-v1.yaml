@@ -1,0 +1,95 @@
+id: prefix-moe-v1
+question: Does a single learned top-one prefix MoE improve quality per unit time over
+  D, J and recurrent routing R?
+hypothesis: M1 beats R at matched capacity. Additional experts improve the quality
+  of J.
+rejection_condition: Reject unstable runs or routing collapse. Require improvement
+  over the corresponding dense control at comparable throughput for promotion.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: m1
+  config: config/pretrain/vit-small-prefix-moe-v1-m1.yaml
+  mechanism: Block four only, 9 routed experts on D
+  hypothesis: M1 beats R at matched capacity. Additional experts improve the quality
+    of J.
+  changes:
+  - Block four only, 9 routed experts on D
+variants:
+- id: m3
+  config: config/pretrain/vit-small-prefix-moe-v1-m3.yaml
+  mechanism: Block four only, 4 routed experts on J
+  hypothesis: M1 beats R at matched capacity. Additional experts improve the quality
+    of J.
+  changes:
+  - Block four only, 4 routed experts on J
+- id: m4
+  config: config/pretrain/vit-small-prefix-moe-v1-m4.yaml
+  mechanism: Block four only, 8 routed experts on J
+  hypothesis: M1 beats R at matched capacity. Additional experts improve the quality
+    of J.
+  changes:
+  - Block four only, 8 routed experts on J
+- id: m6
+  config: config/pretrain/vit-small-prefix-moe-v1-m6.yaml
+  mechanism: Block four only, 8 routed experts on J, shared and routed half-width
+    branches
+  hypothesis: M1 beats R at matched capacity. Additional experts improve the quality
+    of J.
+  changes:
+  - Block four only, 8 routed experts on J, shared and routed half-width branches
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: prefix-moe-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 4
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: 400 epochs, seed 0, compare with archived D, J, A and R.
+  initialization: From scratch, D orthogonal patch and depth-scaled residuals.
+  allocation: GPUs 1 and 2 at 250 W each.
+  cost: Compare time, throughput, optimizer bytes and peak memory.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after
+    training.
+  accumulation: Batch 512, two microbatches per optimizer update.

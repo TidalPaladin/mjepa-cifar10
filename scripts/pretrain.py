@@ -42,6 +42,7 @@ from vit import ViTConfig
 
 from mjepa_cifar10.data import cifar10_split_fingerprint, get_test_dataloader, get_train_dataloader, get_val_dataloader
 from mjepa_cifar10.experiment import append_metric_record, write_run_metadata
+from mjepa_cifar10.prefix_moe import install as install_prefix
 from mjepa_cifar10.pretrain import (
     CENTERED_NORMALIZED_EMA_ATTENTION_CLS_GLOBAL_TARGET_POOLING,
     CIFAR10MJEPA,
@@ -140,6 +141,7 @@ def instantiate_jepa(
     *,
     refinement: bool = False,
     structured_depth: bool = False,
+    prefix_moe: dict[str, Any] | None = None,
 ) -> CIFAR10MJEPA:
     backbone = (
         StructuredJ(backbone_config, device=device)
@@ -148,6 +150,8 @@ def instantiate_jepa(
         if refinement
         else backbone_config.instantiate(device=device)
     )
+    if prefix_moe is not None:
+        install_prefix(backbone, **prefix_moe)
     extra: dict[str, Any] = {}
     if jepa_config.masked_objective == "descriptor":
         extra["out_dim"] = descriptor_dim(backbone_config.in_channels, backbone_config.patch_size)
@@ -359,6 +363,7 @@ def main(args: Namespace) -> None:
         cls_global_target_pooling,
         refinement=refinement is not None,
         structured_depth=structured,
+        prefix_moe=config.get("prefix_moe"),
     )
 
     if scratch is not None:
