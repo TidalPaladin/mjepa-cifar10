@@ -3271,3 +3271,26 @@ Run two independent 400-epoch seed-0 screens, each after a one-epoch smoke test.
 Compare two new 400-epoch seed-0 screens with the previous prefix choice and dense J. Core runs ABCD [E F-MoE] × 4 with independent selections on each visit. Suffix runs ABC [D E] × 4 F-MoE. Keep four per-image experts at width 3584 with equal quotas and residual bypass, six physical blocks, twelve effective blocks, independent per-visit norms and LayerScale, and the same 1536-wide predictor, optimizer, initialization and data. Keep specialized QKV on physical blocks one to four. D therefore executes four times in the suffix schedule. This comparison changes loop placement along with expert location. Each new encoder has 42,618,624 parameters excluding heads. Gram remains off.
 
 Smoke and restore both checkpoints first. Use GPUs 1 and 2 at 250 W. Compare final accuracy within 0.3 points and frozen visual within 0.5 of prefix choice. Look for a classification or spatial gain without a material latency regression. Measure time to 87.685%, training cost, routing coverage and churn, independent probes at the four matched depths, mirror retrieval with unrelated-position control, and 14×14 and 16×16 inference. Suffix exits include the final block. The manifest baseline is administrative. Retain artifacts and do not use the official test split or launch extensions.
+<!-- autoresearch-operation:{"content_sha256":"5239b6ecda6c3bedf24085b40422919c171336598ad73c16507359a6bb96f0b2","operation_id":"ec928d98f1c00f2723e928960c893ca8"} -->
+
+<!-- study:moe-placement-v1-smoke:phase:no-promotion -->
+## moe-placement-v1-smoke
+
+- Question: Where does per-image expert choice best preserve global and spatial representations at twelve effective blocks?
+- Hypothesis: Repeated expert selection or one post-loop bank improves on the saved prefix placement.
+- Mechanisms and exact changes:
+  - `core`: Mechanism: ABCD [E F-MoE] x4 with fresh selections each visit. Changes: ABCD [E F-MoE] x4 with fresh selections each visit.
+  - `suffix`: Mechanism: ABC [D E] x4 F-MoE with one bank after the loop. Changes: ABC [D E] x4 F-MoE with one bank after the loop.
+- Launch code provenance:
+  - `pretrain-core-seed0`: parent=`16c15e6fb7ee1867e0061a9a77d367c02c544cdb` (`codex/research/moe-placement-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-suffix-seed0`: parent=`16c15e6fb7ee1867e0061a9a77d367c02c544cdb` (`codex/research/moe-placement-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1-smoke/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-core-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-02T00:14:32.229776+00:00; finished=2027-01-02T00:16:12.199131+00:00; terminal_event=28344fad-06c0-487f-bca9-2972494b18f7; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1-smoke/runs/pretrain-core-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/5987b799); checkpoint=retained; metrics=peak_accuracy=0.253000, final_accuracy=0.253000, step_to_90=43, step_to_95=43, active_seconds_to_90=78.418, active_seconds_to_95=78.418, step_auc=0.253000, active_time_auc=0.253000, active_seconds_at_step_horizon=78.418, cls_path_latency_median_ms=35.109375, cls_path_latency_p90_ms=36.036610; error=none
+- `pretrain-suffix-seed0`: attempt=1; status=completed; decision=rejected; started=2027-01-02T00:14:32.278101+00:00; finished=2027-01-02T00:16:09.144709+00:00; terminal_event=bbc50ac3-a3c2-4b27-909b-9fd833713f4d; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1-smoke/runs/pretrain-suffix-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/d61fe695); checkpoint=retained; metrics=peak_accuracy=0.260000, final_accuracy=0.260000, step_to_90=43, step_to_95=43, active_seconds_to_90=76.345, active_seconds_to_95=76.345, step_auc=0.260000, active_time_auc=0.260000, active_seconds_at_step_horizon=76.345, cls_path_latency_median_ms=34.610687, cls_path_latency_p90_ms=35.645439; error=none
