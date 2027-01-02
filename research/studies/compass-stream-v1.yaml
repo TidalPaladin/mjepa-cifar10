@@ -1,0 +1,95 @@
+id: compass-stream-v1
+question: Does separating CLS and registers from visual tokens in projection layers
+  improve looped J without routing?
+hypothesis: Token-type projections improve semantic or spatial accuracy at fixed active
+  matrix FLOPs.
+rejection_condition: Screen only. Require stable training, final accuracy within 0.3
+  points of J, visual within 0.5 and either a 0.3 point peak gain or improved mirrored
+  retrieval.
+checkpoint_plan: Retain all artifacts locally for the requested comparison. No deletions.
+baseline:
+  id: j-norms
+  config: config/pretrain/vit-small-compass-loop-v3-j.yaml
+  hypothesis: Saved J provides four independent probe reference points.
+  mechanism: H with separate pass norms and LayerScale at fixed depth.
+  changes:
+  - H with separate pass norms and LayerScale at fixed depth.
+variants:
+- id: mlp
+  config: config/pretrain/vit-small-compass-stream-v1-mlp.yaml
+  mechanism: Split both SwiGLU projections in all blocks. Keep J attention.
+  hypothesis: Token-type projections improve semantic or spatial accuracy at fixed
+    active matrix FLOPs.
+  changes:
+  - Split both SwiGLU projections in all blocks. Keep J attention.
+- id: mhsa
+  config: config/pretrain/vit-small-compass-stream-v1-mhsa.yaml
+  mechanism: Split QKV and attention output in all blocks. Keep joint attention and
+    shared MLP.
+  hypothesis: Token-type projections improve semantic or spatial accuracy at fixed
+    active matrix FLOPs.
+  changes:
+  - Split QKV and attention output in all blocks. Keep joint attention and shared
+    MLP.
+data: ${CIFAR10_DATA}
+log_root: logs/research
+model_class: vit-small
+seeds:
+- 0
+dataset_split:
+  train_examples: 45000
+  validation_examples: 5000
+  validation_examples_per_class: 500
+  official_test_use: confirmed-baseline-and-winner-only
+wandb:
+  entity: tidalpaladin
+  project: mjepa-cifar10
+  group: compass-stream-v1
+  authorized: true
+  approved_data_classes:
+  - metrics
+  - configs
+  - provenance
+  emitted_data_classes:
+    launch:
+    - metrics
+    - configs
+    - provenance
+    summary:
+    - metrics
+    - provenance
+code_shas:
+  parent: REQUIRED
+  vit: a47e1536e303173bfd5f6b6736db6c0f97223eed
+  mjepa: 8cd62e633355b3a390742dd398517340cfd1176b
+resources:
+  physical_gpus:
+  - 1
+  - 2
+  max_concurrent_jobs: 2
+  timeout_seconds: 86400
+  max_pretraining_trials: 2
+  minimum_free_gib: 50
+  fallback_checkpoint_gib: 3
+  power_limit_watts: 250
+promotion: {}
+evaluation:
+  finetune_config: null
+  shots_per_class: []
+  seeds:
+  - 0
+  official_test_roles: []
+methodology:
+  comparison: Seed 0. 400 epochs against saved J. Omit inactive Gram snapshot. Compare
+    time to 87.685%, frozen EMA probes and mirrored retrieval at each exit.
+  initialization: From scratch, D orthogonal patch and depth-scaled residuals.
+  allocation: GPUs 1 and 2 at 250 W each.
+  cost: Compare time, throughput, optimizer bytes and peak memory.
+  stability: Track maximum drawdown, gradients and loss. Evaluate all exits after
+    training.
+  accumulation: Batch 512, two microbatches per optimizer update.
+baseline_reference:
+  study_id: compass-loop-v3
+  run_id: pretrain-j-norms-seed0
+  metrics: research/baselines/compass-loop-v3-j-norms-seed0.metrics.jsonl
+  metrics_sha256: da4e2036e5856da916124fa4f8b72717d4bb816e29fa292a394f923644e0d144

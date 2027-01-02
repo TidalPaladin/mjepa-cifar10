@@ -144,6 +144,7 @@ def instantiate_jepa(
     structured_depth: bool = False,
     prefix_moe: dict[str, Any] | None = None,
     routing_trial: str | None = None,
+    stream_trial: str | None = None,
 ) -> CIFAR10MJEPA:
     backbone = (
         ReuseViT(backbone_config, device=device)
@@ -154,6 +155,12 @@ def instantiate_jepa(
         if refinement
         else backbone_config.instantiate(device=device)
     )
+    if stream_trial is not None:
+        from mjepa_cifar10.streams import install_streams
+
+        if prefix_moe is not None or routing_trial is not None:
+            raise ValueError("Stream trials exclude MoE")
+        install_streams(backbone, stream_trial)
     if routing_trial in ("choice", "core", "suffix"):
         install_choice(backbone, routing_trial)
     elif routing_trial not in (None, "reuse"):
@@ -373,6 +380,7 @@ def main(args: Namespace) -> None:
         structured_depth=structured,
         prefix_moe=config.get("prefix_moe"),
         routing_trial=config.get("routing_trial"),
+        stream_trial=config.get("stream_trial"),
     )
 
     if scratch is not None:
