@@ -1,0 +1,50 @@
+[
+  {
+    "cls": {
+      "miss": 0.0,
+      "multiple": 0.0,
+      "mean": 1.0,
+      "shares": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "registers": {
+      "miss": 0.0,
+      "multiple": 0.0,
+      "mean": 1.0,
+      "shares": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "visual": {
+      "miss": 0.0,
+      "multiple": 0.0,
+      "mean": 1.0,
+      "shares": [
+        0.3250187337398529,
+        0.039131250232458115,
+        0.27527812123298645,
+        0.36057186126708984
+      ]
+    },
+    "mirror": {
+      "exact": 0.7806031107902527,
+      "intersection_over_union": 0.6401550769805908
+    },
+    "unrelated": {
+      "exact": 0.342109352350235,
+      "intersection_over_union": 0.20635220408439636
+    },
+    "calls": 1,
+    "masked": {
+      "exact": 0.9380374550819397,
+      "intersection_over_union": 0.8833056688308716
+    }
+  }
+]

@@ -3236,3 +3236,31 @@ Run two independent 400-epoch seed-0 screens, each after a one-epoch smoke test.
 
 - `pretrain-choice-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-01T19:59:28.844193+00:00; finished=2027-01-01T20:01:06.001301+00:00; terminal_event=7d989d01-1984-4a44-821d-39a9d9fd81ca; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2-smoke/runs/pretrain-choice-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/1f4bdf35); checkpoint=retained; metrics=peak_accuracy=0.248200, final_accuracy=0.248200, step_to_90=43, step_to_95=43, active_seconds_to_90=76.384, active_seconds_to_95=76.384, step_auc=0.248200, active_time_auc=0.248200, active_seconds_at_step_horizon=76.384, cls_path_latency_median_ms=35.223553, cls_path_latency_p90_ms=36.169727; error=none
 - `pretrain-reuse-seed0`: attempt=1; status=completed; decision=promoted; started=2027-01-01T19:59:28.894714+00:00; finished=2027-01-01T20:00:59.626969+00:00; terminal_event=b04b9f7b-b513-4707-b674-0648ae07ba88; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2-smoke/runs/pretrain-reuse-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/dcaa4311); checkpoint=retained; metrics=peak_accuracy=0.266000, final_accuracy=0.266000, step_to_90=43, step_to_95=43, active_seconds_to_90=70.414, active_seconds_to_95=70.414, step_auc=0.266000, active_time_auc=0.266000, active_seconds_at_step_horizon=70.414, cls_path_latency_median_ms=34.728447, cls_path_latency_p90_ms=35.725311; error=none
+<!-- autoresearch-operation:{"content_sha256":"ecd1f9848a4ad09fff936df00b49d35212c82a46faf8b2d1d2c11b24560b3dd8","operation_id":"dcf1e2f3d22c199eb215ac0d7fd6b321"} -->
+
+<!-- study:moe-routing-v2:phase:no-promotion -->
+## moe-routing-v2
+
+- Question: Can per-image expert choice improve on M3, and can first-visit routing reuse improve on R?
+- Hypothesis: Fixed-capacity selection improves dense quality or routing reuse reduces latency without loss of quality.
+- Mechanisms and exact changes:
+  - `choice`: Mechanism: Four prefix experts each choose one quarter of the tokens within each image. Changes: Four prefix experts each choose one quarter of the tokens within each image.
+  - `reuse`: Mechanism: Cache assignments for each of two five-expert D core banks at visit one. Changes: Cache assignments for each of two five-expert D core banks at visit one.
+- Launch code provenance:
+  - `pretrain-choice-seed0`: parent=`c5c917e69563bc687b53f4a56b0c8505a3b2cb26` (`codex/research/moe-routing-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-reuse-seed0`: parent=`c5c917e69563bc687b53f4a56b0c8505a3b2cb26` (`codex/research/moe-routing-v2`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-choice-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-01T20:02:13.421432+00:00; finished=2027-01-01T23:59:47.732378+00:00; terminal_event=0b5a8f32-5f74-41e8-87d6-feca2b19a5c8; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2/runs/pretrain-choice-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/a4037643); checkpoint=retained; metrics=peak_accuracy=0.931600, final_accuracy=0.927800, step_to_90=4785, step_to_95=6525, active_seconds_to_90=3950.951, active_seconds_to_95=5372.803, step_auc=0.852657, active_time_auc=0.835370, active_seconds_at_step_horizon=14233.307, cls_path_latency_median_ms=35.407360, cls_path_latency_p90_ms=36.153343; error=none
+- `pretrain-reuse-seed0`: attempt=1; status=completed; decision=rejected; started=2027-01-01T20:02:13.468723+00:00; finished=2027-01-01T23:17:56.920493+00:00; terminal_event=86e2912d-f35c-47c9-8082-4b33462bb2aa; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-routing-v2/runs/pretrain-reuse-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/992b32df); checkpoint=retained; metrics=peak_accuracy=0.871200, final_accuracy=0.860800, step_to_90=6525, step_to_95=censored, active_seconds_to_90=4421.491, active_seconds_to_95=censored, step_auc=0.807463, active_time_auc=0.806347, active_seconds_at_step_horizon=11721.015, cls_path_latency_median_ms=34.775040, cls_path_latency_p90_ms=35.649536; error=none
+<!-- autoresearch-operation:{"content_sha256":"5e54c967e8d3bd07d28cde5a5b7851557e2dd4bdcb32899b4d0dc619d818bc3d","operation_id":"moe-routing-v2-result"} -->
+
+## Routing v2 interpretation
+
+[Matched comparisons and frozen diagnostics](diagnostics/moe-routing-v2/README.md). Choice finished at 92.78% versus 92.76% for M3. Frozen mirror retrieval increased 3.68 points with a 0.20-point visual probe loss. Retain per-image expert choice for higher-resolution spatial tests. Reuse finished at 86.08% versus R at 87.04%. It saved 5.8–10.2% at batch 32 on 14×14 and 16×16 with identical GPU dispatch but missed the accuracy criterion. Neither recurrent arm reached 87.685%. Keep J and retain all checkpoints. No additional training or official test.
