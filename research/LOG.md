@@ -3334,3 +3334,26 @@ showed distinct patch responses and appearance preferences. Bypassing block four
 0.08 points for expert choice, 0.10 for M3 and 0.36 for dense J. The first two changes are
 within paired uncertainty. No retraining or test evaluation. A matched training control without
 the fourth MLP would distinguish training utility from inference dependence.
+<!-- autoresearch-operation:{"content_sha256":"f85227abf1651971fa47af332ff44c70784c89660907b1f36ab509835f139de5","operation_id":"a69409520df41fe5d44ca74bf3e27191"} -->
+
+<!-- study:compass-stream-v1-smoke:phase:no-promotion -->
+## compass-stream-v1-smoke
+
+- Question: Does separating CLS and registers from visual tokens in projection layers improve looped J without routing?
+- Hypothesis: Token-type projections improve semantic or spatial accuracy at fixed active matrix FLOPs.
+- Mechanisms and exact changes:
+  - `mlp`: Mechanism: Split both SwiGLU projections in all blocks. Keep J attention. Changes: Split both SwiGLU projections in all blocks. Keep J attention.
+  - `mhsa`: Mechanism: Split QKV and attention output in all blocks. Keep joint attention and shared MLP. Changes: Split QKV and attention output in all blocks. Keep joint attention and shared MLP.
+- Launch code provenance:
+  - `pretrain-mhsa-seed0`: parent=`c976171948c365ccc6365b2bcfdd06657d93864d` (`codex/research/compass-stream-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-mlp-seed0`: parent=`c976171948c365ccc6365b2bcfdd06657d93864d` (`codex/research/compass-stream-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-stream-v1-smoke/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-mhsa-seed0`: attempt=1; status=completed; decision=rejected; started=2027-01-02T14:25:50.580960+00:00; finished=2027-01-02T14:27:36.783354+00:00; terminal_event=62073a28-3002-459b-94d6-3e32a0e7e864; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-stream-v1-smoke/runs/pretrain-mhsa-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/ce29c75a); checkpoint=retained; metrics=peak_accuracy=0.260000, final_accuracy=0.260000, step_to_90=43, step_to_95=43, active_seconds_to_90=84.653, active_seconds_to_95=84.653, step_auc=0.260000, active_time_auc=0.260000, active_seconds_at_step_horizon=84.653, cls_path_latency_median_ms=34.573824, cls_path_latency_p90_ms=35.667969; error=none
+- `pretrain-mlp-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-02T14:25:50.501776+00:00; finished=2027-01-02T14:27:37.351884+00:00; terminal_event=5dd2bf31-9e9c-46f3-981e-7507d36c5bbd; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/compass-stream-v1-smoke/runs/pretrain-mlp-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/0e9d4f00); checkpoint=retained; metrics=peak_accuracy=0.257600, final_accuracy=0.257600, step_to_90=43, step_to_95=43, active_seconds_to_90=82.026, active_seconds_to_95=82.026, step_auc=0.257600, active_time_auc=0.257600, active_seconds_at_step_horizon=82.026, cls_path_latency_median_ms=35.217920, cls_path_latency_p90_ms=36.055038; error=none
