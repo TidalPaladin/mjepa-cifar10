@@ -3325,3 +3325,12 @@ Smoke and restore both checkpoints first. Use GPUs 1 and 2 at 250 W. Compare fin
 Keep dense J as the reference. Prefix led the expert models. Core and suffix lost 1.22
 and 7.12 final validation points versus prefix. Both lost spatial correspondence.
 A dense ABC [D E] × 4 F control would isolate the suffix schedule from expert routing.
+<!-- autoresearch-operation:{"content_sha256":"8829316aac40957df34ab0b74e14ef3b084f8cdeafc9bc2b8dad79b58a2ea363","operation_id":"moe-diversity-v1-result"} -->
+
+## Frozen prefix MoE diversity
+
+[Diagnostics and paired results](diagnostics/moe-diversity-v1/README.md). Both seed-0 banks
+showed distinct patch responses and appearance preferences. Bypassing block four's MLP cost
+0.08 points for expert choice, 0.10 for M3 and 0.36 for dense J. The first two changes are
+within paired uncertainty. No retraining or test evaluation. A matched training control without
+the fourth MLP would distinguish training utility from inference dependence.

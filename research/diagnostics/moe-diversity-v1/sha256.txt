@@ -1,0 +1,6 @@
+f92ff9211aaae4f38a3deda328dd2ef271c8e283ce9e604241f56643e0db65b7  logs/research/moe-routing-v2/runs/pretrain-choice-seed0/checkpoint.pt
+dbd9f44c4ea454f7f5ca9ce740070b4f6aa038e90296d30a64ebc86f07273827  logs/research/prefix-moe-v1/runs/pretrain-m3-seed0/checkpoint.pt
+ea08416af82a86d9be13cfd278171603d578b9a515220cc5ebdfb844ecc090fe  /mnt/data/moe-routing-v2/choice.pt
+d702c7ef2790d845da63fd4e5103f2cdf47c2dd915a61d30e53b507a71707190  /mnt/data/moe-routing-v2/m3.pt
+56ed08a67acf73c85281c92c26903ecf702b72becefe0662400f395e2240b75a  logs/research/compass-loop-v3/runs/pretrain-j-norms-seed0/checkpoint.pt
+a9aa2bab9ca2450970cea2720ec6e6994d0eb93d8d79d7bedd51d23445a26930  /mnt/data/moe-placement-v1/j.pt
