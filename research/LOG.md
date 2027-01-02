@@ -3294,3 +3294,34 @@ Smoke and restore both checkpoints first. Use GPUs 1 and 2 at 250 W. Compare fin
 
 - `pretrain-core-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-02T00:14:32.229776+00:00; finished=2027-01-02T00:16:12.199131+00:00; terminal_event=28344fad-06c0-487f-bca9-2972494b18f7; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1-smoke/runs/pretrain-core-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/5987b799); checkpoint=retained; metrics=peak_accuracy=0.253000, final_accuracy=0.253000, step_to_90=43, step_to_95=43, active_seconds_to_90=78.418, active_seconds_to_95=78.418, step_auc=0.253000, active_time_auc=0.253000, active_seconds_at_step_horizon=78.418, cls_path_latency_median_ms=35.109375, cls_path_latency_p90_ms=36.036610; error=none
 - `pretrain-suffix-seed0`: attempt=1; status=completed; decision=rejected; started=2027-01-02T00:14:32.278101+00:00; finished=2027-01-02T00:16:09.144709+00:00; terminal_event=bbc50ac3-a3c2-4b27-909b-9fd833713f4d; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1-smoke/runs/pretrain-suffix-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/d61fe695); checkpoint=retained; metrics=peak_accuracy=0.260000, final_accuracy=0.260000, step_to_90=43, step_to_95=43, active_seconds_to_90=76.345, active_seconds_to_95=76.345, step_auc=0.260000, active_time_auc=0.260000, active_seconds_at_step_horizon=76.345, cls_path_latency_median_ms=34.610687, cls_path_latency_p90_ms=35.645439; error=none
+<!-- autoresearch-operation:{"content_sha256":"e27c1defedf37ed6dbd8e4edc7480293a66adbf1cd00f37813cb9b90bdd3043f","operation_id":"f4a360b93614f011a4e66c56ecf1b1ad"} -->
+
+<!-- study:moe-placement-v1:phase:no-promotion -->
+## moe-placement-v1
+
+- Question: Where does per-image expert choice best preserve global and spatial representations at twelve effective blocks?
+- Hypothesis: Repeated expert selection or one post-loop bank improves on the saved prefix placement.
+- Mechanisms and exact changes:
+  - `core`: Mechanism: ABCD [E F-MoE] x4 with fresh selections each visit. Changes: ABCD [E F-MoE] x4 with fresh selections each visit.
+  - `suffix`: Mechanism: ABC [D E] x4 F-MoE with one bank after the loop. Changes: ABC [D E] x4 F-MoE with one bank after the loop.
+- Launch code provenance:
+  - `pretrain-core-seed0`: parent=`293cd5d61f6dcfb8af4c69b1c5ea4f8514c2fa42` (`codex/research/moe-placement-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+  - `pretrain-suffix-seed0`: parent=`293cd5d61f6dcfb8af4c69b1c5ea4f8514c2fa42` (`codex/research/moe-placement-v1`), mjepa=`8cd62e633355b3a390742dd398517340cfd1176b` (`codex/research/compass-gram-v1`), vit=`a47e1536e303173bfd5f6b6736db6c0f97223eed` (`codex/research/compass-loop-v7`)
+- Phase: no-promotion
+- Winner: none
+- External tracker: provider=W&B; account=tidalpaladin; project=mjepa-cifar10; authorized=True; approved_data_classes=metrics, configs, provenance
+- Detail location: local summary and raw metrics under `/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1/summary.json`; external_detail=True
+- Conclusion: No seed-0 candidate met a promotion threshold.
+- Follow-up: record interpretation and the next falsifiable hypothesis.
+- Checkpoint disposition: see each run below; deleted weights are not recoverable.
+
+- `pretrain-core-seed0`: attempt=1; status=completed; decision=baseline; started=2027-01-02T00:17:18.846016+00:00; finished=2027-01-02T04:28:37.023253+00:00; terminal_event=cd7bfff6-6081-4d32-8b11-cf588a7f6ee4; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1/runs/pretrain-core-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/b660d1ed); checkpoint=retained; metrics=peak_accuracy=0.921200, final_accuracy=0.915600, step_to_90=4350, step_to_95=6090, active_seconds_to_90=3798.708, active_seconds_to_95=5301.503, step_auc=0.847710, active_time_auc=0.842575, active_seconds_at_step_horizon=15056.500, cls_path_latency_median_ms=35.232256, cls_path_latency_p90_ms=36.024319; error=none
+- `pretrain-suffix-seed0`: attempt=1; status=completed; decision=rejected; started=2027-01-02T00:17:18.895196+00:00; finished=2027-01-02T04:15:03.570203+00:00; terminal_event=41fed9bf-50d2-45e7-824a-4e2194e1eddb; artifacts=`/home/tidal/Documents/cifar-loop-study/mjepa-cifar10/logs/research/moe-placement-v1/runs/pretrain-suffix-seed0`; W&B=[run](https://forge.coreweave.com/wandb/tidalpaladin/mjepa-cifar10/runs/65f1f2fc); checkpoint=retained; metrics=peak_accuracy=0.863000, final_accuracy=0.856600, step_to_90=5220, step_to_95=censored, active_seconds_to_90=4297.066, active_seconds_to_95=censored, step_auc=0.806410, active_time_auc=0.805592, active_seconds_at_step_horizon=14243.591, cls_path_latency_median_ms=34.690048, cls_path_latency_p90_ms=35.801086; error=none
+<!-- autoresearch-operation:{"content_sha256":"56f2d1f125dc7d09cd7d9ff986e1012d615f4e35daa2c51a2bd1d8b45b50842c","operation_id":"moe-placement-v1-result"} -->
+
+## Expert-choice placement v1 interpretation
+
+[Matched placement results and diagnostics](diagnostics/moe-placement-v1/README.md).
+Keep dense J as the reference. Prefix led the expert models. Core and suffix lost 1.22
+and 7.12 final validation points versus prefix. Both lost spatial correspondence.
+A dense ABC [D E] × 4 F control would isolate the suffix schedule from expert routing.
