@@ -3264,3 +3264,10 @@ Run two independent 400-epoch seed-0 screens, each after a one-epoch smoke test.
 ## Routing v2 interpretation
 
 [Matched comparisons and frozen diagnostics](diagnostics/moe-routing-v2/README.md). Choice finished at 92.78% versus 92.76% for M3. Frozen mirror retrieval increased 3.68 points with a 0.20-point visual probe loss. Retain per-image expert choice for higher-resolution spatial tests. Reuse finished at 86.08% versus R at 87.04%. It saved 5.8–10.2% at batch 32 on 14×14 and 16×16 with identical GPU dispatch but missed the accuracy criterion. Neither recurrent arm reached 87.685%. Keep J and retain all checkpoints. No additional training or official test.
+<!-- autoresearch-operation:{"content_sha256":"377fff0f02851d4a5762e726cdb0c352d784e11da286fcadfd59f59c31e432da","operation_id":"moe-placement-v1-plan"} -->
+
+## Expert-choice placement v1 plan
+
+Compare two new 400-epoch seed-0 screens with the previous prefix choice and dense J. Core runs ABCD [E F-MoE] × 4 with independent selections on each visit. Suffix runs ABC [D E] × 4 F-MoE. Keep four per-image experts at width 3584 with equal quotas and residual bypass, six physical blocks, twelve effective blocks, independent per-visit norms and LayerScale, and the same 1536-wide predictor, optimizer, initialization and data. Keep specialized QKV on physical blocks one to four. D therefore executes four times in the suffix schedule. This comparison changes loop placement along with expert location. Each new encoder has 42,618,624 parameters excluding heads. Gram remains off.
+
+Smoke and restore both checkpoints first. Use GPUs 1 and 2 at 250 W. Compare final accuracy within 0.3 points and frozen visual within 0.5 of prefix choice. Look for a classification or spatial gain without a material latency regression. Measure time to 87.685%, training cost, routing coverage and churn, independent probes at the four matched depths, mirror retrieval with unrelated-position control, and 14×14 and 16×16 inference. Suffix exits include the final block. The manifest baseline is administrative. Retain artifacts and do not use the official test split or launch extensions.

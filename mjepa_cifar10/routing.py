@@ -58,11 +58,34 @@ class ExpertChoice(PrefixExperts):
         return values
 
 
-def install_choice(backbone: Any) -> None:
-    block = backbone.get_block(3)
+def install_choice(backbone: Any, placement: str = "choice") -> None:
+    """Keep the prefix default. In the matched J trials both new sites are physical block six."""
+    pos = 3
+    if placement != "choice":
+        c = backbone.config
+        if placement not in ("core", "suffix") or (
+            c.depth,
+            c.recurrent_blocks,
+            c.recurrent_iterations,
+            c.recurrent_suffix_blocks,
+            c.separate_iteration_norms,
+        ) != (6, 2, 4, int(placement == "suffix"), True):
+            raise ValueError("Expert placement requires a matching six-block schedule")
+        pos = 5
+    block = backbone.get_block(pos)
     device = block.mlp.fc1.weight.device
     with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
-        block.mlp = ExpertChoice(block.mlp, 4)
+        block.mlp = ExpertChoice(block.mlp, 4, depth=pos + 1)
+    if placement == "core":
+        # functional_call requires the paths under the wrapped MLP for F on visits 2–4.
+        for slot in range(1, len(backbone.iteration_params), 2):
+            group = backbone.iteration_params[slot]
+            backbone.iteration_params[slot] = torch.nn.ParameterDict(
+                {
+                    key.replace("mlp__", "mlp__base__", 1) if key.startswith("mlp__") else key: value
+                    for key, value in group.items()
+                }
+            )
 
 
 class ReuseBank(PrefixExperts):

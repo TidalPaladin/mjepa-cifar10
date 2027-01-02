@@ -154,8 +154,8 @@ def instantiate_jepa(
         if refinement
         else backbone_config.instantiate(device=device)
     )
-    if routing_trial == "choice":
-        install_choice(backbone)
+    if routing_trial in ("choice", "core", "suffix"):
+        install_choice(backbone, routing_trial)
     elif routing_trial not in (None, "reuse"):
         raise ValueError("Unknown routing experiment")
     if prefix_moe is not None:

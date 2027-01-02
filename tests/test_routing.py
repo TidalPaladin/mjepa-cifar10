@@ -1,11 +1,12 @@
 from contextlib import ExitStack
 from typing import cast
 
+import pytest
 import torch
 from vit import ViTConfig
 from vit.fused import NormMLP
 
-from mjepa_cifar10.routing import ExpertChoice, ReuseBank, ReuseViT
+from mjepa_cifar10.routing import ExpertChoice, ReuseBank, ReuseViT, install_choice
 
 
 def test_choice():
@@ -71,3 +72,53 @@ def test_reuse():
         m.reuse = False
         m(x)
         assert len(calls) == 14
+
+
+@pytest.mark.parametrize("placement,suffix,calls", [("choice", 0, 1), ("core", 0, 4), ("suffix", 1, 1)])
+def test_choice_placement(placement, suffix, calls):
+    torch.manual_seed(17)
+    cfg = ViTConfig(
+        in_channels=3,
+        dtype=torch.float32,
+        hidden_size=32,
+        num_attention_heads=4,
+        pos_enc="rope",
+        rope_variant="compass",
+        ffn_hidden_size=64,
+        depth=6,
+        recurrent_blocks=2,
+        recurrent_iterations=4,
+        recurrent_suffix_blocks=suffix,
+        separate_iteration_norms=True,
+        img_size=[8, 8],
+        patch_size=[4, 4],
+        num_cls_tokens=1,
+        num_register_tokens=3,
+        specialize_global_token_norms=True,
+        specialize_global_token_qkv_blocks=4,
+        qk_normalization=True,
+        norm_type="layernorm",
+        layer_scale=0.1,
+        residual_init="depth_scaled",
+        activation="swiglu",
+        drop_path_rate=0.1,
+    )
+    m = cfg.instantiate()
+    install_choice(m, placement)
+    bank = m.get_block(3 if placement == "choice" else 5).mlp
+    assert isinstance(bank, ExpertChoice)
+    x = torch.randn(12, 3, 8, 8)
+    indices = []
+    with bank.router.register_forward_hook(lambda mod, args, y: indices.append(y.size(1))):
+        z = m(x).dense_features
+        assert indices == [8] * calls
+        z.square().mean().backward()
+        for p in [*m.iteration_params.parameters(), *bank.parameters()]:
+            assert p.grad is not None and p.grad.isfinite().all()
+        assert bank.router.weight.grad is not None and bank.router.weight.grad.norm() > 0
+        indices.clear()
+        m.eval()
+        exits = m.forward_iterations(x)
+        assert len(indices) == (1 if placement == "choice" else 4)
+        for i, v in enumerate(exits):
+            torch.testing.assert_close(v.dense_features, m(x, iterations=i + 1).dense_features)
